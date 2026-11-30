@@ -3370,6 +3370,26 @@ export type SolarDeviceRegistration = {
   created_at: string;
 };
 
+export type SolarDongleStatus = {
+  state: "off" | "not_listening" | "listening";
+  /** Why it is not listening: no_file, file_not_json, file_refused or cannot_listen; empty otherwise */
+  reason: string;
+  /** address:port while it listens */
+  listen?: string;
+  dongles: {
+    address: string;
+    device: string;
+    connected: boolean;
+    /** The dongle has answered the first heartbeat */
+    ready: boolean;
+    heard_s_ago?: number;
+  }[];
+  refused?: {
+    address: string;
+    seconds_ago: number;
+  };
+};
+
 export type SolarEnergy = {
   days: {
     date: string;
