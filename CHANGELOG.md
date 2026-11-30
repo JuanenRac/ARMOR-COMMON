@@ -4,11 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.2.0] - Wi-Fi dongle reader in the HTTP contract and the stack's own figures
+
 - **The HTTP contract describes `GET /api/v1/solar/dongle`:** the state of the reader of an inverter's Wi-Fi dongle (off, not listening and why, or listening), the listed dongles with their connection and the last address refused.
-
 - **The security option `solar.wifi_dongle`** is in the HTTP contract: the server reads an inverter's Wi-Fi dongle locally, off by default.
-
 - **The solar messages carry more of what the equipment says of itself:** the battery message may carry `bms_system` (the whole stack's own state of charge and health, charge left and learned, modules asleep and recommended limits); the inverter message may carry `energy` (the panel and load energy the unit counts itself), `options_on` and `options_off`, `defaults`, `charge_current_options_a`, `ac_charge_current_options_a` and `bms` (what the inverter hears from its battery). All optional; a server older than this refuses a message that carries them, so the server is updated before the node.
+
 ## [0.8.1.9] - Battery states and makers, discreet alarms, left-out figures and a guarding node
 
 - **A node can refuse to stop watching while armed:** the shared control rules know a guarding node (`busy_guarding`): it may restart, but a pause or a standby is refused.
