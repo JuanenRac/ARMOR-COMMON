@@ -216,6 +216,7 @@ data class SolarModule(
     val flags: List<SolarModuleFlags>? = null,
     val left_out: List<String>? = null,
     val cells_unread: List<Long>? = null,
+    val cells_balancing: List<Long>? = null,
     val manufacturer: String? = null,
     val manufacturer_source: String? = null,
     val serial: String? = null,

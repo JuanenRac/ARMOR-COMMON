@@ -381,6 +381,16 @@
               "maximum": 31
             }
           },
+          "cells_balancing": {
+            "type": "array",
+            "maxItems": 32,
+            "description": "The cells (from 0) the battery management system is balancing at this moment; left out when the equipment does not say which.",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 31
+            }
+          },
           "manufacturer": {
             "type": "string",
             "minLength": 1,
