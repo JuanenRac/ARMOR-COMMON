@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A battery module can say which cells its BMS is balancing:** `cells_balancing` (cell numbers from 0, at most 32) in each module of the solar battery message, next to `cells_unread`; left out when the equipment does not say which. Four vectors, the generated types, parsers and the wire check of the firmware base follow.
+
 ## [0.8.2.0] - Wi-Fi dongle reader in the HTTP contract and the stack's own figures
 
 - **The HTTP contract describes `GET /api/v1/solar/dongle`:** the state of the reader of an inverter's Wi-Fi dongle (off, not listening and why, or listening), the listed dongles with their connection and the last address refused.
