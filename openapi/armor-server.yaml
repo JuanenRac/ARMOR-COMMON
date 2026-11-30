@@ -127,6 +127,13 @@ paths:
       responses:
         '200': { description: 'The batteries, each with its last charges, the oldest first', content: { application/json: { schema: { $ref: '#/components/schemas/SolarFullCharges' } } } }
         '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+  /api/v1/solar/dongle:
+    get:
+      summary: What the reader of an inverter's Wi-Fi dongle is doing - off, not listening (and why) or listening - with the listed dongles and the last address it refused
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: 'The state of the reader', content: { application/json: { schema: { $ref: '#/components/schemas/SolarDongleStatus' } } } }
+        '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
   /api/v1/solar/battery-notices:
     get:
       summary: How battery alarms call for attention (once and discreet, or as every alarm), the plausible range of a cell voltage and the batteries that are silenced
@@ -4235,6 +4242,30 @@ components:
               charges:
                 type: array
                 items: { type: object, required: [ended_ms, minutes, mean_gap_mv, max_gap_mv], properties: { ended_ms: { type: integer }, minutes: { type: integer }, mean_gap_mv: { type: integer }, max_gap_mv: { type: integer } } }
+    SolarDongleStatus:
+      type: object
+      required: [state, reason, dongles]
+      properties:
+        state: { type: string, enum: [off, not_listening, listening] }
+        reason: { type: string, description: 'Why it is not listening: no_file, file_not_json, file_refused or cannot_listen; empty otherwise' }
+        listen: { type: string, description: 'address:port while it listens' }
+        dongles:
+          type: array
+          items:
+            type: object
+            required: [address, device, connected, ready]
+            properties:
+              address: { type: string }
+              device: { type: string }
+              connected: { type: boolean }
+              ready: { type: boolean, description: 'The dongle has answered the first heartbeat' }
+              heard_s_ago: { type: integer, minimum: 0 }
+        refused:
+          type: object
+          required: [address, seconds_ago]
+          properties:
+            address: { type: string }
+            seconds_ago: { type: integer, minimum: 0 }
     SolarAlarmSettings:
       type: object
       required: [settings, defaults]
