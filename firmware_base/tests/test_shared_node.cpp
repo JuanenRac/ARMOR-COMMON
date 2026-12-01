@@ -461,6 +461,21 @@ static void test_node_read_rules() {
   p = read(s, "{\"security\":{\"control_require_sig\":true}}"); CHECK(p.empty() && s.control_require_sig && tail_text(s).find("\"control_require_sig\":true") != std::string::npos);
   p = read(s, "{\"system\":{\"auto_restart_hours\":0}}"); CHECK(p.empty() && s.control_require_sig);
   p = read(s, "{\"security\":{\"control_require_sig\":false}}"); CHECK(p.empty() && !s.control_require_sig);
+  // the rescue network of a wrong fixed address: on, 300 s, until the settings say otherwise; read and written; a time out of range refused; a document without it keeps it
+  CHECK(s.gateway_rescue && s.gateway_rescue_after_s == 300);
+  p = read(s, "{\"system\":{\"gateway_rescue\":\"yes\"}}"); CHECK(has(p, "system.gateway_rescue", "invalid") && s.gateway_rescue);
+  p = read(s, "{\"system\":{\"gateway_rescue_after_s\":119}}"); CHECK(has(p, "system.gateway_rescue_after_s", "range") && s.gateway_rescue_after_s == 300);
+  p = read(s, "{\"system\":{\"gateway_rescue_after_s\":3601}}"); CHECK(has(p, "system.gateway_rescue_after_s", "range") && s.gateway_rescue_after_s == 300);
+  p = read(s, "{\"system\":{\"gateway_rescue\":false,\"gateway_rescue_after_s\":600}}"); CHECK(p.empty() && !s.gateway_rescue && s.gateway_rescue_after_s == 600);
+  CHECK(tail_text(s).find("\"gateway_rescue\":false,\"gateway_rescue_after_s\":600") != std::string::npos);
+  p = read(s, "{\"security\":{\"control_require_sig\":false}}"); CHECK(p.empty() && !s.gateway_rescue && s.gateway_rescue_after_s == 600);
+  p = read(s, "{\"system\":{\"gateway_rescue\":true,\"gateway_rescue_after_s\":300}}"); CHECK(p.empty() && s.gateway_rescue && s.gateway_rescue_after_s == 300);
+  // the signature of a firmware uploaded by hand: off until the settings say otherwise, read and written on its own, and a document without it keeps it
+  CHECK(!s.ota_require_sig);
+  p = read(s, "{\"security\":{\"ota_require_sig\":\"on\"}}"); CHECK(has(p, "security.ota_require_sig", "invalid") && !s.ota_require_sig);
+  p = read(s, "{\"security\":{\"ota_require_sig\":true}}"); CHECK(p.empty() && s.ota_require_sig && tail_text(s).find("\"ota_require_sig\":true") != std::string::npos);
+  p = read(s, "{\"system\":{\"auto_restart_hours\":0}}"); CHECK(p.empty() && s.ota_require_sig);
+  p = read(s, "{\"security\":{\"ota_require_sig\":false}}"); CHECK(p.empty() && !s.ota_require_sig);
   // Improv over the cable: "setup" until the settings say otherwise; the waits before a lost network or broker is tried again: the waits the firmware always had until the settings say otherwise
   CHECK(s.improv == ImprovMode::kSetup && s.retry_wifi_first_ms == 1000 && s.retry_wifi_max_ms == 30000 && s.retry_mqtt_first_ms == 1000 && s.retry_mqtt_max_ms == 60000 && s.retry_scatter_percent == 20);
   p = read(s, "{\"improv\":{\"mode\":\"sometimes\"}}"); CHECK(has(p, "improv.mode", "invalid") && s.improv == ImprovMode::kSetup);
