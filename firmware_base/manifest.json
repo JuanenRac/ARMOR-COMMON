@@ -21,7 +21,6 @@
         "ARMOR-NODE-SOLAR": "main/entropy.cpp",
         "ARMOR-NODE-ELECTRICAL": "main/entropy.cpp",
         "ARMOR-NODE-RADAR": "main/entropy.cpp",
-        "ARMOR-NODE-HMI": "main/entropy.cpp",
         "ARMOR-NODE-ALARM": "main/entropy.cpp"
       }
     },
@@ -206,7 +205,6 @@
         "ARMOR-NODE-SOLAR": "main/ble_provision.cpp",
         "ARMOR-NODE-ELECTRICAL": "main/ble_provision.cpp",
         "ARMOR-NODE-RADAR": "main/ble_provision.cpp",
-        "ARMOR-NODE-HMI": "main/ble_provision.cpp",
         "ARMOR-NODE-ALARM": "main/ble_provision.cpp"
       }
     },
@@ -650,7 +648,6 @@
         "ARMOR-NODE-SOLAR": "tests/check_ble_session.py",
         "ARMOR-NODE-ELECTRICAL": "tests/check_ble_session.py",
         "ARMOR-NODE-RADAR": "tests/check_ble_session.py",
-        "ARMOR-NODE-HMI": "tests/check_ble_session.py",
         "ARMOR-NODE-ALARM": "tests/check_ble_session.py"
       }
     },
@@ -966,6 +963,48 @@
         "ARMOR-NODE-HMI": "tests/check_login_panel.mjs",
         "ARMOR-NODE-ALARM": "tests/check_login_panel.mjs"
       }
+    },
+    "components/p4_board/CMakeLists.txt": {
+      "targets": {
+        "ARMOR-NODE-HMI": "components/p4_board/CMakeLists.txt"
+      },
+      "by_hand": true
+    },
+    "components/p4_board/Kconfig": {
+      "targets": {
+        "ARMOR-NODE-HMI": "components/p4_board/Kconfig"
+      },
+      "by_hand": true
+    },
+    "components/p4_board/idf_component.yml": {
+      "targets": {
+        "ARMOR-NODE-HMI": "components/p4_board/idf_component.yml"
+      },
+      "by_hand": true
+    },
+    "components/p4_board/include/board_p4_jc1060.h": {
+      "targets": {
+        "ARMOR-NODE-HMI": "components/p4_board/include/board_p4_jc1060.h"
+      },
+      "by_hand": true
+    },
+    "components/p4_board/include/p4_board.h": {
+      "targets": {
+        "ARMOR-NODE-HMI": "components/p4_board/include/p4_board.h"
+      },
+      "by_hand": true
+    },
+    "components/p4_board/p4_board.c": {
+      "targets": {
+        "ARMOR-NODE-HMI": "components/p4_board/p4_board.c"
+      },
+      "by_hand": true
+    },
+    "components/p4_board/panel_init_new.h": {
+      "targets": {
+        "ARMOR-NODE-HMI": "components/p4_board/panel_init_new.h"
+      },
+      "by_hand": true
     }
   }
 }

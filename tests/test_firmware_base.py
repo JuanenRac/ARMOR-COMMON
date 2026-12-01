@@ -5,6 +5,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().parents[1] / "tools" / "sync_firmware_base.py"
@@ -104,7 +105,21 @@ class SharedNamesTests(unittest.TestCase):
         self.assertEqual(len(manifest["main/entropy.cpp"]["targets"]), 3)
         self.assertEqual((tool.BASE_DIR / "main" / "entropy.cpp").read_text(encoding="utf-8"), "// the @kind@ node\n")
 
+    def _shared_on_purpose_with_one_user(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder) / "base"
+            (base / "components/p4_board").mkdir(parents=True)
+            name = "components/p4_board/p4_board.c"
+            (base / name).write_text("// the board\n", encoding="utf-8")
+            entry = {"targets": {"ARMOR-NODE-HMI": name}, "by_hand": True}
+            manifest = base / "manifest.json"
+            manifest.write_text(json.dumps({"files": {name: entry}}), encoding="utf-8")
+            with mock.patch.object(tool, "BASE_DIR", base), mock.patch.object(tool, "MANIFEST", manifest):
+                tool.do_import(Path(folder))
+                self.assertEqual(json.loads(manifest.read_text(encoding="utf-8"))["files"][name], entry)
+
     def test_a_base_written_by_hand_survives_an_import(self):
+        self._shared_on_purpose_with_one_user()
         fx = Fixture(self)
         text = "// for the electrical node and the alarm node\nconst char* id = \"@kind@-1\";\n"
         for project in ("ARMOR-NODE-ELECTRICAL", "ARMOR-NODE-ALARM"):

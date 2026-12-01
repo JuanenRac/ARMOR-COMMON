@@ -64,6 +64,8 @@ CANDIDATES = [
     "panel/index.html", "panel/style.css", "tools/pack_panel.py", "tools/build_node.sh", "tests/check_login_panel.mjs",
     "core/slow_req.hpp", "main/req_watch.cpp", "main/req_watch.hpp",
     "partitions.csv", "sdkconfig.defaults", "sdkconfig.board.s3-wifi", "sdkconfig.board.s3-eth",
+    # the board of the touch screens of the family (ESP32-P4)
+    "components/p4_board/CMakeLists.txt", "components/p4_board/Kconfig", "components/p4_board/idf_component.yml", "components/p4_board/include/board_p4_jc1060.h", "components/p4_board/include/p4_board.h", "components/p4_board/p4_board.c", "components/p4_board/panel_init_new.h",
 ]
 
 
@@ -107,6 +109,10 @@ def do_import(root: Path) -> int:
     """Makes the base: a candidate that is identical (once the name is turned into placeholders) in two or more projects is shared by exactly those."""
     files: dict[str, dict[str, Any]] = {}
     for candidate in CANDIDATES:
+        entry = load_manifest()["files"].get(candidate)
+        if entry is not None and entry.get("by_hand") and (BASE_DIR / candidate).is_file():
+            files[candidate] = entry   # shared on purpose, even while one project uses it: only a person changes it
+            continue
         existing = BASE_DIR / candidate
         if existing.is_file() and "@kind@" in read_text(existing) and candidate in load_manifest()["files"]:
             # written by hand with the plain word where it is another node's and @kind@ where it is the project's own: import cannot make it again, so it keeps it
