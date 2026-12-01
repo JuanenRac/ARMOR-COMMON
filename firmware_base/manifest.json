@@ -689,7 +689,6 @@
     },
     "main/node_guard.cpp": {
       "targets": {
-        "ARMOR-NODE-SOLAR": "main/node_guard.cpp",
         "ARMOR-NODE-ELECTRICAL": "main/node_guard.cpp",
         "ARMOR-NODE-RADAR": "main/node_guard.cpp",
         "ARMOR-NODE-HMI": "main/node_guard.cpp",
