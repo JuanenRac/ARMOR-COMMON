@@ -1426,6 +1426,46 @@ paths:
         '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/DesignSaved' } } } }
         '400': { description: 'Not an object, or too large', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '409': { description: Someone else saved a newer revision; the body has the current design, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/solar/design/versions:
+    get:
+      summary: The versions the server keeps of the solar design (what it was before changes; newest first)
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: '{ versions: [{ id, revision, saved_at, updated_by, counts }] }', content: { application/json: { schema: { $ref: '#/components/schemas/DesignVersions' } } } }
+    delete:
+      summary: Forget every kept version of the solar design (the current design is not touched)
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: '{ removed } how many versions were forgotten', content: { application/json: { schema: { $ref: '#/components/schemas/Count' } } } }
+  /api/v1/solar/design/versions/{id}:
+    get:
+      summary: One version of the solar design, whole; to take it back, save it as the current one
+      security: [{ operator: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: The document of that version, content: { application/json: { schema: { $ref: '#/components/schemas/SolarDesign' } } } }
+        '404': { description: Unknown version, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+    delete:
+      summary: Forget one kept version of the solar design
+      security: [{ operator: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '204': { description: Forgotten }
+        '404': { description: Unknown version, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+  /api/v1/solar/design:
+    get:
+      summary: The solar design (the solar installation drawn in Studio's Solar Designer - panels, inverters, batteries, solar nodes, wall screen and how they are joined) kept on the server ({ revision, updated_at, updated_by, solar_design })
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: 'The design, or revision 0 with a null solar_design when none has been saved', content: { application/json: { schema: { $ref: '#/components/schemas/SolarDesign' } } } }
+    put:
+      summary: Save the solar design; `revision` must be the one last read, or the save is refused with the current design (up to 768 kB). It is a drawing - nothing is written to any equipment
+      security: [{ operator: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PutSolarDesignRequest' } } } }
+      responses:
+        '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/DesignSaved' } } } }
+        '400': { description: 'Not an object, or too large', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '409': { description: Someone else saved a newer revision; the body has the current design, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/system:
     get:
       summary: What the server is and how full it is - version, uptime, mode, counts of nodes, cameras, devices, alarms, automations, users and events, and the space media and the disk use
@@ -3592,6 +3632,15 @@ components:
         updated_at: { type: string, format: date-time }
         updated_by: { type: string }
         alarm_design: { type: [object, 'null'], additionalProperties: true }
+    SolarDesign:
+      type: object
+      required: [revision]
+      description: The saved design of the solar installation; revision 0 and a null document when none has been saved.
+      properties:
+        revision: { type: integer, minimum: 0 }
+        updated_at: { type: string, format: date-time }
+        updated_by: { type: string }
+        solar_design: { type: [object, 'null'], additionalProperties: true }
     PublicUser:
       type: object
       examples: [{"id": "u1", "username": "admin", "role": "admin", "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z", "hasPin": true, "hasDuress": false}]
@@ -6436,6 +6485,7 @@ components:
     PutNetworkDevicesIdLoginRequest: { type: object, required: [user, password], properties: { user: { type: string, maxLength: 64 }, password: { type: string, maxLength: 128 } } }
     PutNetworkDesignRequest: { type: object, required: [revision, network], properties: { revision: { type: integer }, network: { type: object } } }
     PutAlarmDesignRequest: { type: object, required: [revision, alarm_design], properties: { revision: { type: integer }, alarm_design: { type: object } } }
+    PutSolarDesignRequest: { type: object, required: [revision, solar_design], properties: { revision: { type: integer }, solar_design: { type: object } } }
     PutSystemConnectionRequest: { type: object, properties: { host: { type: string }, port: { type: integer, minimum: 1, maximum: 65535 }, studio_port: { type: integer, minimum: 1, maximum: 65535 } } }
     PutAdminFilesIdRequest: { type: object, required: [content], properties: { content: { type: string }, restart: { type: boolean }, expect_mtime: { type: number } } }
     PostAdminMqttRelaysKindRequest: { type: object, required: [state, confirm, confirm_text], properties: { node: { type: string, description: The solar node (battery-write only) }, state: { type: string, enum: ['on', 'off'] }, confirm: { type: boolean, description: 'Must be true: the first confirmation' }, confirm_text: { type: string, description: 'The second confirmation: the node id for battery-write, alarm-state-relay for the other, typed again' } } }

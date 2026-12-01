@@ -3011,6 +3011,13 @@ export type PutSiteRequest = {
   };
 };
 
+export type PutSolarDesignRequest = {
+  revision: number;
+  solar_design: {
+    [key: string]: unknown;
+  };
+};
+
 export type PutSystemConnectionRequest = {
   host?: string;
   port?: number;
@@ -3357,6 +3364,16 @@ export type SiteDesign = {
 export type SolarAlarmSettings = {
   settings: EnergyAlarmSettings;
   defaults: EnergyAlarmSettings;
+};
+
+/** The saved design of the solar installation; revision 0 and a null document when none has been saved. */
+export type SolarDesign = {
+  revision: number;
+  updated_at?: string;
+  updated_by?: string;
+  solar_design?: {
+    [key: string]: unknown;
+  } | null;
 };
 
 export type SolarDeviceRegistration = {
