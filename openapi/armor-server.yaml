@@ -2966,6 +2966,45 @@ paths:
         '200': { description: Rules saved, content: { application/json: { schema: { $ref: '#/components/schemas/Rules' } } } }
         '400': { description: Invalid rules, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+  /api/v1/energy/topology:
+    get:
+      summary: The declared installation of the energy accounting (battery groups, inverters and their paths), the sources heard and whose each is, and what a person should look at
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: 'The latest topology saved (in force, or taking effect at the next full hour), the earlier changes, the sources and the warnings', content: { application/json: { schema: { $ref: '#/components/schemas/EnergyTopologyView' } } } }
+        '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+        '429': { description: Too many requests in a minute, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+    put:
+      summary: Declare the installation. A change takes effect from a full hour on and never rewrites what was recorded; only the first one may name a moment of the past
+      security: [{ operator: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EnergyTopologyUpdate' } } } }
+      responses:
+        '200': { description: The installation with the change, content: { application/json: { schema: { $ref: '#/components/schemas/EnergyTopologyView' } } } }
+        '400': { description: 'A topology that cannot be, a source listed twice or a change that would start in the past (invalid_topology)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+        '403': { description: 'A viewer, a wall panel or a request from another origin', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '409': { description: 'Somebody else changed it: the revision is not the current one (conflict)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '429': { description: Too many requests in a minute, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/energy/topology/check:
+    get:
+      summary: What each inverter says its battery took and gave against the sum of the groups declared to work with it, and the hours in which the paths of one inverter disagree
+      security: [{ operator: [] }]
+      parameters:
+        - { name: from, in: query, required: false, description: 'Milliseconds since 1970 or an ISO 8601 time; by default seven days ago', schema: { type: string } }
+        - { name: to, in: query, required: false, description: 'The same; by default now. At most 93 days after from', schema: { type: string } }
+      responses:
+        '200': { description: 'Only the hours in which every battery of the group and every inverter were read are compared', content: { application/json: { schema: { $ref: '#/components/schemas/EnergyCheckAnswer' } } } }
+        '400': { description: A range that cannot be (invalid_query), content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+        '429': { description: Too many requests in a minute, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/energy/export:
+    get:
+      summary: A copy of the whole energy history with the declared installation, as gzipped JSON lines (the first line says what the others mean)
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: The file, content: { application/gzip: { schema: { type: string, format: binary } } } }
+        '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+        '429': { description: Too many requests in a minute, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/energy/subjects:
     get:
       summary: What has hours in the long-term energy accounting (battery stacks and modules, inverters, grid meters) and how long they are kept
@@ -2979,7 +3018,7 @@ paths:
       security: [{ operator: [] }]
       parameters:
         - { name: kind, in: query, required: true, schema: { type: string, enum: [battery, inverter, grid] } }
-        - { name: subject, in: query, required: false, description: 'total (default), node (a grid meter), node/device or node/device/module', schema: { type: string } }
+        - { name: subject, in: query, required: false, description: 'total (default), node (a grid meter), node/device, node/device/module, or of the declared installation @group (kind battery), @inverter (kind inverter) or @unassigned', schema: { type: string } }
         - { name: step, in: query, required: false, schema: { type: string, enum: ['1h', '6h', '24h', '7d', month] } }
         - { name: from, in: query, required: false, description: 'Milliseconds since 1970 or an ISO 8601 time; by default a span that suits the step', schema: { type: string } }
         - { name: to, in: query, required: false, description: 'The same; by default now', schema: { type: string } }
@@ -3022,6 +3061,117 @@ components:
       required: true
       schema: { type: string }
   schemas:
+    EnergyTopologyMember:
+      type: object
+      additionalProperties: false
+      required: [source]
+      properties:
+        source: { type: string, description: 'node/device, or node/device/module for one module of a battery stack' }
+        serial: { type: string, description: 'The serial number that is followed if the equipment moves; stamped by the server from what is heard when it is not given' }
+    EnergyTopologyGroup:
+      type: object
+      additionalProperties: false
+      required: [id, name, inverters, members]
+      properties:
+        id: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,31}$' }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        inverters: { type: array, items: { type: string }, description: 'The inverters this group works with (several: a parallel set)' }
+        members: { type: array, maxItems: 128, items: { $ref: '#/components/schemas/EnergyTopologyMember' } }
+    EnergyTopologyInverter:
+      type: object
+      additionalProperties: false
+      required: [id, name, paths]
+      properties:
+        id: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,31}$' }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        paths: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/EnergyTopologyMember' }, description: 'The ways this one machine is heard, the principal first; never added together' }
+        prefer:
+          type: object
+          additionalProperties: false
+          description: The path that answers for a magnitude instead of the first one
+          properties:
+            pv: { type: string }
+            load: { type: string }
+            battery: { type: string }
+            grid: { type: string }
+    EnergyTopology:
+      type: object
+      additionalProperties: false
+      required: [groups, inverters]
+      properties:
+        groups: { type: array, maxItems: 32, items: { $ref: '#/components/schemas/EnergyTopologyGroup' } }
+        inverters: { type: array, maxItems: 32, items: { $ref: '#/components/schemas/EnergyTopologyInverter' } }
+    EnergyTopologyUpdate:
+      type: object
+      required: [revision, topology]
+      properties:
+        revision: { type: integer, description: The revision that was read }
+        topology: { $ref: '#/components/schemas/EnergyTopology' }
+        from: { type: number, description: 'Since when, in milliseconds since 1970; by default now' }
+    EnergyTopologyChange:
+      type: object
+      required: [effective_from, saved_at, saved_by]
+      properties:
+        effective_from: { type: string }
+        saved_at: { type: string }
+        saved_by: { type: string }
+    EnergyTopologySource:
+      type: object
+      required: [kind, source, last_seen]
+      properties:
+        kind: { type: string, enum: [battery, inverter] }
+        source: { type: string }
+        name: { type: string }
+        serial: { type: string }
+        last_seen: { type: string }
+        owner: { type: string, description: 'The group or inverter it belongs to; absent when unassigned' }
+    EnergyTopologyWarning:
+      type: object
+      required: [code, kind, source]
+      properties:
+        code: { type: string, enum: [unassigned, serial_changed, moved, silent] }
+        kind: { type: string, enum: [battery, inverter] }
+        source: { type: string }
+        owner: { type: string }
+        was: { type: string, description: 'The source it was declared at, for moved' }
+    EnergyTopologyView:
+      type: object
+      required: [revision, topology, effective_from, saved_by, history, sources, warnings]
+      properties:
+        revision: { type: integer }
+        topology: { $ref: '#/components/schemas/EnergyTopology' }
+        effective_from: { type: [string, 'null'] }
+        saved_by: { type: [string, 'null'] }
+        history: { type: array, items: { $ref: '#/components/schemas/EnergyTopologyChange' } }
+        sources: { type: array, items: { $ref: '#/components/schemas/EnergyTopologySource' } }
+        warnings: { type: array, items: { $ref: '#/components/schemas/EnergyTopologyWarning' } }
+    EnergyCheck:
+      type: object
+      required: [groups, inverters, hours_compared, group_charge_wh, inverter_charge_wh, group_discharge_wh, inverter_discharge_wh, verdict]
+      properties:
+        groups: { type: array, items: { type: string } }
+        inverters: { type: array, items: { type: string } }
+        hours_compared: { type: integer }
+        group_charge_wh: { type: number }
+        inverter_charge_wh: { type: number }
+        group_discharge_wh: { type: number }
+        inverter_discharge_wh: { type: number }
+        verdict: { type: string, enum: [ok, mismatch, no_data] }
+    EnergyPathCheck:
+      type: object
+      required: [inverter, hours_compared, hours_disagree]
+      properties:
+        inverter: { type: string }
+        hours_compared: { type: integer }
+        hours_disagree: { type: integer }
+    EnergyCheckAnswer:
+      type: object
+      required: [from, to, checks, paths]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        checks: { type: array, items: { $ref: '#/components/schemas/EnergyCheck' } }
+        paths: { type: array, items: { $ref: '#/components/schemas/EnergyPathCheck' } }
     EnergySubject:
       type: object
       required: [kind, id, first_seen, last_seen]
