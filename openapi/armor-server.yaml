@@ -2986,11 +2986,11 @@ paths:
         - { name: compare, in: query, required: false, description: '1 also answers the same number of periods just before', schema: { type: string } }
         - { name: format, in: query, required: false, schema: { type: string, enum: [json, csv] } }
       responses:
-        '200': { description: 'The periods and their sums; a figure nobody reported is null, never zero. With format=csv, one line per period', content: { application/json: { schema: { $ref: '#/components/schemas/EnergyHistoryAnswer' } }, text/csv: { schema: { type: string } } } }
+        '200': { description: 'The periods and their sums; a figure nobody reported is null, never zero. With format=csv, one line per period', content: { application/json: { schema: { $ref: '#/components/schemas/EnergyHistoryAnswer' } }, text/csv: { schema: { type: string, format: binary } } } }
         '400': { description: 'A question that cannot be (invalid_query) or has more than 2000 periods (too_many_buckets)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
         '404': { description: 'Nothing has been recorded for that subject (unknown_subject)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
-        '429': { description: Too many questions in a minute, content: { text/plain: { schema: { type: string } } } }
+        '429': { description: Too many questions in a minute, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
 components:
   securitySchemes:
     ingestBearer: { type: http, scheme: bearer, description: ARMOR_INGEST_TOKEN }
