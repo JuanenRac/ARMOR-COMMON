@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Firmware base of the nodes:** the check that a task which keeps turning tells the guard so (`core/task_beat.hpp`, `watch_task` and `beat` of the guard) is shared by the five nodes, as the solar and radar nodes already had it; a node that watches no task is not affected. Tested on a computer; no board.
 - **Rescue network of a wrong fixed address, shared by the nodes:** `core/gateway_rescue.hpp`, `main/gateway_rescue.hpp` and `main/gateway_rescue.cpp` (the rule that opens the set-up Wi-Fi network when a fixed address gets no answer from the gateway, and closes it when the gateway is back) are now part of the base and reach the five node projects; the rules are tested in the shared host test. Tested on a computer; no board.
 - **Firmware base of the nodes:** the shared copy of the firmware update now declares `github_update::writing()` (a firmware is being written to the other slot), `restart_imminent()` is declared in the shared web server header, and the save-paths check only looks at the status LED when the node has one. Tested on a computer; no board.
 ## [0.8.2.2] - Energy accounting and installation topology, solar designer routes and opt-in battery protocols

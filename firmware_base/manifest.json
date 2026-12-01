@@ -1029,6 +1029,15 @@
         "ARMOR-NODE-HMI": "main/gateway_rescue.hpp",
         "ARMOR-NODE-ALARM": "main/gateway_rescue.hpp"
       }
+    },
+    "core/task_beat.hpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "core/task_beat.hpp",
+        "ARMOR-NODE-ELECTRICAL": "core/task_beat.hpp",
+        "ARMOR-NODE-RADAR": "main/core/task_beat.hpp",
+        "ARMOR-NODE-HMI": "core/task_beat.hpp",
+        "ARMOR-NODE-ALARM": "core/task_beat.hpp"
+      }
     }
   }
 }
