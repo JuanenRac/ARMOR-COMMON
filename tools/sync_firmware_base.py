@@ -63,6 +63,7 @@ CANDIDATES = [
     "main/task_health.cpp", "main/task_health.hpp", "main/improv_serial.cpp", "main/improv_serial.hpp", "tests/test_base.cpp", "tests/test_central.cpp", "tests/test_shared.cpp", "tests/test_shared_more.cpp", "tests/test_shared_node.cpp",
     "panel/index.html", "panel/style.css", "tools/pack_panel.py", "tools/build_node.sh", "tests/check_login_panel.mjs",
     "core/slow_req.hpp", "main/req_watch.cpp", "main/req_watch.hpp",
+    "core/gateway_rescue.hpp", "main/gateway_rescue.cpp", "main/gateway_rescue.hpp",
     "partitions.csv", "sdkconfig.defaults", "sdkconfig.board.s3-wifi", "sdkconfig.board.s3-eth",
     # the board of the touch screens of the family (ESP32-P4)
     "components/p4_board/CMakeLists.txt", "components/p4_board/Kconfig", "components/p4_board/idf_component.yml", "components/p4_board/include/board_p4_jc1060.h", "components/p4_board/include/p4_board.h", "components/p4_board/p4_board.c", "components/p4_board/panel_init_new.h",
