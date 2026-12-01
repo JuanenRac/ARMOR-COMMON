@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ## [0.8.2.1] - Balancing per cell and the cores of the machine in the contract
 
+- **The `sdkconfig.defaults` of the solar node is its own, no longer part of the shared firmware base:** the node now takes the drivers of the USB serial converters, which throw C++ exceptions, so it turns them on (`CONFIG_COMPILER_CXX_EXCEPTIONS`); the other nodes keep the shared file and do not.
 - **The system metrics say what the machine is and every core of it:** `cpu.model`, `cpu.core_name`, `cpu.max_mhz` and `cpu.per_core` (the load and the speed of each core) next to the figures it already had; all optional.
 - **A battery module can say which cells its BMS is balancing:** `cells_balancing` (cell numbers from 0, at most 32) in each module of the solar battery message, next to `cells_unread`; left out when the equipment does not say which. Four vectors, the generated types, parsers and the wire check of the firmware base follow.
 
