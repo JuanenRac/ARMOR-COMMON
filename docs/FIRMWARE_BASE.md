@@ -44,6 +44,10 @@ certificate, the settings store, the network, the Bluetooth channel and its fram
 what a project says in its own words is not: its settings, its panel's routes and pages (`web_server.cpp`, `api_shared`), its pins and its build profile, and, in ARMOR-NODE-RADAR, the
 parts of the network and the broker link that only a radar node has (`mqtt_link` is shared by ARMOR-NODE-SOLAR and ARMOR-NODE-ELECTRICAL only).
 
+## The sign-in screens of the panel
+
+`tests/check_login_panel.mjs` is shared with the five projects. It runs the panel's own `text.js` and `app.js` against a made-up browser (Node.js; a project's host tests skip it where there is none) and checks that what was typed on the sign-in and set-up screens stays when another of the eight languages is chosen, that only what the node reads goes with the sign-in, and that the passwords are forgotten once the node has taken them.
+
 ## The test against a real broker
 
 `tests/check_mosquitto.py` is shared with the five projects. It starts Mosquitto on a free port of the loopback address with the account rules of a node, plays the MQTT client of the node
