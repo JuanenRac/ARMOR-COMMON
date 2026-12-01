@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The system metrics say what the machine is and every core of it:** `cpu.model`, `cpu.core_name`, `cpu.max_mhz` and `cpu.per_core` (the load and the speed of each core) next to the figures it already had; all optional.
+
 - **A battery module can say which cells its BMS is balancing:** `cells_balancing` (cell numbers from 0, at most 32) in each module of the solar battery message, next to `cells_unread`; left out when the equipment does not say which. Four vectors, the generated types, parsers and the wire check of the firmware base follow.
 
 ## [0.8.2.0] - Wi-Fi dongle reader in the HTTP contract and the stack's own figures

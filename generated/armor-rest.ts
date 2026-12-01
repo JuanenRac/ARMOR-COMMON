@@ -3655,7 +3655,24 @@ export type SystemMetrics = {
     percent: number | null;
     cores: number;
     load: number[];
+    /** The current speed of the first core, when the machine says it */
     mhz?: number;
+    /** What the machine is (the board or the processor), as it says it */
+    model?: string;
+    /** The kind of core (for example Cortex-A76), when it is told by the part number */
+    core_name?: string;
+    /** The highest speed any core may reach */
+    max_mhz?: number;
+    /** Every core with its own load and speed, in the order of the machine */
+    per_core?: {
+      id: number;
+      /** Busy share of this core since the sample before; null for the first sample */
+      percent?: number | null;
+      /** Its current speed */
+      mhz?: number;
+      /** The highest speed it may reach */
+      max_mhz?: number;
+    }[];
   };
   memory?: {
     total: number;

@@ -5311,7 +5311,23 @@ components:
             percent: { type: [number, 'null'] }
             cores: { type: integer }
             load: { type: array, minItems: 3, maxItems: 3, items: { type: number } }
-            mhz: { type: number }
+            mhz: { type: number, description: 'The current speed of the first core, when the machine says it' }
+            model: { type: string, maxLength: 120, description: 'What the machine is (the board or the processor), as it says it' }
+            core_name: { type: string, maxLength: 40, description: 'The kind of core (for example Cortex-A76), when it is told by the part number' }
+            max_mhz: { type: number, description: 'The highest speed any core may reach' }
+            per_core:
+              type: array
+              maxItems: 256
+              description: Every core with its own load and speed, in the order of the machine
+              items:
+                type: object
+                required: [id]
+                additionalProperties: false
+                properties:
+                  id: { type: integer, minimum: 0 }
+                  percent: { type: [number, 'null'], description: 'Busy share of this core since the sample before; null for the first sample' }
+                  mhz: { type: number, description: Its current speed }
+                  max_mhz: { type: number, description: The highest speed it may reach }
         memory:
           type: object
           required: [total, used, available, swap_total, swap_used]
