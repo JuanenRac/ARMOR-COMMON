@@ -4,15 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-- **Firmware base of the nodes:** a saved backup Wi-Fi network or broker can be switched off without losing it (`enabled`, on by default), and the task safety check refuses a copy of the settings on the stack of the web server task. Tested on a computer; no board.
+## [0.8.2.2] - Energy accounting and installation topology, solar designer routes and opt-in battery protocols
 
+- **Firmware base of the nodes:** a saved backup Wi-Fi network or broker can be switched off without losing it (`enabled`, on by default), and the task safety check refuses a copy of the settings on the stack of the web server task. Tested on a computer; no board.
 - **The HTTP contract describes the installation of the energy accounting:** `GET` and `PUT /api/v1/energy/topology` (battery groups, inverters and their paths), `GET /api/v1/energy/topology/check`, `GET /api/v1/energy/export`, and the `@group`, `@inverter` and `@unassigned` subjects of the history.
 - **The long balancing warning has a label for its minutes:** `balancing_minutes` in the table of alarm facts, in the eight languages.
 - **Two opt-in solar protocols join the shared catalogue:** `pylontech-rs485` (a Pylontech stack asked over RS485) and `modbus-srne-mppt-table` (an SRNE charge controller read from a register table, dialect `srne-mppt-table`). Both are read only, off unless chosen, and not tried on real equipment.
 - **The security option `solar.wifi_dongle`** is in the HTTP contract: the server reads an inverter's Wi-Fi dongle locally, off by default.
 - **The HTTP contract describes the long-term energy accounting:** `GET /api/v1/energy/subjects` and `GET /api/v1/energy/history` (per hour, 6 hours, day, week or month; JSON or CSV), with their types in the generated TypeScript.
 - **Firmware base of the nodes:** a shared test (`firmware_base/tests/check_login_panel.mjs`) draws the sign-in and set-up screens of every panel in the eight languages and checks that nothing typed is lost; the shared pin table takes the slot of the inverter on the USB socket that ARMOR-NODE-SOLAR had added to its own copy.
-
 - **The HTTP contract describes the solar design:** `GET` and `PUT /api/v1/solar/design` and its kept versions (`GET` and `DELETE /api/v1/solar/design/versions[/{id}]`), the document the Solar Designer of Studio draws, kept apart from the other designs.
 - The tree of the repository in `docs/structure.json` counts the 1502 conformance vectors it has now (it said 1498).
 
