@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Two opt-in solar protocols join the shared catalogue:** `pylontech-rs485` (a Pylontech stack asked over RS485) and `modbus-srne-mppt-table` (an SRNE charge controller read from a register table, dialect `srne-mppt-table`). Both are read only, off unless chosen, and not tried on real equipment.
+- **The security option `solar.wifi_dongle`** is in the HTTP contract: the server reads an inverter's Wi-Fi dongle locally, off by default.
 - **Firmware base of the nodes:** a shared test (`firmware_base/tests/check_login_panel.mjs`) draws the sign-in and set-up screens of every panel in the eight languages and checks that nothing typed is lost; the shared pin table takes the slot of the inverter on the USB socket that ARMOR-NODE-SOLAR had added to its own copy.
 
 - **The HTTP contract describes the solar design:** `GET` and `PUT /api/v1/solar/design` and its kept versions (`GET` and `DELETE /api/v1/solar/design/versions[/{id}]`), the document the Solar Designer of Studio draws, kept apart from the other designs.
