@@ -219,7 +219,6 @@
     "main/Kconfig.projbuild": {
       "targets": {
         "ARMOR-NODE-SOLAR": "main/Kconfig.projbuild",
-        "ARMOR-NODE-HMI": "main/Kconfig.projbuild",
         "ARMOR-NODE-ALARM": "main/Kconfig.projbuild"
       }
     },
@@ -689,7 +688,6 @@
     },
     "main/node_guard.cpp": {
       "targets": {
-        "ARMOR-NODE-SOLAR": "main/node_guard.cpp",
         "ARMOR-NODE-ELECTRICAL": "main/node_guard.cpp",
         "ARMOR-NODE-RADAR": "main/node_guard.cpp",
         "ARMOR-NODE-HMI": "main/node_guard.cpp",

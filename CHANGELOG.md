@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Firmware base of the nodes:** the shared copy of the firmware update now declares `github_update::writing()` (a firmware is being written to the other slot), `restart_imminent()` is declared in the shared web server header, and the save-paths check only looks at the status LED when the node has one. Tested on a computer; no board.
 ## [0.8.2.2] - Energy accounting and installation topology, solar designer routes and opt-in battery protocols
 
 - **Firmware base of the nodes:** a saved backup Wi-Fi network or broker can be switched off without losing it (`enabled`, on by default), and the task safety check refuses a copy of the settings on the stack of the web server task. Tested on a computer; no board.
