@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The HTTP contract describes the solar design:** `GET` and `PUT /api/v1/solar/design` and its kept versions (`GET` and `DELETE /api/v1/solar/design/versions[/{id}]`), the document the Solar Designer of Studio draws, kept apart from the other designs.
 - The tree of the repository in `docs/structure.json` counts the 1502 conformance vectors it has now (it said 1498).
 
 ## [0.8.2.1] - Balancing per cell and the cores of the machine in the contract
