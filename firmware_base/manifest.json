@@ -957,6 +957,15 @@
         "ARMOR-NODE-HMI": "main/req_watch.hpp",
         "ARMOR-NODE-ALARM": "main/req_watch.hpp"
       }
+    },
+    "tests/check_login_panel.mjs": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "tests/check_login_panel.mjs",
+        "ARMOR-NODE-ELECTRICAL": "tests/check_login_panel.mjs",
+        "ARMOR-NODE-RADAR": "tests/check_login_panel.mjs",
+        "ARMOR-NODE-HMI": "tests/check_login_panel.mjs",
+        "ARMOR-NODE-ALARM": "tests/check_login_panel.mjs"
+      }
     }
   }
 }
