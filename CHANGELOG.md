@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The HTTP contract describes the installation of the energy accounting:** `GET` and `PUT /api/v1/energy/topology` (battery groups, inverters and their paths), `GET /api/v1/energy/topology/check`, `GET /api/v1/energy/export`, and the `@group`, `@inverter` and `@unassigned` subjects of the history.
+- **The long balancing warning has a label for its minutes:** `balancing_minutes` in the table of alarm facts, in the eight languages.
 - **Two opt-in solar protocols join the shared catalogue:** `pylontech-rs485` (a Pylontech stack asked over RS485) and `modbus-srne-mppt-table` (an SRNE charge controller read from a register table, dialect `srne-mppt-table`). Both are read only, off unless chosen, and not tried on real equipment.
 - **The security option `solar.wifi_dongle`** is in the HTTP contract: the server reads an inverter's Wi-Fi dongle locally, off by default.
 - **The HTTP contract describes the long-term energy accounting:** `GET /api/v1/energy/subjects` and `GET /api/v1/energy/history` (per hour, 6 hours, day, week or month; JSON or CSV), with their types in the generated TypeScript.

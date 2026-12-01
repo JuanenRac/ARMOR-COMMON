@@ -1466,6 +1466,24 @@ export type EnergyBucket = {
   };
 };
 
+export type EnergyCheck = {
+  groups: string[];
+  inverters: string[];
+  hours_compared: number;
+  group_charge_wh: number;
+  inverter_charge_wh: number;
+  group_discharge_wh: number;
+  inverter_discharge_wh: number;
+  verdict: "ok" | "mismatch" | "no_data";
+};
+
+export type EnergyCheckAnswer = {
+  from: string;
+  to: string;
+  checks: EnergyCheck[];
+  paths: EnergyPathCheck[];
+};
+
 export type EnergyHistoryAnswer = {
   kind: "battery" | "inverter" | "grid";
   subject: string;
@@ -1486,6 +1504,12 @@ export type EnergyHistoryAnswer = {
   };
   buckets: EnergyBucket[];
   previous?: EnergySeries;
+};
+
+export type EnergyPathCheck = {
+  inverter: string;
+  hours_compared: number;
+  hours_disagree: number;
 };
 
 export type EnergySeries = {
@@ -1512,6 +1536,83 @@ export type EnergySubjects = {
   retention_years: number;
   max_gap_s: number;
   bytes: number;
+};
+
+export type EnergyTopology = {
+  groups: EnergyTopologyGroup[];
+  inverters: EnergyTopologyInverter[];
+};
+
+export type EnergyTopologyChange = {
+  effective_from: string;
+  saved_at: string;
+  saved_by: string;
+};
+
+export type EnergyTopologyGroup = {
+  id: string;
+  name: string;
+  /** The inverters this group works with (several: a parallel set) */
+  inverters: string[];
+  members: EnergyTopologyMember[];
+};
+
+export type EnergyTopologyInverter = {
+  id: string;
+  name: string;
+  /** The ways this one machine is heard, the principal first; never added together */
+  paths: EnergyTopologyMember[];
+  /** The path that answers for a magnitude instead of the first one */
+  prefer?: {
+    pv?: string;
+    load?: string;
+    battery?: string;
+    grid?: string;
+  };
+};
+
+export type EnergyTopologyMember = {
+  /** node/device, or node/device/module for one module of a battery stack */
+  source: string;
+  /** The serial number that is followed if the equipment moves; stamped by the server from what is heard when it is not given */
+  serial?: string;
+};
+
+export type EnergyTopologySource = {
+  kind: "battery" | "inverter";
+  source: string;
+  name?: string;
+  serial?: string;
+  last_seen: string;
+  /** The group or inverter it belongs to; absent when unassigned */
+  owner?: string;
+};
+
+export type EnergyTopologyUpdate = {
+  /** The revision that was read */
+  revision: number;
+  topology: EnergyTopology;
+  /** Since when, in milliseconds since 1970; by default now */
+  from?: number;
+};
+
+export type EnergyTopologyView = {
+  revision: number;
+  topology: EnergyTopology;
+  effective_from: string | null;
+  saved_by: string | null;
+  history: EnergyTopologyChange[];
+  sources: EnergyTopologySource[];
+  warnings: EnergyTopologyWarning[];
+};
+
+export type EnergyTopologyWarning = {
+  code: "unassigned" | "serial_changed" | "moved" | "silent";
+  kind: "battery" | "inverter";
+  source: string;
+  owner?: string;
+  /** The source it was declared at, for moved */
+  was?: string;
 };
 
 export type EnrolmentCode = {
