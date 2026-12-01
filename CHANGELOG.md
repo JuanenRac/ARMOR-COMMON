@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The tree of the repository in `docs/structure.json` counts the 1502 conformance vectors it has now (it said 1498).
+
 ## [0.8.2.1] - Balancing per cell and the cores of the machine in the contract
 
 - **The `sdkconfig.defaults` of the solar node is its own, no longer part of the shared firmware base:** the node now takes the drivers of the USB serial converters, which throw C++ exceptions, so it turns them on (`CONFIG_COMPILER_CXX_EXCEPTIONS`); the other nodes keep the shared file and do not.
