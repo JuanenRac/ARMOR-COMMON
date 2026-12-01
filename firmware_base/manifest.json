@@ -219,7 +219,6 @@
     "main/Kconfig.projbuild": {
       "targets": {
         "ARMOR-NODE-SOLAR": "main/Kconfig.projbuild",
-        "ARMOR-NODE-HMI": "main/Kconfig.projbuild",
         "ARMOR-NODE-ALARM": "main/Kconfig.projbuild"
       }
     },
