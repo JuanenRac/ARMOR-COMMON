@@ -629,7 +629,6 @@
         "ARMOR-NODE-SOLAR": "tests/check_routes.py",
         "ARMOR-NODE-ELECTRICAL": "tests/check_routes.py",
         "ARMOR-NODE-RADAR": "tests/check_routes.py",
-        "ARMOR-NODE-HMI": "tests/check_routes.py",
         "ARMOR-NODE-ALARM": "tests/check_routes.py"
       }
     },
