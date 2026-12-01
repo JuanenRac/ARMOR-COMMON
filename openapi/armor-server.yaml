@@ -2966,6 +2966,31 @@ paths:
         '200': { description: Rules saved, content: { application/json: { schema: { $ref: '#/components/schemas/Rules' } } } }
         '400': { description: Invalid rules, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+  /api/v1/energy/subjects:
+    get:
+      summary: What has hours in the long-term energy accounting (battery stacks and modules, inverters, grid meters) and how long they are kept
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: 'The subjects, the years kept, the longest silence still added up and the bytes taken', content: { application/json: { schema: { $ref: '#/components/schemas/EnergySubjects' } } } }
+        '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+  /api/v1/energy/history:
+    get:
+      summary: What a battery module or stack, an inverter, a grid meter or the total of its kind took and gave per period, each period saying how much of it readings covered
+      security: [{ operator: [] }]
+      parameters:
+        - { name: kind, in: query, required: true, schema: { type: string, enum: [battery, inverter, grid] } }
+        - { name: subject, in: query, required: false, description: 'total (default), node (a grid meter), node/device or node/device/module', schema: { type: string } }
+        - { name: step, in: query, required: false, schema: { type: string, enum: ['1h', '6h', '24h', '7d', month] } }
+        - { name: from, in: query, required: false, description: 'Milliseconds since 1970 or an ISO 8601 time; by default a span that suits the step', schema: { type: string } }
+        - { name: to, in: query, required: false, description: 'The same; by default now', schema: { type: string } }
+        - { name: compare, in: query, required: false, description: '1 also answers the same number of periods just before', schema: { type: string } }
+        - { name: format, in: query, required: false, schema: { type: string, enum: [json, csv] } }
+      responses:
+        '200': { description: 'The periods and their sums; a figure nobody reported is null, never zero. With format=csv, one line per period', content: { application/json: { schema: { $ref: '#/components/schemas/EnergyHistoryAnswer' } }, text/csv: { schema: { type: string, format: binary } } } }
+        '400': { description: 'A question that cannot be (invalid_query) or has more than 2000 periods (too_many_buckets)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+        '404': { description: 'Nothing has been recorded for that subject (unknown_subject)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '429': { description: Too many questions in a minute, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
 components:
   securitySchemes:
     ingestBearer: { type: http, scheme: bearer, description: ARMOR_INGEST_TOKEN }
@@ -2997,6 +3022,61 @@ components:
       required: true
       schema: { type: string }
   schemas:
+    EnergySubject:
+      type: object
+      required: [kind, id, first_seen, last_seen]
+      properties:
+        kind: { type: string, enum: [battery, inverter, grid] }
+        id: { type: string }
+        name: { type: string }
+        first_seen: { type: string }
+        last_seen: { type: string }
+    EnergySubjects:
+      type: object
+      required: [subjects, retention_years, max_gap_s, bytes]
+      properties:
+        subjects: { type: array, items: { $ref: '#/components/schemas/EnergySubject' } }
+        retention_years: { type: integer }
+        max_gap_s: { type: integer }
+        bytes: { type: integer }
+    EnergyBucket:
+      type: object
+      required: [start, end, coverage_pct, sources, sources_expected, partial, values]
+      properties:
+        start: { type: string }
+        end: { type: string }
+        coverage_pct: { type: number }
+        sources: { type: integer }
+        sources_expected: { type: integer }
+        partial: { type: boolean }
+        values: { type: object, additionalProperties: { type: [number, 'null'] } }
+    EnergySeries:
+      type: object
+      required: [from, to, coverage_pct, partial, totals, buckets]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        coverage_pct: { type: number }
+        partial: { type: boolean }
+        totals: { type: object, additionalProperties: { type: [number, 'null'] } }
+        buckets: { type: array, items: { $ref: '#/components/schemas/EnergyBucket' } }
+    EnergyHistoryAnswer:
+      type: object
+      required: [kind, subject, step, basis, sources, extras, from, to, coverage_pct, partial, totals, buckets]
+      properties:
+        kind: { type: string, enum: [battery, inverter, grid] }
+        subject: { type: string }
+        step: { type: string, enum: ['1h', '6h', '24h', '7d', month] }
+        basis: { type: object, additionalProperties: { type: string, enum: [integrated, device_counter, estimated] } }
+        sources: { type: array, items: { type: string } }
+        extras: { type: object, additionalProperties: { type: [number, 'null'] } }
+        from: { type: string }
+        to: { type: string }
+        coverage_pct: { type: number }
+        partial: { type: boolean }
+        totals: { type: object, additionalProperties: { type: [number, 'null'] } }
+        buckets: { type: array, items: { $ref: '#/components/schemas/EnergyBucket' } }
+        previous: { $ref: '#/components/schemas/EnergySeries' }
     DeviceState:
       type: object
       description: 'Canonical fields only; anything else is dropped. Booleans: triggered, open, on, locked, tamper. Numbers: temperature, humidity, battery, brightness, power_w, energy_kwh, lux, rssi, co_ppm.'

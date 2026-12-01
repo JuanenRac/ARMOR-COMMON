@@ -1454,6 +1454,66 @@ export type EnergyBalanceSettings = {
   watch_channels?: string[];
 };
 
+export type EnergyBucket = {
+  start: string;
+  end: string;
+  coverage_pct: number;
+  sources: number;
+  sources_expected: number;
+  partial: boolean;
+  values: {
+    [key: string]: number | null;
+  };
+};
+
+export type EnergyHistoryAnswer = {
+  kind: "battery" | "inverter" | "grid";
+  subject: string;
+  step: "1h" | "6h" | "24h" | "7d" | "month";
+  basis: {
+    [key: string]: "integrated" | "device_counter" | "estimated";
+  };
+  sources: string[];
+  extras: {
+    [key: string]: number | null;
+  };
+  from: string;
+  to: string;
+  coverage_pct: number;
+  partial: boolean;
+  totals: {
+    [key: string]: number | null;
+  };
+  buckets: EnergyBucket[];
+  previous?: EnergySeries;
+};
+
+export type EnergySeries = {
+  from: string;
+  to: string;
+  coverage_pct: number;
+  partial: boolean;
+  totals: {
+    [key: string]: number | null;
+  };
+  buckets: EnergyBucket[];
+};
+
+export type EnergySubject = {
+  kind: "battery" | "inverter" | "grid";
+  id: string;
+  name?: string;
+  first_seen: string;
+  last_seen: string;
+};
+
+export type EnergySubjects = {
+  subjects: EnergySubject[];
+  retention_years: number;
+  max_gap_s: number;
+  bytes: number;
+};
+
 export type EnrolmentCode = {
   code: string;
   expires_at: string;
