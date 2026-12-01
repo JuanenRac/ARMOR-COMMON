@@ -3011,6 +3011,13 @@ export type PutSiteRequest = {
   };
 };
 
+export type PutSolarDesignRequest = {
+  revision: number;
+  solar_design: {
+    [key: string]: unknown;
+  };
+};
+
 export type PutSystemConnectionRequest = {
   host?: string;
   port?: number;
@@ -3359,6 +3366,16 @@ export type SolarAlarmSettings = {
   defaults: EnergyAlarmSettings;
 };
 
+/** The saved design of the solar installation; revision 0 and a null document when none has been saved. */
+export type SolarDesign = {
+  revision: number;
+  updated_at?: string;
+  updated_by?: string;
+  solar_design?: {
+    [key: string]: unknown;
+  } | null;
+};
+
 export type SolarDeviceRegistration = {
   node_id: string;
   device: string;
@@ -3368,6 +3385,26 @@ export type SolarDeviceRegistration = {
   connection: "rs232" | "rs485" | "usb" | "can" | "wifi" | "other";
   notes: string;
   created_at: string;
+};
+
+export type SolarDongleStatus = {
+  state: "off" | "not_listening" | "listening";
+  /** Why it is not listening: no_file, file_not_json, file_refused or cannot_listen; empty otherwise */
+  reason: string;
+  /** address:port while it listens */
+  listen?: string;
+  dongles: {
+    address: string;
+    device: string;
+    connected: boolean;
+    /** The dongle has answered the first heartbeat */
+    ready: boolean;
+    heard_s_ago?: number;
+  }[];
+  refused?: {
+    address: string;
+    seconds_ago: number;
+  };
 };
 
 export type SolarEnergy = {
@@ -3635,7 +3672,24 @@ export type SystemMetrics = {
     percent: number | null;
     cores: number;
     load: number[];
+    /** The current speed of the first core, when the machine says it */
     mhz?: number;
+    /** What the machine is (the board or the processor), as it says it */
+    model?: string;
+    /** The kind of core (for example Cortex-A76), when it is told by the part number */
+    core_name?: string;
+    /** The highest speed any core may reach */
+    max_mhz?: number;
+    /** Every core with its own load and speed, in the order of the machine */
+    per_core?: {
+      id: number;
+      /** Busy share of this core since the sample before; null for the first sample */
+      percent?: number | null;
+      /** Its current speed */
+      mhz?: number;
+      /** The highest speed it may reach */
+      max_mhz?: number;
+    }[];
   };
   memory?: {
     total: number;

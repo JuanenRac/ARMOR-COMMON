@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: A.R.M.O.R. Server API
-  version: 0.8.1.9
+  version: 0.8.2.1
   description: >-
     The HTTP surface of ARMOR-SERVER. Message bodies reference the JSON Schemas
     published in src/armor_common/schemas, which are the single source of truth.
@@ -126,6 +126,13 @@ paths:
       security: [{ operator: [] }]
       responses:
         '200': { description: 'The batteries, each with its last charges, the oldest first', content: { application/json: { schema: { $ref: '#/components/schemas/SolarFullCharges' } } } }
+        '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+  /api/v1/solar/dongle:
+    get:
+      summary: What the reader of an inverter's Wi-Fi dongle is doing - off, not listening (and why) or listening - with the listed dongles and the last address it refused
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: 'The state of the reader', content: { application/json: { schema: { $ref: '#/components/schemas/SolarDongleStatus' } } } }
         '401': { description: Operator authorization is required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
   /api/v1/solar/battery-notices:
     get:
@@ -1415,6 +1422,46 @@ paths:
       summary: Save the alarm design; `revision` must be the one last read, or the save is refused with the current design (up to 768 kB). It is a drawing - nothing arms, disarms or sounds anything
       security: [{ operator: [] }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PutAlarmDesignRequest' } } } }
+      responses:
+        '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/DesignSaved' } } } }
+        '400': { description: 'Not an object, or too large', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '409': { description: Someone else saved a newer revision; the body has the current design, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/solar/design/versions:
+    get:
+      summary: The versions the server keeps of the solar design (what it was before changes; newest first)
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: '{ versions: [{ id, revision, saved_at, updated_by, counts }] }', content: { application/json: { schema: { $ref: '#/components/schemas/DesignVersions' } } } }
+    delete:
+      summary: Forget every kept version of the solar design (the current design is not touched)
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: '{ removed } how many versions were forgotten', content: { application/json: { schema: { $ref: '#/components/schemas/Count' } } } }
+  /api/v1/solar/design/versions/{id}:
+    get:
+      summary: One version of the solar design, whole; to take it back, save it as the current one
+      security: [{ operator: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: The document of that version, content: { application/json: { schema: { $ref: '#/components/schemas/SolarDesign' } } } }
+        '404': { description: Unknown version, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+    delete:
+      summary: Forget one kept version of the solar design
+      security: [{ operator: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '204': { description: Forgotten }
+        '404': { description: Unknown version, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+  /api/v1/solar/design:
+    get:
+      summary: The solar design (the solar installation drawn in Studio's Solar Designer - panels, inverters, batteries, solar nodes, wall screen and how they are joined) kept on the server ({ revision, updated_at, updated_by, solar_design })
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: 'The design, or revision 0 with a null solar_design when none has been saved', content: { application/json: { schema: { $ref: '#/components/schemas/SolarDesign' } } } }
+    put:
+      summary: Save the solar design; `revision` must be the one last read, or the save is refused with the current design (up to 768 kB). It is a drawing - nothing is written to any equipment
+      security: [{ operator: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PutSolarDesignRequest' } } } }
       responses:
         '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/DesignSaved' } } } }
         '400': { description: 'Not an object, or too large', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
@@ -3585,6 +3632,15 @@ components:
         updated_at: { type: string, format: date-time }
         updated_by: { type: string }
         alarm_design: { type: [object, 'null'], additionalProperties: true }
+    SolarDesign:
+      type: object
+      required: [revision]
+      description: The saved design of the solar installation; revision 0 and a null document when none has been saved.
+      properties:
+        revision: { type: integer, minimum: 0 }
+        updated_at: { type: string, format: date-time }
+        updated_by: { type: string }
+        solar_design: { type: [object, 'null'], additionalProperties: true }
     PublicUser:
       type: object
       examples: [{"id": "u1", "username": "admin", "role": "admin", "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z", "hasPin": true, "hasDuress": false}]
@@ -4235,6 +4291,30 @@ components:
               charges:
                 type: array
                 items: { type: object, required: [ended_ms, minutes, mean_gap_mv, max_gap_mv], properties: { ended_ms: { type: integer }, minutes: { type: integer }, mean_gap_mv: { type: integer }, max_gap_mv: { type: integer } } }
+    SolarDongleStatus:
+      type: object
+      required: [state, reason, dongles]
+      properties:
+        state: { type: string, enum: [off, not_listening, listening] }
+        reason: { type: string, description: 'Why it is not listening: no_file, file_not_json, file_refused or cannot_listen; empty otherwise' }
+        listen: { type: string, description: 'address:port while it listens' }
+        dongles:
+          type: array
+          items:
+            type: object
+            required: [address, device, connected, ready]
+            properties:
+              address: { type: string }
+              device: { type: string }
+              connected: { type: boolean }
+              ready: { type: boolean, description: 'The dongle has answered the first heartbeat' }
+              heard_s_ago: { type: integer, minimum: 0 }
+        refused:
+          type: object
+          required: [address, seconds_ago]
+          properties:
+            address: { type: string }
+            seconds_ago: { type: integer, minimum: 0 }
     SolarAlarmSettings:
       type: object
       required: [settings, defaults]
@@ -5280,7 +5360,23 @@ components:
             percent: { type: [number, 'null'] }
             cores: { type: integer }
             load: { type: array, minItems: 3, maxItems: 3, items: { type: number } }
-            mhz: { type: number }
+            mhz: { type: number, description: 'The current speed of the first core, when the machine says it' }
+            model: { type: string, maxLength: 120, description: 'What the machine is (the board or the processor), as it says it' }
+            core_name: { type: string, maxLength: 40, description: 'The kind of core (for example Cortex-A76), when it is told by the part number' }
+            max_mhz: { type: number, description: 'The highest speed any core may reach' }
+            per_core:
+              type: array
+              maxItems: 256
+              description: Every core with its own load and speed, in the order of the machine
+              items:
+                type: object
+                required: [id]
+                additionalProperties: false
+                properties:
+                  id: { type: integer, minimum: 0 }
+                  percent: { type: [number, 'null'], description: 'Busy share of this core since the sample before; null for the first sample' }
+                  mhz: { type: number, description: Its current speed }
+                  max_mhz: { type: number, description: The highest speed it may reach }
         memory:
           type: object
           required: [total, used, available, swap_total, swap_used]
@@ -6389,6 +6485,7 @@ components:
     PutNetworkDevicesIdLoginRequest: { type: object, required: [user, password], properties: { user: { type: string, maxLength: 64 }, password: { type: string, maxLength: 128 } } }
     PutNetworkDesignRequest: { type: object, required: [revision, network], properties: { revision: { type: integer }, network: { type: object } } }
     PutAlarmDesignRequest: { type: object, required: [revision, alarm_design], properties: { revision: { type: integer }, alarm_design: { type: object } } }
+    PutSolarDesignRequest: { type: object, required: [revision, solar_design], properties: { revision: { type: integer }, solar_design: { type: object } } }
     PutSystemConnectionRequest: { type: object, properties: { host: { type: string }, port: { type: integer, minimum: 1, maximum: 65535 }, studio_port: { type: integer, minimum: 1, maximum: 65535 } } }
     PutAdminFilesIdRequest: { type: object, required: [content], properties: { content: { type: string }, restart: { type: boolean }, expect_mtime: { type: number } } }
     PostAdminMqttRelaysKindRequest: { type: object, required: [state, confirm, confirm_text], properties: { node: { type: string, description: The solar node (battery-write only) }, state: { type: string, enum: ['on', 'off'] }, confirm: { type: boolean, description: 'Must be true: the first confirmation' }, confirm_text: { type: string, description: 'The second confirmation: the node id for battery-write, alarm-state-relay for the other, typed again' } } }

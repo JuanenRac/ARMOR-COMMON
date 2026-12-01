@@ -6,8 +6,21 @@ All notable changes to this project are documented here.
 
 - **Two opt-in solar protocols join the shared catalogue:** `pylontech-rs485` (a Pylontech stack asked over RS485) and `modbus-srne-mppt-table` (an SRNE charge controller read from a register table, dialect `srne-mppt-table`). Both are read only, off unless chosen, and not tried on real equipment.
 - **The security option `solar.wifi_dongle`** is in the HTTP contract: the server reads an inverter's Wi-Fi dongle locally, off by default.
+- **The HTTP contract describes the solar design:** `GET` and `PUT /api/v1/solar/design` and its kept versions (`GET` and `DELETE /api/v1/solar/design/versions[/{id}]`), the document the Solar Designer of Studio draws, kept apart from the other designs.
+- The tree of the repository in `docs/structure.json` counts the 1502 conformance vectors it has now (it said 1498).
 
+## [0.8.2.1] - Balancing per cell and the cores of the machine in the contract
+
+- **The `sdkconfig.defaults` of the solar node is its own, no longer part of the shared firmware base:** the node now takes the drivers of the USB serial converters, which throw C++ exceptions, so it turns them on (`CONFIG_COMPILER_CXX_EXCEPTIONS`); the other nodes keep the shared file and do not.
+- **The system metrics say what the machine is and every core of it:** `cpu.model`, `cpu.core_name`, `cpu.max_mhz` and `cpu.per_core` (the load and the speed of each core) next to the figures it already had; all optional.
+- **A battery module can say which cells its BMS is balancing:** `cells_balancing` (cell numbers from 0, at most 32) in each module of the solar battery message, next to `cells_unread`; left out when the equipment does not say which. Four vectors, the generated types, parsers and the wire check of the firmware base follow.
+
+## [0.8.2.0] - Wi-Fi dongle reader in the HTTP contract and the stack's own figures
+
+- **The HTTP contract describes `GET /api/v1/solar/dongle`:** the state of the reader of an inverter's Wi-Fi dongle (off, not listening and why, or listening), the listed dongles with their connection and the last address refused.
+- **The security option `solar.wifi_dongle`** is in the HTTP contract: the server reads an inverter's Wi-Fi dongle locally, off by default.
 - **The solar messages carry more of what the equipment says of itself:** the battery message may carry `bms_system` (the whole stack's own state of charge and health, charge left and learned, modules asleep and recommended limits); the inverter message may carry `energy` (the panel and load energy the unit counts itself), `options_on` and `options_off`, `defaults`, `charge_current_options_a`, `ac_charge_current_options_a` and `bms` (what the inverter hears from its battery). All optional; a server older than this refuses a message that carries them, so the server is updated before the node.
+
 ## [0.8.1.9] - Battery states and makers, discreet alarms, left-out figures and a guarding node
 
 - **A node can refuse to stop watching while armed:** the shared control rules know a guarding node (`busy_guarding`): it may restart, but a pause or a standby is refused.
