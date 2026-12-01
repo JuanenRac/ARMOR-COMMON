@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Firmware base of the nodes:** a saved backup Wi-Fi network or broker can be switched off without losing it (`enabled`, on by default), and the task safety check refuses a copy of the settings on the stack of the web server task. Tested on a computer; no board.
+
 - **The HTTP contract describes the installation of the energy accounting:** `GET` and `PUT /api/v1/energy/topology` (battery groups, inverters and their paths), `GET /api/v1/energy/topology/check`, `GET /api/v1/energy/export`, and the `@group`, `@inverter` and `@unassigned` subjects of the history.
 - **The long balancing warning has a label for its minutes:** `balancing_minutes` in the table of alarm facts, in the eight languages.
 - **Two opt-in solar protocols join the shared catalogue:** `pylontech-rs485` (a Pylontech stack asked over RS485) and `modbus-srne-mppt-table` (an SRNE charge controller read from a register table, dialect `srne-mppt-table`). Both are read only, off unless chosen, and not tried on real equipment.

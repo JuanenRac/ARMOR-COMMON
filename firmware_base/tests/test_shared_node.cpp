@@ -528,6 +528,27 @@ static void test_node_backup_lists() {
   p = read(s, "{\"mqtt\":{\"password\":\"\"},\"ap\":{}}"); CHECK(p.empty() && s.mqtt.password == "keep-me" && s.ap.password == "ap-password");
   p = read(s, "{\"mqtt\":{\"password_clear\":true},\"ap\":{\"password_clear\":true,\"password\":\"ignored-when-cleared\"}}"); CHECK(p.empty() && s.mqtt.password.empty() && s.ap.password.empty());
   p = read(s, "{\"mqtt\":{\"password\":\"" + std::string(65, 'p') + "\"}}"); CHECK(has(p, "mqtt.password", "too_long") && s.mqtt.password.empty());
+  {  // a backup network or broker that is switched off keeps its name and secret, asks for nothing and is never tried
+    NodeSettings off = good_node();
+    off.sta.backup = {{"guest", "guest-password"}, {"office", "office-password"}};
+    off.mqtt.backup = {{"mqtt://b1", "u", "p"}};
+    CHECK(off.sta.backup[0].enabled && off.mqtt.backup[0].enabled);   // what was saved before the switch existed stays on
+    // what the panel sends: no password, and the switch off
+    p = read(off, R"({"sta":{"backup":[{"ssid":"guest","enabled":false},{"ssid":"office","enabled":true}]},"mqtt":{"backup":[{"uri":"mqtt://b1","username":"u","enabled":false}]}})");
+    CHECK(p.empty() && !off.sta.backup[0].enabled && off.sta.backup[0].password == "guest-password" && off.sta.backup[1].enabled);
+    CHECK(!off.mqtt.backup[0].enabled && off.mqtt.backup[0].password == "p" && enabled_count(off.mqtt.backup) == 0);
+    CHECK(enabled_count(off.sta.backup) == 1 && enabled_at(off.sta.backup, 0)->ssid == "office" && enabled_at(off.sta.backup, 1) == nullptr);
+    // a document that does not say keeps what was stored
+    p = read(off, R"({"sta":{"backup":[{"ssid":"guest"}]}})");
+    CHECK(p.empty() && !off.sta.backup[0].enabled && off.sta.backup[0].password == "guest-password");
+    p = read(off, R"({"sta":{"backup":[{"ssid":"guest","enabled":"no"}]}})");
+    CHECK(!p.empty() && !off.sta.backup[0].enabled);
+    // switched off, an entry is not checked
+    off.sta.enabled = true; off.sta.ssid = "casa"; off.mqtt.enabled = true; off.mqtt.uri = "mqtt://10.0.0.9:1883";
+    off.sta.backup[0] = {"", "short", false};
+    off.mqtt.backup[0] = {"nonsense", "", "", false};
+    for (const auto& problem : check(off)) CHECK(problem.path.rfind("sta.backup.", 0) != 0 && problem.path.rfind("mqtt.backup.", 0) != 0);
+  }
 }
 
 // The password stored for a broker is that broker's: pointing the node at another host without typing a password must not send the stored one there, or a stolen panel session could
