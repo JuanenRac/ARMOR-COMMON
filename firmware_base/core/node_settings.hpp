@@ -14,6 +14,7 @@
 #include "board_s3.hpp"
 #include "config_common.hpp"
 #include "admin_sources.hpp"
+#include "gateway_rescue.hpp"
 #include "json.hpp"
 #include "mqtt_tls.hpp"
 #include "net_text.hpp"
@@ -125,6 +126,10 @@ struct NodeSettings {
   // Wrong passwords the whole node lets through in a minute, from all addresses and names together (auth::LoginThrottle). 30 is how the node has always behaved; 0 turns this limit off (the limit of
   // each address and each person stays); at most 120.
   int login_limit_per_minute = 30;
+  // With a fixed address and no answer from the gateway for `gateway_rescue_after_s` seconds, open the rescue Wi-Fi network (the set-up one, with its password) so that the address can be corrected,
+  // and close it when the gateway answers again (core/gateway_rescue.hpp). On: the other way back was the BOOT button, which erases everything.
+  bool gateway_rescue = true;
+  int gateway_rescue_after_s = gatewayrescue::kDefaultAfterS;
   // Keep the secrets this node stores (the passwords of its networks and users, tokens, keys, PINs) sealed in its flash (core/secret_seal.hpp). Off, as the node always was: they are readable text. Turning it on needs no
   // eFuse and does not encrypt the flash, so it does not protect against someone who reads the whole chip; the panel says so.
   bool seal_secrets = false;
@@ -133,6 +138,9 @@ struct NodeSettings {
   // also refuses an image that carries no mark at all (an old image); turn it off to go back to a version that predates the marks.
   bool ota_check_board = true;
   bool ota_require_board_mark = true;
+  // A firmware uploaded by hand in the panel must come with the signature of its manifest (project, board, version and hash, made with the key of the releases) in the header X-Armor-Signature, and the
+  // node checks it with fw_trust::manifest_signature_ok before it boots the image, as it does with an update from GitHub. Off, as the node always was: the upload of an administrator is taken as it is.
+  bool ota_require_sig = false;
   // The orders of the server to the node itself (armor/control/...: restart, pause, standby...) are read only when the server signed them with the key of the node (core/command_sig.hpp,
   // control_authorized). Off, as the node always was: an order without a signature is read. With it on and no valid key, every order is refused (fail closed).
   bool control_require_sig = false;
@@ -347,11 +355,14 @@ inline void node_read(const json::Value& document, NodeSettings& s, Problems& pr
   if (const json::Value* system = document.get("system"); system != nullptr && system->is_object()) {
     read_int(*system, "auto_restart_hours", s.auto_restart_hours, 0, 48, "system.auto_restart_hours", problems);
     read_int(*system, "login_limit_per_minute", s.login_limit_per_minute, 0, 120, "system.login_limit_per_minute", problems);
+    read_bool(*system, "gateway_rescue", s.gateway_rescue, "system.gateway_rescue", problems);
+    read_int(*system, "gateway_rescue_after_s", s.gateway_rescue_after_s, gatewayrescue::kMinAfterS, gatewayrescue::kMaxAfterS, "system.gateway_rescue_after_s", problems);
   }
   if (const json::Value* security = document.get("security"); security != nullptr && security->is_object()) {
     read_bool(*security, "seal_secrets", s.seal_secrets, "security.seal_secrets", problems);
     read_bool(*security, "ota_check_board", s.ota_check_board, "security.ota_check_board", problems);
     read_bool(*security, "ota_require_board_mark", s.ota_require_board_mark, "security.ota_require_board_mark", problems);
+    read_bool(*security, "ota_require_sig", s.ota_require_sig, "security.ota_require_sig", problems);
     read_bool(*security, "control_require_sig", s.control_require_sig, "security.control_require_sig", problems);
     read_bool(*security, "ota_invalidate_rejected", s.ota_invalidate_rejected, "security.ota_invalidate_rejected", problems);
   }
@@ -484,8 +495,8 @@ inline void node_write_tail(json::Writer& w, const NodeSettings& s, bool secrets
   w.end_object();
   w.key("ui").begin_object().field("language", s.language).end_object();
   w.key("time").begin_object().field("ntp_enabled", s.time.ntp_enabled).field("ntp", s.time.ntp).field("zone", s.time.zone).end_object();
-  w.key("system").begin_object().field("auto_restart_hours", s.auto_restart_hours).field("login_limit_per_minute", s.login_limit_per_minute).end_object();
-  w.key("security").begin_object().field("seal_secrets", s.seal_secrets).field("ota_check_board", s.ota_check_board).field("ota_require_board_mark", s.ota_require_board_mark).field("control_require_sig", s.control_require_sig).field("ota_invalidate_rejected", s.ota_invalidate_rejected).end_object();
+  w.key("system").begin_object().field("auto_restart_hours", s.auto_restart_hours).field("login_limit_per_minute", s.login_limit_per_minute).field("gateway_rescue", s.gateway_rescue).field("gateway_rescue_after_s", s.gateway_rescue_after_s).end_object();
+  w.key("security").begin_object().field("seal_secrets", s.seal_secrets).field("ota_check_board", s.ota_check_board).field("ota_require_board_mark", s.ota_require_board_mark).field("ota_require_sig", s.ota_require_sig).field("control_require_sig", s.control_require_sig).field("ota_invalidate_rejected", s.ota_invalidate_rejected).end_object();
   w.key("improv").begin_object().field("mode", to_text(s.improv)).end_object();
   w.key("retry").begin_object().field("wifi_first_ms", s.retry_wifi_first_ms).field("wifi_max_ms", s.retry_wifi_max_ms).field("mqtt_first_ms", s.retry_mqtt_first_ms).field("mqtt_max_ms", s.retry_mqtt_max_ms).field("scatter_percent", s.retry_scatter_percent).end_object();
 }

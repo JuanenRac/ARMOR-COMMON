@@ -1002,6 +1002,42 @@
         "ARMOR-NODE-HMI": "components/p4_board/panel_init_new.h"
       },
       "by_hand": true
+    },
+    "core/gateway_rescue.hpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "core/gateway_rescue.hpp",
+        "ARMOR-NODE-ELECTRICAL": "core/gateway_rescue.hpp",
+        "ARMOR-NODE-RADAR": "main/core/gateway_rescue.hpp",
+        "ARMOR-NODE-HMI": "core/gateway_rescue.hpp",
+        "ARMOR-NODE-ALARM": "core/gateway_rescue.hpp"
+      }
+    },
+    "main/gateway_rescue.cpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "main/gateway_rescue.cpp",
+        "ARMOR-NODE-ELECTRICAL": "main/gateway_rescue.cpp",
+        "ARMOR-NODE-RADAR": "main/gateway_rescue.cpp",
+        "ARMOR-NODE-HMI": "main/gateway_rescue.cpp",
+        "ARMOR-NODE-ALARM": "main/gateway_rescue.cpp"
+      }
+    },
+    "main/gateway_rescue.hpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "main/gateway_rescue.hpp",
+        "ARMOR-NODE-ELECTRICAL": "main/gateway_rescue.hpp",
+        "ARMOR-NODE-RADAR": "main/gateway_rescue.hpp",
+        "ARMOR-NODE-HMI": "main/gateway_rescue.hpp",
+        "ARMOR-NODE-ALARM": "main/gateway_rescue.hpp"
+      }
+    },
+    "core/task_beat.hpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "core/task_beat.hpp",
+        "ARMOR-NODE-ELECTRICAL": "core/task_beat.hpp",
+        "ARMOR-NODE-RADAR": "main/core/task_beat.hpp",
+        "ARMOR-NODE-HMI": "core/task_beat.hpp",
+        "ARMOR-NODE-ALARM": "core/task_beat.hpp"
+      }
     }
   }
 }
