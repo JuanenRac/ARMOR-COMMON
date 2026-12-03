@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - **The history a wall screen reads can be of one battery module:** the route `GET /api/v1/panel/solar/history` takes `module` (1 to 32) and its answer then says `module`, `every_s` and `retention_days`, as the history of Studio does; the generated types follow. The same option that opens the solar answers to the account of a wall panel now also opens the reading of the energy history, its subjects and the topology (no new route: the existing ones).
+
 ## [0.8.2.3] - Firmware release check, absent battery modules, shared base and parser tests
 
 - **The shared base of the nodes carries the sign-in test with the eye of the password fields:** `firmware_base/tests/check_login_panel.mjs` now checks that every password field has an eye that starts hidden, shows on a press and hides again, as the five node projects already run it; and the tree of the repository in `docs/structure.json` counts the 1507 conformance vectors it has now (it said 1502).
