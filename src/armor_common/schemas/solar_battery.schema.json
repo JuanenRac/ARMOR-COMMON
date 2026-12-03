@@ -85,6 +85,12 @@
       "type": "boolean",
       "description": "True when any module reports a state that is not normal."
     },
+    "modules_absent": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "description": "How many modules stopped answering and were counted out as absent (see `absent` of the stack); left out when none."
+    },
     "stack": {
       "type": "array",
       "maxItems": 16,
@@ -103,6 +109,10 @@
           },
           "present": {
             "type": "boolean"
+          },
+          "absent": {
+            "type": "boolean",
+            "description": "True when the module was there and stopped answering for longer than the node's `absent_after_min` setting: the node counts it out of the stack (it is not present) and tells it as absent until it answers again or the owner forgets it. Left out otherwise."
           },
           "voltage_v": {
             "type": "number",

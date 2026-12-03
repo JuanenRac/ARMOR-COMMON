@@ -23,7 +23,7 @@
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
   <img src="https://img.shields.io/badge/Vectors-1502-00E5FF.svg" alt="Vectors">
   <img src="https://img.shields.io/badge/Tests-703%20passing-2ea44f.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.8.2.2-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.8.2.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Reifegrad">
 </p>
 
@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| Version | `0.8.2.2` |
+| Version | `0.8.2.3` |
 | Reifegrad | Etabliert |
 | Rolle | Gemeinsame Verträge, Validator und Firmware-Basis der Familie |
 | Technik | Python 3.11+, JSON Schema, OpenAPI; Firmware-Basis in C++ (ESP-IDF) |
@@ -276,7 +276,7 @@ ARMOR-COMMON/
 │   ├── env_masking.json           Regeln und Vektoren, die Geheimnisse einer env-Datei verbergen
 │   └── env_masking.py             Referenz dieser Regeln
 ├── firmware_base/                 die Firmware, die die fünf Knoten teilen, nur einmal
-├── conformance/                   1502 gültige und ungültige Nachrichten
+├── conformance/                   1507 gültige und ungültige Nachrichten
 ├── generated/                     TypeScript-, Kotlin- und C++-Typen (erzeugt, nicht bearbeiten)
 ├── openapi/                       armor-server.yaml, HTTP-Vertrag
 ├── asyncapi/                      armor-mqtt.asyncapi.json, MQTT-Topics

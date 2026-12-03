@@ -23,7 +23,7 @@
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
   <img src="https://img.shields.io/badge/Vectors-1502-00E5FF.svg" alt="Vectors">
   <img src="https://img.shields.io/badge/Tests-703%20passing-2ea44f.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.8.2.2-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.8.2.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| バージョン | `0.8.2.2` |
+| バージョン | `0.8.2.3` |
 | 成熟度 | 確立 |
 | 役割 | ファミリー共通の契約、検証器、ファームウェア基盤 |
 | 技術 | Python 3.11+、JSON Schema、OpenAPI、C++ のファームウェア基盤（ESP-IDF） |
@@ -276,7 +276,7 @@ ARMOR-COMMON/
 │   ├── env_masking.json           envファイルの秘密を隠すルールとベクター
 │   └── env_masking.py             そのルールのリファレンス
 ├── firmware_base/                 5 つのノードが共有するファームウェア（1 か所）
-├── conformance/                   受理・拒否 1502 件
+├── conformance/                   受理・拒否 1507 件
 ├── generated/                     TypeScript・Kotlin・C++ の型（生成物、編集不可）
 ├── openapi/                       armor-server.yaml（HTTP 契約）
 ├── asyncapi/                      armor-mqtt.asyncapi.json（MQTT トピック）

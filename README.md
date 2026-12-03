@@ -23,7 +23,7 @@
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
   <img src="https://img.shields.io/badge/Vectors-1502-00E5FF.svg" alt="Vectors">
   <img src="https://img.shields.io/badge/Tests-703%20passing-2ea44f.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.8.2.2-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.8.2.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| Version | `0.8.2.2` |
+| Version | `0.8.2.3` |
 | Maturity | Established |
 | Role | Shared contracts, validator and firmware base of the family |
 | Stack | Python 3.11+, JSON Schema, OpenAPI; C++ firmware base (ESP-IDF) |
@@ -276,7 +276,7 @@ ARMOR-COMMON/
 │   ├── env_masking.json           rules and vectors that hide secrets of an env file
 │   └── env_masking.py             reference of those rules
 ├── firmware_base/                 the firmware that the five nodes share, once
-├── conformance/                   1502 accepted and rejected payloads
+├── conformance/                   1507 accepted and rejected payloads
 ├── generated/                     TypeScript, Kotlin and C++ types (generated, do not edit)
 ├── openapi/                       armor-server.yaml, HTTP contract
 ├── asyncapi/                      armor-mqtt.asyncapi.json, MQTT topics

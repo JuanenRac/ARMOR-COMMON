@@ -23,7 +23,7 @@
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
   <img src="https://img.shields.io/badge/Vectors-1502-00E5FF.svg" alt="Vectors">
   <img src="https://img.shields.io/badge/Tests-703%20passing-2ea44f.svg" alt="Test">
-  <img src="https://img.shields.io/badge/Version-0.8.2.2-0f6cbd.svg" alt="Versione">
+  <img src="https://img.shields.io/badge/Version-0.8.2.3-0f6cbd.svg" alt="Versione">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturità">
 </p>
 
@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| Versione | `0.8.2.2` |
+| Versione | `0.8.2.3` |
 | Maturità | Consolidato |
 | Ruolo | Contratti condivisi, validatore e base firmware della famiglia |
 | Tecnologia | Python 3.11+, JSON Schema, OpenAPI; base firmware in C++ (ESP-IDF) |
@@ -276,7 +276,7 @@ ARMOR-COMMON/
 │   ├── env_masking.json           regole e vettori che nascondono i segreti di un file env
 │   └── env_masking.py             riferimento di quelle regole
 ├── firmware_base/                 il firmware che i cinque nodi condividono, una volta sola
-├── conformance/                   1502 messaggi validi e rifiutati
+├── conformance/                   1507 messaggi validi e rifiutati
 ├── generated/                     tipi TypeScript, Kotlin e C++ (generati, non modificare)
 ├── openapi/                       armor-server.yaml, contratto HTTP
 ├── asyncapi/                      armor-mqtt.asyncapi.json, topic MQTT

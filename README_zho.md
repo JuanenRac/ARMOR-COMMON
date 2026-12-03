@@ -23,7 +23,7 @@
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
   <img src="https://img.shields.io/badge/Vectors-1502-00E5FF.svg" alt="Vectors">
   <img src="https://img.shields.io/badge/Tests-703%20passing-2ea44f.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.8.2.2-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.8.2.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| 版本 | `0.8.2.2` |
+| 版本 | `0.8.2.3` |
 | 成熟度 | 成熟 |
 | 角色 | 家族共用的契约、校验器和固件基础 |
 | 技术栈 | Python 3.11+、JSON Schema、OpenAPI；C++ 固件基础（ESP-IDF） |
@@ -276,7 +276,7 @@ ARMOR-COMMON/
 │   ├── env_masking.json           隐藏env文件机密的规则与向量
 │   └── env_masking.py             这些规则的参考实现
 ├── firmware_base/                 五个节点共用的固件（只此一份）
-├── conformance/                   1502 条有效与无效消息
+├── conformance/                   1507 条有效与无效消息
 ├── generated/                     TypeScript、Kotlin 和 C++ 类型（自动生成，勿编辑）
 ├── openapi/                       armor-server.yaml（HTTP 契约）
 ├── asyncapi/                      armor-mqtt.asyncapi.json（MQTT 主题）
