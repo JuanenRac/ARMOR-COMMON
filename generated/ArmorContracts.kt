@@ -193,6 +193,7 @@ data class SolarModuleFlags(
 data class SolarModule(
     val n: Long,
     val present: Boolean,
+    val absent: Boolean? = null,
     val voltage_v: Double? = null,
     val current_a: Double? = null,
     val temperature_c: Double? = null,
@@ -260,6 +261,7 @@ data class SolarBattery(
     val cell_max_v: Double? = null,
     val soc_percent: Long? = null,
     val alarm: Boolean? = null,
+    val modules_absent: Long? = null,
     val stack: List<SolarModule>,
     val manufacturer: String? = null,
     val manufacturer_source: String? = null,
