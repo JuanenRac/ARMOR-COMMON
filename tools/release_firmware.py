@@ -64,17 +64,23 @@ def public_key_in_firmware(text: str | None = None) -> str:
     return bytes(values).hex()
 
 
-def describe_image(path: Path) -> tuple[str, str]:
-    """The project name and the version an application image says about itself (its ``esp_app_desc_t``)."""
-    data = path.read_bytes()[: APP_DESCRIPTION_AT + 96]
+def describe_bytes(content: bytes, name: str = "the image") -> tuple[str, str]:
+    """The project name and the version an application image says about itself (its ``esp_app_desc_t``), from its first bytes."""
+    data = content[: APP_DESCRIPTION_AT + 96]
     if len(data) < APP_DESCRIPTION_AT + 80 or data[0] != 0xE9:
-        raise ReleaseError(f"{path.name} is not an ESP32 application image")
+        raise ReleaseError(f"{name} is not an ESP32 application image")
     magic = struct.unpack_from("<I", data, APP_DESCRIPTION_AT)[0]
     if magic != APP_DESCRIPTION_MAGIC:
-        raise ReleaseError(f"{path.name} has no application description")
+        raise ReleaseError(f"{name} has no application description")
     version = data[APP_DESCRIPTION_AT + 16: APP_DESCRIPTION_AT + 48].split(b"\0", 1)[0].decode("ascii", "replace")
     project = data[APP_DESCRIPTION_AT + 48: APP_DESCRIPTION_AT + 80].split(b"\0", 1)[0].decode("ascii", "replace")
     return project, version
+
+
+def describe_image(path: Path) -> tuple[str, str]:
+    """The project name and the version an application image says about itself (its ``esp_app_desc_t``)."""
+    with path.open("rb") as handle:
+        return describe_bytes(handle.read(APP_DESCRIPTION_AT + 96), path.name)
 
 
 def sha256_of(path: Path) -> str:
