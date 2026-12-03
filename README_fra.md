@@ -276,7 +276,7 @@ ARMOR-COMMON/
 │   ├── env_masking.json           règles et vecteurs qui masquent les secrets d'un fichier env
 │   └── env_masking.py             référence de ces règles
 ├── firmware_base/                 le firmware que les cinq nœuds partagent, une seule fois
-├── conformance/                   1502 messages valides et refusés
+├── conformance/                   1507 messages valides et refusés
 ├── generated/                     types TypeScript, Kotlin et C++ (générés, ne pas modifier)
 ├── openapi/                       armor-server.yaml, contrat HTTP
 ├── asyncapi/                      armor-mqtt.asyncapi.json, topics MQTT

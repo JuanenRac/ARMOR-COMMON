@@ -276,7 +276,7 @@ ARMOR-COMMON/
 │   ├── env_masking.json           rules and vectors that hide secrets of an env file
 │   └── env_masking.py             reference of those rules
 ├── firmware_base/                 the firmware that the five nodes share, once
-├── conformance/                   1502 accepted and rejected payloads
+├── conformance/                   1507 accepted and rejected payloads
 ├── generated/                     TypeScript, Kotlin and C++ types (generated, do not edit)
 ├── openapi/                       armor-server.yaml, HTTP contract
 ├── asyncapi/                      armor-mqtt.asyncapi.json, MQTT topics

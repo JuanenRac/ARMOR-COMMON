@@ -224,14 +224,14 @@
     {
      "name": "conformance/",
      "desc": {
-      "en": "{{fact:vectors|1502}} accepted and rejected payloads",
-      "es": "{{fact:vectors|1502}} mensajes válidos e inválidos",
-      "de": "{{fact:vectors|1502}} gültige und ungültige Nachrichten",
-      "fr": "{{fact:vectors|1502}} messages valides et refusés",
-      "it": "{{fact:vectors|1502}} messaggi validi e rifiutati",
-      "ja": "受理・拒否 {{fact:vectors|1502}} 件",
-      "zh": "{{fact:vectors|1502}} 条有效与无效消息",
-      "pt": "{{fact:vectors|1502}} mensagens válidas e recusadas"
+      "en": "{{fact:vectors|1507}} accepted and rejected payloads",
+      "es": "{{fact:vectors|1507}} mensajes válidos e inválidos",
+      "de": "{{fact:vectors|1507}} gültige und ungültige Nachrichten",
+      "fr": "{{fact:vectors|1507}} messages valides et refusés",
+      "it": "{{fact:vectors|1507}} messaggi validi e rifiutati",
+      "ja": "受理・拒否 {{fact:vectors|1507}} 件",
+      "zh": "{{fact:vectors|1507}} 条有效与无效消息",
+      "pt": "{{fact:vectors|1507}} mensagens válidas e recusadas"
      }
     },
     {

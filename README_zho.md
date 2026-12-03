@@ -276,7 +276,7 @@ ARMOR-COMMON/
 │   ├── env_masking.json           隐藏env文件机密的规则与向量
 │   └── env_masking.py             这些规则的参考实现
 ├── firmware_base/                 五个节点共用的固件（只此一份）
-├── conformance/                   1502 条有效与无效消息
+├── conformance/                   1507 条有效与无效消息
 ├── generated/                     TypeScript、Kotlin 和 C++ 类型（自动生成，勿编辑）
 ├── openapi/                       armor-server.yaml（HTTP 契约）
 ├── asyncapi/                      armor-mqtt.asyncapi.json（MQTT 主题）
