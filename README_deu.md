@@ -276,7 +276,7 @@ ARMOR-COMMON/
 │   ├── env_masking.json           Regeln und Vektoren, die Geheimnisse einer env-Datei verbergen
 │   └── env_masking.py             Referenz dieser Regeln
 ├── firmware_base/                 die Firmware, die die fünf Knoten teilen, nur einmal
-├── conformance/                   1502 gültige und ungültige Nachrichten
+├── conformance/                   1507 gültige und ungültige Nachrichten
 ├── generated/                     TypeScript-, Kotlin- und C++-Typen (erzeugt, nicht bearbeiten)
 ├── openapi/                       armor-server.yaml, HTTP-Vertrag
 ├── asyncapi/                      armor-mqtt.asyncapi.json, MQTT-Topics

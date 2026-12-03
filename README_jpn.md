@@ -276,7 +276,7 @@ ARMOR-COMMON/
 │   ├── env_masking.json           envファイルの秘密を隠すルールとベクター
 │   └── env_masking.py             そのルールのリファレンス
 ├── firmware_base/                 5 つのノードが共有するファームウェア（1 か所）
-├── conformance/                   受理・拒否 1502 件
+├── conformance/                   受理・拒否 1507 件
 ├── generated/                     TypeScript・Kotlin・C++ の型（生成物、編集不可）
 ├── openapi/                       armor-server.yaml（HTTP 契約）
 ├── asyncapi/                      armor-mqtt.asyncapi.json（MQTT トピック）
