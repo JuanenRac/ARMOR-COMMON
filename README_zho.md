@@ -44,7 +44,7 @@
 | 测试 | 745 项（`python -m unittest discover -s tests`），1507 个一致性向量 |
 | 契约 | 40 个 JSON Schema，274 条 HTTP 路径（353 个操作） |
 | 运行位置 | 任意计算机（库和工具）；固件基础运行在五个节点内 |
-| 真实硬件 | 只有雷达节点在开发板上运行过共用固件；其他四个没有 |
+| 真实硬件 | 雷达和太阳能节点在开发板上运行过共用固件；其他三个没有 |
 | 许可证 | GPL-3.0-or-later |
 
 **跳转到：** [概述](#-概述) · [架构](#-架构) · [功能](#-功能) · [安全](#-安全与防护) · [接口](#-接口) · [配置](#-配置) · [快速开始](#-快速开始) · [测试](#-测试) · [故障排除](#-故障排除) · [结构](#-仓库结构) · [相关项目](#-相关项目)
@@ -59,9 +59,9 @@
 |---|---|---|
 | 软件 | 🟢 | 模式、Python 验证器、生成的 TypeScript 和 Kotlin 类型、服务器的 OpenAPI 文件以及五个节点共用的固件基础均已就绪。 |
 | 测试 | 🟢 | 745 项测试和 1507 个一致性向量通过；固件的 JSON、蓝牙和 Improv 解析器还用 libFuzzer 做了模糊测试。 |
-| 协议与数据 | 🟡 | 只有雷达节点的消息每天在真实板子和服务器上使用；其他节点的消息是对照模拟检查的。 |
+| 协议与数据 | 🟡 | 雷达节点的消息每天在真实板子和服务器上使用，太阳能节点也已在板子上试过；其他节点的消息是对照模拟检查的。 |
 | 集成 | 🟠 | 会检查固件基础在每个节点中完全相同；Kotlin 类型已生成，但 Android 应用尚未使用，它仍保留自己的解析。 |
-| 硬件 | 🟠 | 只有雷达节点在板子上运行过这套共用固件；其他四个节点没有。 |
+| 硬件 | 🟠 | 雷达和太阳能节点在板子上运行过这套共用固件；其他三个节点没有。 |
 | 安全 | 🟠 | 固件签名检查和蓝牙 PIN 的推导已在主机上测试；没有经过独立审查。 |
 | 文档 | 🟢 | 八种语言、OpenAPI 文件、一致性指南和更新日志均为最新。 |
 
@@ -307,7 +307,7 @@ ARMOR-COMMON/
 
 * Kotlin 类型已生成，但 ARMOR-ANDROID-CONTROL **尚未使用**，它仍保留自己的解析。
 * `set_thresholds` 命令只有一个 `sensitivity` 字段：真实的雷达参数要等固件存在后才会定义。
-* 只有雷达节点在开发板上运行过共用固件；其他四个没有。
+* 雷达和太阳能节点在开发板上运行过共用固件；其他三个没有。
 * 没有独立的安全审查。
 
 **下一步**
@@ -330,7 +330,7 @@ README 和文本提供英语、西班牙语、法语、意大利语、德语、�
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - 电气节点：电表、电网读数的消息和切换规则
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - 报警节点与面板：防区、布防、延时、警笛和 PIN，可配合服务器也可独立使用
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - 触摸面板：壁挂屏幕上的系统状态、布防与确认，以及语音助手的所在
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - 太阳能触摸屏：按 ARMOR-SERVER 掌握的情况显示电池和逆变器（早期阶段：固件可以编译，从未在电路板上运行）
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - 太阳能触摸屏：按 ARMOR-SERVER 掌握的情况显示电池和逆变器（可在真实电路板上运行；网络更新尚未在板上试过）
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - 本地网络：其设备、互联网以及变化
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - 中央协调器：遥测、报警、设备、太阳能读数和摄像头
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - 网页控制台：摄像头、雷达、报警、太阳能以及 2D/3D 场地设计器

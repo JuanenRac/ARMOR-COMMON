@@ -44,7 +44,7 @@
 | Tests | 745 (`python -m unittest discover -s tests`), 1507 conformance vectors |
 | Contract | 40 JSON Schemas, 274 HTTP paths (353 operations) |
 | Runs on | Any computer (library and tools); the firmware base runs inside the five nodes |
-| On real hardware | Only the radar node has run the shared firmware on a board; the other four have not |
+| On real hardware | The radar and solar nodes have run the shared firmware on a board; the other three have not |
 | License | GPL-3.0-or-later |
 
 **Jump to:** [Overview](#-overview) · [Architecture](#-architecture) · [Features](#-features) · [Security](#-security--safety) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Quick start](#-quick-start) · [Testing](#-testing) · [Troubleshooting](#-troubleshooting) · [Structure](#-repository-structure) · [Related](#-related-projects)
@@ -59,9 +59,9 @@ Each line is one part of this repository and the light says how far it is today.
 |---|---|---|
 | Software | 🟢 | The schemas, the Python validator, the generated TypeScript and Kotlin types, the OpenAPI file of the server and the firmware base shared by the five nodes are in place. |
 | Tests | 🟢 | 745 tests and 1507 conformance vectors pass; the JSON, Bluetooth and Improv parsers of the firmware are also fuzzed with libFuzzer. |
-| Protocols and data | 🟡 | Only the radar node's messages are used every day with a real board and the server; those of the other nodes are checked against stand-ins. |
+| Protocols and data | 🟡 | The radar node's messages are used every day with a real board and the server, and the solar node has been tried on a board; those of the other nodes are checked against stand-ins. |
 | Integration | 🟠 | The firmware base is checked to be identical in every node; the Kotlin types are generated but not yet used by the Android app, which keeps its own parsing. |
-| Hardware | 🟠 | Only the radar node has run this shared firmware on a board; the other four nodes have not. |
+| Hardware | 🟠 | The radar and solar nodes have run this shared firmware on a board; the other three nodes have not. |
 | Security | 🟠 | The firmware signature check and the derivation of the Bluetooth PIN are tested on the host; there has been no independent review. |
 | Documentation | 🟢 | Eight languages, the OpenAPI file, the conformance guide and the changelog are up to date. |
 
@@ -307,7 +307,7 @@ ARMOR-COMMON/
 
 * The Kotlin types are generated but **not yet used** by ARMOR-ANDROID-CONTROL, which keeps its own parsing.
 * The `set_thresholds` command carries a single `sensitivity` field: the real radar parameters are not defined until the firmware exists.
-* Only the radar node has run the shared firmware on a board; the other four nodes have not.
+* The radar and solar nodes have run the shared firmware on a board; the other three nodes have not.
 * No independent security review.
 
 **Next**
@@ -330,7 +330,7 @@ README and texts exist in English, Spanish, French, Italian, German, Chinese, Ja
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Electrical node: meters, the message of the network's readings and the rules for switching
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Alarm node and panel: zones, arming, delays, siren and PIN, with the server or without it
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Touch panel: the state of the system on a wall screen, arming and acknowledging, and the home of the voice assistant
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Solar touch screen: the batteries and the inverters as ARMOR-SERVER knows them (early stage: a firmware compiles, never run on a board)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Solar touch screen: the batteries and the inverters as ARMOR-SERVER knows them (runs on its real board; updates over the network not tried there)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - The local network: its devices, the internet and what changes
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Central coordinator: telemetry, alarms, devices, solar readings and cameras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Web console: cameras, radar, alarms, solar energy and the 2D/3D site designer
