@@ -51,6 +51,16 @@
         "ARMOR-NODE-ALARM": "main/log_buffer.hpp"
       }
     },
+    "main/emblem.cpp": {
+      "targets": {
+        "ARMOR-NODE-HMI": "main/emblem.cpp"
+      }
+    },
+    "main/emblem.hpp": {
+      "targets": {
+        "ARMOR-NODE-HMI": "main/emblem.hpp"
+      }
+    },
     "core/config_common.hpp": {
       "targets": {
         "ARMOR-NODE-ELECTRICAL": "core/config_common.hpp",
