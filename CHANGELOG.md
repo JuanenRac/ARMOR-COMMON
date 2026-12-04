@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Shared firmware base: the large objects that no interrupt and no flash operation touch live in the heap:** the settings kept by the network, the broker link and the flash store, and the ring of the log, so a chip with external RAM keeps them there and frees internal memory; a chip without it behaves as before.
 - **A small screen can be told everything of the solar equipment:** the OpenAPI description gains the security setting `panel.solar_serials` (off by default: serial numbers are given to a wall screen only while it is on) and the optional `registration` (model, connection and protocol of a declared device) of the panel answers. Nothing that existed changed.
 
 - **The floor of the test coverage follows what the tests reach now**, with figures measured by a run of the coverage workflow. No behaviour changes.
