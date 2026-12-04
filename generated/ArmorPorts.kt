@@ -4,6 +4,8 @@ package es.electrohobby3d.armor.contracts
 object ArmorPorts {
     const val SERVER: Int = 18080
     const val STUDIO: Int = 18081
+    const val SERVER_HTTPS: Int = 18443
+    const val STUDIO_HTTPS: Int = 18444
     const val MQTT: Int = 18883
     const val VOICE: Int = 18090
     const val MQTT_TLS: Int = 8883

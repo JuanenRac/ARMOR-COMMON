@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The two optional HTTPS ports are in the registry of ports:** `server_https` 18443 and `studio_https` 18444, with their generated constants. Nothing listens on them unless `ARMOR_HTTPS=1`.
 - **Shared firmware base: a firmware slot is only started by hand when its image is proved** (new `core/slot_trust.hpp`): signed with the key of the releases for the node's board, or already run and confirmed on that node. Refused or cut images are always erased and `security.ota_invalidate_rejected` no longer does anything. Tested on a computer; not tried on a board.
 - **Shared firmware base: the large objects that no interrupt and no flash operation touch live in the heap:** the settings kept by the network, the broker link and the flash store, and the ring of the log, so a chip with external RAM keeps them there and frees internal memory; a chip without it behaves as before.
 - **A small screen can be told everything of the solar equipment:** the OpenAPI description gains the security setting `panel.solar_serials` (off by default: serial numbers are given to a wall screen only while it is on) and the optional `registration` (model, connection and protocol of a declared device) of the panel answers. Nothing that existed changed.

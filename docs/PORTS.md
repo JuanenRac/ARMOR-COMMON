@@ -6,6 +6,8 @@ One numbering for every way of running A.R.M.O.R. (the CM5 installer and the Doc
 |---|---|---|
 | server | 18080 | the API and the ingest of ARMOR-SERVER |
 | studio | 18081 | the web console (its proxy reaches the server) |
+| server_https | 18443 | the optional second listener of ARMOR-SERVER over HTTPS (`ARMOR_HTTPS=1`, off by default) |
+| studio_https | 18444 | the optional second listener of ARMOR-STUDIO over HTTPS (same switch) |
 | mqtt | 18883 | the plain listener of the broker (never the standard 1883) |
 | voice | 18090 | the gateway of the wall panel |
 | mqtt_tls | 8883 | the optional encrypted door of the broker |
