@@ -1559,6 +1559,7 @@ paths:
         - { name: node, in: query, required: true, schema: { type: string } }
         - { name: device, in: query, required: true, schema: { type: string } }
         - { name: minutes, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1440, default: 180 } }
+        - { name: module, in: query, required: false, description: 'One battery module and its cells, as the server recorded them (the answer then says module, every_s and retention_days)', schema: { type: integer, minimum: 1, maximum: 32 } }
       responses:
         '200': { description: 'The points', content: { application/json: { schema: { $ref: '#/components/schemas/PanelSolarHistory' } } } }
         '400': { description: 'invalid_request', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
@@ -5731,6 +5732,9 @@ components:
         device: { type: string }
         kind: { type: string, enum: [inverter, battery] }
         minutes: { type: integer }
+        module: { type: integer, minimum: 1, maximum: 32 }
+        every_s: { type: integer }
+        retention_days: { type: integer }
         samples: { type: array, maxItems: 96, items: { type: object, required: [t], additionalProperties: true, properties: { t: { type: integer } } } }
     PanelBatteryArmRequest:
       type: object

@@ -2566,6 +2566,9 @@ export type PanelSolarHistory = {
   device: string;
   kind: "inverter" | "battery";
   minutes: number;
+  module?: number;
+  every_s?: number;
+  retention_days?: number;
   samples: {
     t: number;
     [key: string]: unknown;
