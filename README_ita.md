@@ -44,7 +44,7 @@
 | Test | 745 (`python -m unittest discover -s tests`), 1507 vettori di conformità |
 | Contratto | 40 JSON Schema, 274 percorsi HTTP (353 operazioni) |
 | Gira su | Qualsiasi computer (libreria e strumenti); la base firmware gira dentro i cinque nodi |
-| Su hardware reale | Solo il nodo radar ha eseguito il firmware condiviso su una scheda; gli altri quattro no |
+| Su hardware reale | I nodi radar e solare hanno eseguito il firmware condiviso su una scheda; gli altri tre no |
 | Licenza | GPL-3.0-or-later |
 
 **Vai a:** [Panoramica](#-panoramica) · [Architettura](#-architettura) · [Funzionalità](#-funzionalità) · [Sicurezza](#-sicurezza-e-protezione) · [Interfacce](#-interfacce) · [Configurazione](#-configurazione) · [Avvio rapido](#-avvio-rapido) · [Test](#-test) · [Problemi](#-risoluzione-dei-problemi) · [Struttura](#-struttura-del-repository) · [Correlati](#-progetti-correlati)
@@ -61,7 +61,7 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Test | 🟢 | Superano 745 test e 1507 vettori di conformità; i parser JSON, Bluetooth e Improv del firmware sono sottoposti anche a fuzzing con libFuzzer. |
 | Protocolli e dati | 🟡 | Solo i messaggi del nodo radar sono usati ogni giorno con una scheda reale e il server; quelli degli altri nodi sono verificati contro simulazioni. |
 | Integrazione | 🟠 | Si verifica che la base firmware sia identica in ogni nodo; i tipi Kotlin sono generati ma l'app Android non li usa ancora, perché mantiene il proprio parsing. |
-| Hardware | 🟠 | Solo il nodo radar ha eseguito questo firmware condiviso su una scheda; gli altri quattro nodi no. |
+| Hardware | 🟠 | I nodi radar e solare hanno eseguito questo firmware condiviso su una scheda; gli altri tre nodi no. |
 | Sicurezza | 🟠 | Il controllo della firma del firmware e la derivazione del PIN Bluetooth sono testati sull'host; non c'è stata una revisione indipendente. |
 | Documentazione | 🟢 | Otto lingue, il file OpenAPI, la guida di conformità e il registro delle modifiche sono aggiornati. |
 
@@ -307,7 +307,7 @@ ARMOR-COMMON/
 
 * I tipi Kotlin sono generati ma **non ancora usati** da ARMOR-ANDROID-CONTROL, che mantiene il proprio parsing.
 * Il comando `set_thresholds` ha un solo campo `sensitivity`: i veri parametri del radar non sono definiti finché non esiste il firmware.
-* Solo il nodo radar ha eseguito il firmware condiviso su una scheda; gli altri quattro no.
+* I nodi radar e solare hanno eseguito il firmware condiviso su una scheda; gli altri tre no.
 * Nessuna revisione di sicurezza indipendente.
 
 **Prossimi passi**
@@ -330,7 +330,7 @@ Il README e i testi esistono in inglese, spagnolo, francese, italiano, tedesco, 
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Nodo elettrico: contatori, il messaggio delle letture della rete e le regole di manovra
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Nodo e centrale d'allarme: zone, inserimento, ritardi, sirena e PIN, con il server o senza
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Pannello touch: lo stato del sistema su uno schermo a parete, attivare e riconoscere gli allarmi, e la casa dell'assistente vocale
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Schermo touch solare: batterie e inverter come li conosce ARMOR-SERVER (fase iniziale: un firmware compila, mai eseguito su una scheda)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Schermo touch solare: batterie e inverter come li conosce ARMOR-SERVER (funziona sulla sua scheda reale; l'aggiornamento via rete non è stato provato)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - La rete locale: i suoi dispositivi, internet e ciò che cambia
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Coordinatore centrale: telemetria, allarmi, dispositivi, letture solari e telecamere
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Console web: telecamere, radar, allarmi, energia solare e progettista del sito 2D/3D
