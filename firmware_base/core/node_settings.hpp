@@ -144,8 +144,8 @@ struct NodeSettings {
   // The orders of the server to the node itself (armor/control/...: restart, pause, standby...) are read only when the server signed them with the key of the node (core/command_sig.hpp,
   // control_authorized). Off, as the node always was: an order without a signature is read. With it on and no valid key, every order is refused (fail closed).
   bool control_require_sig = false;
-  // After a firmware the node downloaded was refused (wrong project, wrong version, not newer, bad signature, no way to boot it) the slot it was written to is erased at its first sector, so the
-  // refused image cannot be started by a later fault. Off, as the node always was: the slot keeps what was written. The running slot is never touched.
+  // No longer used, and kept so that stored settings and what reads them stay as they are: an image that is refused, or whose writing was cut, is now always made unable to start
+  // (core/slot_trust.hpp).
   bool ota_invalidate_rejected = false;
   // Improv Wi-Fi over the USB cable: "setup" (only while the node has no Wi-Fi network stored), "always" or "off". See core/improv.hpp (should_listen).
   ImprovMode improv = ImprovMode::kSetup;

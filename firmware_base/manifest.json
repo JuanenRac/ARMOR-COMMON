@@ -1048,6 +1048,15 @@
         "ARMOR-NODE-HMI": "core/task_beat.hpp",
         "ARMOR-NODE-ALARM": "core/task_beat.hpp"
       }
+    },
+    "core/slot_trust.hpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "core/slot_trust.hpp",
+        "ARMOR-NODE-ELECTRICAL": "core/slot_trust.hpp",
+        "ARMOR-NODE-RADAR": "main/core/slot_trust.hpp",
+        "ARMOR-NODE-HMI": "core/slot_trust.hpp",
+        "ARMOR-NODE-ALARM": "core/slot_trust.hpp"
+      }
     }
   }
 }
