@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-- **A small screen can be told everything of the solar equipment:** the OpenAPI description gains the security setting `panel.solar_serials` (off by default: serial numbers are given to a wall screen only while it is on) and the optional `registration` (model and connection of a declared device) of the panel answers. Nothing that existed changed.
+- **A small screen can be told everything of the solar equipment:** the OpenAPI description gains the security setting `panel.solar_serials` (off by default: serial numbers are given to a wall screen only while it is on) and the optional `registration` (model, connection and protocol of a declared device) of the panel answers. Nothing that existed changed.
 
 - **The floor of the test coverage follows what the tests reach now**, with figures measured by a run of the coverage workflow. No behaviour changes.
 - **Shared firmware base: the answer over the USB cable (Improv) states the chip of the image:** the device information said ESP32-S3 on every node, also on the ESP32-P4 touch panel; it is now taken from the build target. Rules tested on a computer; not tried on a board.

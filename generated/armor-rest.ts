@@ -2554,10 +2554,11 @@ export type PanelSolarDevice = {
   reading: {
     [key: string]: unknown;
   };
-  /** The model and the connection chosen when the device was declared, when it was */
+  /** The model and the connection chosen when the device was declared, and the protocol of an inverter family, when it was */
   registration?: {
     model: string;
     connection: "rs232" | "rs485" | "usb" | "can" | "wifi" | "other";
+    protocol?: string;
   };
 };
 

@@ -5711,7 +5711,7 @@ components:
         received_at: { type: string, format: date-time }
         name: { type: string, description: 'The name of the declared device, when there is one' }
         reading: { type: object, additionalProperties: true, description: 'The fields of the solar_inverter or solar_battery message that a small screen draws; a battery of the list has no stack' }
-        registration: { type: object, required: [model, connection], properties: { model: { type: string }, connection: { type: string, enum: [rs232, rs485, usb, can, wifi, other] } }, description: 'The model and the connection chosen when the device was declared, when it was' }
+        registration: { type: object, required: [model, connection], properties: { model: { type: string }, connection: { type: string, enum: [rs232, rs485, usb, can, wifi, other] }, protocol: { type: string } }, description: 'The model and the connection chosen when the device was declared, and the protocol of an inverter family, when it was' }
     PanelSolar:
       type: object
       required: [devices, omitted, totals, battery_ops]
