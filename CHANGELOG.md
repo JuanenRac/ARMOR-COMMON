@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A small screen can be told everything of the solar equipment:** the OpenAPI description gains the security setting `panel.solar_serials` (off by default: serial numbers are given to a wall screen only while it is on) and the optional `registration` (model and connection of a declared device) of the panel answers. Nothing that existed changed.
+
 - **The floor of the test coverage follows what the tests reach now**, with figures measured by a run of the coverage workflow. No behaviour changes.
 - **Shared firmware base: the answer over the USB cable (Improv) states the chip of the image:** the device information said ESP32-S3 on every node, also on the ESP32-P4 touch panel; it is now taken from the build target. Rules tested on a computer; not tried on a board.
 - **The history a wall screen reads can be of one battery module:** the route `GET /api/v1/panel/solar/history` takes `module` (1 to 32) and its answer then says `module`, `every_s` and `retention_days`, as the history of Studio does; the generated types follow. The same option that opens the solar answers to the account of a wall panel now also opens the reading of the energy history, its subjects and the topology (no new route: the existing ones).
