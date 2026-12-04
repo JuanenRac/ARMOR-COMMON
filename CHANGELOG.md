@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Shared firmware base: the Wi-Fi station searches every channel and joins the strongest access point of its network** (the driver's quick search took the first one it heard). A weak-signal watch is added (`SignalWatch` in `core/link_watch.hpp`, tested on a computer): when the signal stays under a threshold for several minutes it forces a new association and, if that does not bring it back, stops and starts the radio, with a growing pause, and is off in a node whose configuration has no `wifi_watch` setting. The network status also carries what is needed to tell causes apart: BSSID, channel, width, radio mode and power, signal on joining, what the watch did with the signal before and after, and the last disconnection reason. The solar node is the first to take it; the others are pending. Not tried on a board.
+
 ## [0.8.2.3] - Firmware release check, absent battery modules, shared base and parser tests
 
 - **The shared base of the nodes carries the sign-in test with the eye of the password fields:** `firmware_base/tests/check_login_panel.mjs` now checks that every password field has an eye that starts hidden, shows on a press and hides again, as the five node projects already run it; and the tree of the repository in `docs/structure.json` counts the 1507 conformance vectors it has now (it said 1502).
