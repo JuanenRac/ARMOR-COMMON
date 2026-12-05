@@ -77,6 +77,18 @@ An inverter message may also carry a second PV input (`pv2_v`, `pv2_a`, `pv2_w`;
 
 Both use `additionalProperties: false` and have no nulls: a reading a node does not know is left out.
 
+### Where the house is fed from
+
+No message carries it: each client works it out from the inverter message, to show it (it never orders anything). The values are `grid`, `solar`, `solar_battery`, `battery`, `off` and `unknown`, and the first rule that fits wins:
+
+1. a reading that is old, or whose `mode` is missing, `unknown` or `fault`: `unknown`;
+2. `mode` `standby`, `power_on` or `shutdown`, or `load_on` false: `off`;
+3. `grid_v`, `grid_hz`, `out_v` and `out_hz` all zero or missing (equipment with no AC side): `unknown`;
+4. `mode` `line`: `grid` (the house is on the grid, which the protocols call line or bypass);
+5. `mode` `battery` or `power_saving`: `off` when `out_v` is under 50; otherwise, with the panels giving more than 20 W (`pv_w`), `solar`, or `solar_battery` when the battery is also discharging by more than 1 A (`battery_a` under -1); without that sun, `battery`.
+
+The configured priority is `ratings.output_priority`, when the inverter said it. The panels of an inverter with two inputs are `pv_v`, `pv_a` and `pv_w` minus `pv2_w` for the first, and `pv2_v`, `pv2_a`, `pv2_w` for the second (there is a second only when `pv2_v` is present); the energy of the day is `energy.pv_today_wh`. With all of `grid_v`, `grid_hz`, `out_v` and `out_hz` at zero a client shows them as unavailable.
+
 ## The summary of a solar gateway
 
 `armor/solar/{node_id}/system` (node -> server, `solar_system.schema.json`, QoS 0, not retained), one short message about everything the gateway reads, with `kind` set to `system`: how many inverters and batteries answered in the last round (`inverters`, `batteries`, at most 16 each), the total power of the panels (`pv_w`), the load (`load_w`), the average state of charge of the batteries that answered (`soc_percent`, left out when none did) and the balance of the panels minus the load (`balance_w`, negative while the house takes more). `alerts` (at most 16) holds the alerts the node raised ON ITS OWN, so that they exist when the server is not reachable: each is a `code` (`soc_low`, `cell_over_voltage`, `temperature_high`, `temperature_low`) and the `device` it is about; there is no free text. The thresholds that raise them are settings of the node and every one is off by default. `validate_solar_system` also checks that the node in the topic is the node in the payload.
