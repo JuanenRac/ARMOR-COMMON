@@ -3,7 +3,9 @@ the failures they exist for (a task that copies the whole settings onto a small 
 needs a restart) must be caught, and the safe versions must pass."""
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -145,7 +147,10 @@ class TaskSafetyTest(unittest.TestCase):
 
     def test_without_any_task_the_scan_itself_fails(self) -> None:
         project = Project(self, {"main/a.cpp": "void f(){}\n"})
-        self.assertEqual(safety.main(["x", str(project.root)]), 1)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(safety.main(["x", str(project.root)]), 1)
+        self.assertIn("TASK_SAFETY=FAIL no task found: the scan is broken", out.getvalue())
 
     def test_the_real_shared_sources_pass(self) -> None:
         tasks, problems = safety.analyse(BASE.parent)
