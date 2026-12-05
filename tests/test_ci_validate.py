@@ -211,7 +211,8 @@ class WholeCheck(unittest.TestCase):
         repo = Repository(self, name="ARMOR-OTHER")
         self.assertIsNone(self.run_main(repo))
         with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "o/ARMOR-X"}), mock.patch.object(validate, "ROOT", repo.root), \
-                mock.patch.object(validate, "MANIFEST_PATH", repo.root / "armor.project.json"), contextlib.redirect_stderr(io.StringIO()) as err:
+                mock.patch.object(validate, "MANIFEST_PATH", repo.root / "armor.project.json"), contextlib.redirect_stderr(io.StringIO()) as err, \
+                contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaises(SystemExit):
                 validate.main()
         self.assertIn("must match the repository", err.getvalue())

@@ -1,6 +1,7 @@
 """tools/universal_readme_check.py: the 22-section layout of the README, in the eight languages."""
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import io
 import os
@@ -166,7 +167,8 @@ class VerdictTests(unittest.TestCase):
         saved = dict(tool.FAMILY_STRICT)
         tool.FAMILY_STRICT["ARMOR"] = False
         try:
-            with tempfile.TemporaryDirectory() as folder:
+            # the verdict lines go to a buffer: printed, they would read like real failures in the log of the run
+            with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as out:
                 root = Path(folder) / "ARMOR-DEMO"
                 root.mkdir()
                 write_repo(root, omit=("roadmap",))
@@ -176,6 +178,7 @@ class VerdictTests(unittest.TestCase):
                 write_repo(root)
                 self.assertEqual(tool.run_in_ci(root), [])
                 self.assertEqual(tool.run_in_ci(Path(folder) / "missing"), [] if not tool.FAMILY_STRICT["ARMOR"] else tool.run_in_ci(Path(folder) / "missing"))
+            self.assertIn("UNIVERSAL_README=FAIL 8", out.getvalue())
         finally:
             tool.FAMILY_STRICT.update(saved)
 
