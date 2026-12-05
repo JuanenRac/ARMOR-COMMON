@@ -60,6 +60,23 @@
         "unknown"
       ]
     },
+    "reported_mode": {
+      "type": "string",
+      "enum": [
+        "bypass",
+        "charging",
+        "hybrid",
+        "eco",
+        "battery_test"
+      ],
+      "description": "The finer working mode the inverter itself reports, when it says more than `mode` does. For display only; absent when it says nothing finer."
+    },
+    "out_a": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2000,
+      "description": "Output current in amperes, only when the inverter reports it (never worked out from power and voltage)."
+    },
     "grid_v": {
       "type": "number",
       "minimum": 0,

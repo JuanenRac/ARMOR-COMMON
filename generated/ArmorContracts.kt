@@ -123,6 +123,8 @@ data class SolarInverter(
     val device: String,
     val timestamp_ms: Long,
     val mode: String,
+    val reported_mode: String? = null,
+    val out_a: Double? = null,
     val grid_v: Double,
     val grid_hz: Double,
     val out_v: Double,

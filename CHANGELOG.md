@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Two more equipment protocols in the shared catalogue:** `modbus-growatt` (Growatt, input registers only) and `seplos-rs485` (Seplos 2.0 telemetry), both verified with the simulator only. No message changes from these two.
+- **Two optional fields of the inverter message:** `reported_mode` (bypass, charging, hybrid, eco, battery_test) and `out_a`. For display only; the schema accepts no extra fields, so the server is updated before the node.
+
 ## [0.8.2.4] - Panel routes, firmware slot trust, Wi-Fi watch and HTTPS ports
 
 - **How a client tells where the house is fed from, and the two panel inputs of an inverter:** written in `docs/CONTRACTS.md` from fields the inverter message already has; no schema changes, old messages stay valid.
