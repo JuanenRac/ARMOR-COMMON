@@ -4,12 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.2.4] - Panel routes, firmware slot trust, Wi-Fi watch and HTTPS ports
+
 - **How a client tells where the house is fed from, and the two panel inputs of an inverter:** written in `docs/CONTRACTS.md` from fields the inverter message already has; no schema changes, old messages stay valid.
 - **The two optional HTTPS ports are in the registry of ports:** `server_https` 18443 and `studio_https` 18444, with their generated constants. Nothing listens on them unless `ARMOR_HTTPS=1`.
 - **Shared firmware base: a firmware slot is only started by hand when its image is proved** (new `core/slot_trust.hpp`): signed with the key of the releases for the node's board, or already run and confirmed on that node. Refused or cut images are always erased and `security.ota_invalidate_rejected` no longer does anything. Tested on a computer; not tried on a board.
 - **Shared firmware base: the large objects that no interrupt and no flash operation touch live in the heap:** the settings kept by the network, the broker link and the flash store, and the ring of the log, so a chip with external RAM keeps them there and frees internal memory; a chip without it behaves as before.
 - **A small screen can be told everything of the solar equipment:** the OpenAPI description gains the security setting `panel.solar_serials` (off by default: serial numbers are given to a wall screen only while it is on) and the optional `registration` (model, connection and protocol of a declared device) of the panel answers. Nothing that existed changed.
-
 - **The floor of the test coverage follows what the tests reach now**, with figures measured by a run of the coverage workflow. No behaviour changes.
 - **Shared firmware base: the answer over the USB cable (Improv) states the chip of the image:** the device information said ESP32-S3 on every node, also on the ESP32-P4 touch panel; it is now taken from the build target. Rules tested on a computer; not tried on a board.
 - **The history a wall screen reads can be of one battery module:** the route `GET /api/v1/panel/solar/history` takes `module` (1 to 32) and its answer then says `module`, `every_s` and `retention_days`, as the history of Studio does; the generated types follow. The same option that opens the solar answers to the account of a wall panel now also opens the reading of the energy history, its subjects and the topology (no new route: the existing ones).
