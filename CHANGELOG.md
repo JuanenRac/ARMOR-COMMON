@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Four battery protocols over Modbus RTU in the shared catalogue:** `pace-modbus`, `daly-modbus`, `jk-modbus` and `seplos-v3`, reading only, verified with the simulator only. No message changes.
 - **Two more equipment protocols in the shared catalogue:** `modbus-growatt` (Growatt, input registers only) and `seplos-rs485` (Seplos 2.0 telemetry), both verified with the simulator only. No message changes from these two.
 - **Two optional fields of the inverter message:** `reported_mode` (bypass, charging, hybrid, eco, battery_test) and `out_a`. For display only; the schema accepts no extra fields, so the server is updated before the node.
 
