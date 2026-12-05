@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **How a client tells where the house is fed from, and the two panel inputs of an inverter:** written in `docs/CONTRACTS.md` from fields the inverter message already has; no schema changes, old messages stay valid.
 - **The two optional HTTPS ports are in the registry of ports:** `server_https` 18443 and `studio_https` 18444, with their generated constants. Nothing listens on them unless `ARMOR_HTTPS=1`.
 - **Shared firmware base: a firmware slot is only started by hand when its image is proved** (new `core/slot_trust.hpp`): signed with the key of the releases for the node's board, or already run and confirmed on that node. Refused or cut images are always erased and `security.ota_invalidate_rejected` no longer does anything. Tested on a computer; not tried on a board.
 - **Shared firmware base: the large objects that no interrupt and no flash operation touch live in the heap:** the settings kept by the network, the broker link and the flash store, and the ring of the log, so a chip with external RAM keeps them there and frees internal memory; a chip without it behaves as before.
