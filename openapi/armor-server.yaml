@@ -179,6 +179,7 @@ paths:
         - { name: node, in: query, required: true, schema: { type: string } }
         - { name: device, in: query, required: true, schema: { type: string } }
         - { name: minutes, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 43200 } }
+        - { name: points, in: query, required: false, description: 'At most this many samples: the recorded ones are averaged over equal steps (the answer then says step_s). Left out, every recorded sample is given', schema: { type: integer, minimum: 10, maximum: 2000 } }
         - { name: module, in: query, required: false, description: 'The number of a battery module of the stack: the samples are then that module and its cells (voltage_v, current_a, power_w, soc_percent, temperature_c, cell_min_v, cell_max_v, delta_mv, cell1...), as the server recorded them', schema: { type: integer, minimum: 1, maximum: 32 } }
       responses:
         '200': { description: '{ node_id, device, kind, samples: [{ t, ... }] }', content: { application/json: { schema: { $ref: '#/components/schemas/SolarHistory' } } } }
@@ -1553,12 +1554,12 @@ paths:
         '404': { description: 'unknown_device', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/panel/solar/history:
     get:
-      summary: At most 96 points of up to a day of one device, for a small screen (same guard as GET /api/v1/panel/solar)
+      summary: At most 192 points of up to thirty days of one device, for a small screen (same guard as GET /api/v1/panel/solar); beyond 96 points of a day the answer is averaged over equal steps (step_s)
       security: [{ operator: [] }]
       parameters:
         - { name: node, in: query, required: true, schema: { type: string } }
         - { name: device, in: query, required: true, schema: { type: string } }
-        - { name: minutes, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1440, default: 180 } }
+        - { name: minutes, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 43200, default: 180 } }
         - { name: module, in: query, required: false, description: 'One battery module and its cells, as the server recorded them (the answer then says module, every_s and retention_days)', schema: { type: integer, minimum: 1, maximum: 32 } }
       responses:
         '200': { description: 'The points', content: { application/json: { schema: { $ref: '#/components/schemas/PanelSolarHistory' } } } }
@@ -4476,7 +4477,18 @@ components:
                         system_fault: { type: string }
               registered: { $ref: '#/components/schemas/SolarDeviceRegistration' }
         waiting: { type: array, items: { $ref: '#/components/schemas/SolarDeviceRegistration' }, description: Declared devices with no reading yet }
-        totals: { type: object, required: [inverters, batteries, stale, pv_w, load_w, battery_w, soc_percent, capacity_ah, full_capacity_ah, energy_kwh, grid_present, mode], properties: { inverters: { type: integer }, batteries: { type: integer }, stale: { type: integer }, pv_w: { type: number }, load_w: { type: number }, battery_w: { type: [number, 'null'] }, soc_percent: { type: [number, 'null'] }, capacity_ah: { type: [number, 'null'] }, full_capacity_ah: { type: [number, 'null'] }, energy_kwh: { type: [number, 'null'] }, grid_present: { type: boolean }, mode: { type: [string, 'null'], enum: [power_on, standby, line, battery, fault, power_saving, shutdown, unknown, null] } } }
+        systems:
+          type: array
+          description: The newest summary each solar gateway node published to armor/solar/{node_id}/system (its totals and the alerts it raised on its own), with whether it is stale; empty when no node has published one
+          items:
+            type: object
+            required: [node_id, summary, received_at, stale]
+            properties:
+              node_id: { type: string }
+              summary: { $ref: '../src/armor_common/schemas/solar_system.schema.json' }
+              received_at: { type: string, format: date-time }
+              stale: { type: boolean }
+        totals: { type: object, required: [inverters, batteries, stale, pv_w, load_w, battery_w, soc_percent, capacity_ah, full_capacity_ah, energy_kwh, grid_present, mode], properties: { inverters: { type: integer }, batteries: { type: integer }, stale: { type: integer }, pv_w: { type: number }, load_w: { type: number }, grid_w: { type: [number, 'null'], description: 'The sum of the grid power the inverters report (positive while taking from the grid); null when none reports it' }, battery_w: { type: [number, 'null'] }, soc_percent: { type: [number, 'null'] }, capacity_ah: { type: [number, 'null'] }, full_capacity_ah: { type: [number, 'null'] }, energy_kwh: { type: [number, 'null'] }, grid_present: { type: boolean }, mode: { type: [string, 'null'], enum: [power_on, standby, line, battery, fault, power_saving, shutdown, unknown, null] } } }
         catalog:
           type: object
           required: [inverter_models, battery_models, connections]
@@ -4578,6 +4590,7 @@ components:
         module: { type: integer, description: 'Only when a module was asked for: the same number' }
         every_s: { type: integer, description: 'With a module: the seconds between two recorded points of the last day (older ones are five-minute averages)' }
         retention_days: { type: integer, description: 'With a module: the days its history is kept; 0 when the server does not record by module' }
+        step_s: { type: integer, description: 'Only when points was asked for and the recorded samples were more: every sample is the mean of a step of this many seconds' }
     NodeHealthList:
       type: object
       required: [nodes, waiting, totals, levels]
@@ -5737,7 +5750,8 @@ components:
         module: { type: integer, minimum: 1, maximum: 32 }
         every_s: { type: integer }
         retention_days: { type: integer }
-        samples: { type: array, maxItems: 96, items: { type: object, required: [t], additionalProperties: true, properties: { t: { type: integer } } } }
+        step_s: { type: integer, description: 'When present, every sample is the mean of the numbers recorded in a step of this many seconds (t is the start of the step); a step with nothing recorded is left out' }
+        samples: { type: array, maxItems: 192, items: { type: object, required: [t], additionalProperties: true, properties: { t: { type: integer } } } }
     PanelBatteryArmRequest:
       type: object
       required: [node, port, serial, pin]

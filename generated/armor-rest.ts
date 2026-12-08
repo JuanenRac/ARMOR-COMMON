@@ -2575,6 +2575,8 @@ export type PanelSolarHistory = {
   module?: number;
   every_s?: number;
   retention_days?: number;
+  /** When present, every sample is the mean of the numbers recorded in a step of this many seconds (t is the start of the step); a step with nothing recorded is left out */
+  step_s?: number;
   samples: {
     t: number;
     [key: string]: unknown;
@@ -3621,6 +3623,8 @@ export type SolarHistory = {
   every_s?: number;
   /** With a module: the days its history is kept; 0 when the server does not record by module */
   retention_days?: number;
+  /** Only when points was asked for and the recorded samples were more: every sample is the mean of a step of this many seconds */
+  step_s?: number;
 };
 
 export type SolarOverview = {
@@ -3707,12 +3711,21 @@ export type SolarOverview = {
   }[];
   /** Declared devices with no reading yet */
   waiting: SolarDeviceRegistration[];
+  /** The newest summary each solar gateway node published to armor/solar/{node_id}/system (its totals and the alerts it raised on its own), with whether it is stale; empty when no node has published one */
+  systems?: {
+    node_id: string;
+    summary: Contracts.SolarSystem;
+    received_at: string;
+    stale: boolean;
+  }[];
   totals: {
     inverters: number;
     batteries: number;
     stale: number;
     pv_w: number;
     load_w: number;
+    /** The sum of the grid power the inverters report (positive while taking from the grid); null when none reports it */
+    grid_w?: number | null;
     battery_w: number | null;
     soc_percent: number | null;
     capacity_ah: number | null;

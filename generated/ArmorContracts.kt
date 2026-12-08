@@ -125,6 +125,14 @@ data class SolarInverter(
     val mode: String,
     val reported_mode: String? = null,
     val out_a: Double? = null,
+    val grid_a: Double? = null,
+    val grid_w: Double? = null,
+    val battery_w: Double? = null,
+    val pv_a_source: String? = null,
+    val pv3_v: Double? = null,
+    val pv3_a: Double? = null,
+    val pv3_w: Double? = null,
+    val not_reported: List<String>? = null,
     val grid_v: Double,
     val grid_hz: Double,
     val out_v: Double,
@@ -169,6 +177,13 @@ data class SolarInverter(
     val bms: SolarInverterBms? = null
 )
 
+data class SolarModuleTemperatureSensors(
+    val kind: String,
+    val label: String? = null,
+    val c: Double,
+    val state: String? = null
+)
+
 data class SolarModuleLastEvent(
     val index: Long,
     val time: String,
@@ -192,6 +207,16 @@ data class SolarModuleFlags(
     val cell: Long? = null
 )
 
+data class SolarModuleHardware(
+    val source: String,
+    val year: Long? = null,
+    val plant: String? = null,
+    val revision: String? = null,
+    val board: String? = null,
+    val cells_series: Long? = null,
+    val family: String? = null
+)
+
 data class SolarModule(
     val n: Long,
     val present: Boolean,
@@ -204,6 +229,10 @@ data class SolarModule(
     val cells_v: List<Double>? = null,
     val counters: Map<String, Long>? = null,
     val temperatures_c: List<Double>? = null,
+    val temperature_low_c: Double? = null,
+    val temperature_high_c: Double? = null,
+    val temperature_sensors: List<SolarModuleTemperatureSensors>? = null,
+    val cells_coulomb_percent: List<Long>? = null,
     val capacity_ah: Double? = null,
     val full_capacity_ah: Double? = null,
     val cycles: Long? = null,
@@ -225,6 +254,7 @@ data class SolarModule(
     val serial: String? = null,
     val board: String? = null,
     val chip: String? = null,
+    val hardware: SolarModuleHardware? = null,
     val specification: String? = null,
     val boot_version: String? = null,
     val comm_version: String? = null,
@@ -245,7 +275,10 @@ data class SolarBatteryBmsSystem(
     val charge_voltage_v: Double? = null,
     val discharge_voltage_v: Double? = null,
     val charge_current_a: Double? = null,
-    val discharge_current_a: Double? = null
+    val discharge_current_a: Double? = null,
+    val charge_allowed: Boolean? = null,
+    val discharge_allowed: Boolean? = null,
+    val force_charge: Boolean? = null
 )
 
 data class SolarBattery(
@@ -267,6 +300,7 @@ data class SolarBattery(
     val stack: List<SolarModule>,
     val manufacturer: String? = null,
     val manufacturer_source: String? = null,
+    val mix_notes: List<String>? = null,
     val model: String? = null,
     val capacity_ah: Double? = null,
     val full_capacity_ah: Double? = null,

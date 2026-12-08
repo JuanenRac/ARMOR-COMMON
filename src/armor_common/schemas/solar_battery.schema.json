@@ -170,7 +170,68 @@
               "minimum": -50,
               "maximum": 200
             },
-            "description": "The temperature sensors of the module; left out when the node does not read them."
+            "description": "The temperature sensors of the module; left out when the node does not read them. temperature_sensors says what each one measures."
+          },
+          "temperature_low_c": {
+            "type": "number",
+            "minimum": -50,
+            "maximum": 200,
+            "description": "The lowest temperature of the module's cells as its electronics report it (Tlow of the Pylontech console); left out when it does not say."
+          },
+          "temperature_high_c": {
+            "type": "number",
+            "minimum": -50,
+            "maximum": 200,
+            "description": "The highest temperature of the module's cells (Thigh of the Pylontech console); left out when it does not say."
+          },
+          "temperature_sensors": {
+            "type": "array",
+            "maxItems": 8,
+            "description": "Every temperature sensor of the module with what it measures: bms, the electronics board; cells, a group of cells (label names them, from 1: 1-5, 6-10, 11-15); mos, the power transistors; ambient; probe, an external probe. state is the battery's own word when it tells one for that sensor (Normal, High, Low...). Left out when the node does not know what each sensor is.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "c"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "bms",
+                    "cells",
+                    "mos",
+                    "ambient",
+                    "probe"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z -]{1,12}$"
+                },
+                "c": {
+                  "type": "number",
+                  "minimum": -50,
+                  "maximum": 200
+                },
+                "state": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16
+                }
+              }
+            }
+          },
+          "cells_coulomb_percent": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "description": "The state of charge the electronics count for every cell, in cell order (the Coulomb column of the Pylontech console's bat); left out when the node does not read it."
           },
           "capacity_ah": {
             "type": "number",
@@ -435,6 +496,53 @@
             ],
             "description": "The chip of the module as the node tells it from its model, Board and serial number with the maker's rules (the ones that decide which firmware image fits). older: the STM32F107 of the first US2000C/US3000C; newer: the N32G455VEL7 of the units whose serial number marks them as such (C3 series); tm4c123: the TM4C123BH6PZI7 of the US2000B, US2000 Plus and US3000A, told from the model alone. unknown when they do not agree, the serial number cannot be read or the model has no rule. Left out when the node has not read the module's info. Clients show the name of the chip, not these words; a client that does not know a value shows it as unknown."
           },
+          "hardware": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source"
+            ],
+            "description": "What the node tells of the module's hardware from its model and serial number with the shared rules of ARMOR-COMMON (pylontech_hardware.json): the year it was made, the plant letter, the revision of the electronics marked in the serial number, the likely board and the cell count of the model. source says whether the battery reported it or the node deduced it from the serial number. Left out when nothing can be told. Never used to choose a firmware image: chip does that.",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "reported",
+                  "deduced_serial"
+                ]
+              },
+              "year": {
+                "type": "integer",
+                "minimum": 2010,
+                "maximum": 2099
+              },
+              "plant": {
+                "type": "string",
+                "pattern": "^[A-Z]$"
+              },
+              "revision": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]?$",
+                "description": "The revision of the electronics marked in the serial number (E2, E3, C3, D)."
+              },
+              "board": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._ -]{1,32}$",
+                "description": "The likely board of the model and revision (MMCB_US04, MMCB_U150...)."
+              },
+              "cells_series": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 32,
+                "description": "How many cells in series the model has (15 for a 48 V US unit, 16 for a 51.2 V one, 8 for a 24 V UP2500)."
+              },
+              "family": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]{1,24}$",
+                "description": "The family of the rules the model belongs to (us_old, us_c, us5000, up5000, up2500...), which says which modules may share a stack."
+              }
+            }
+          },
           "specification": {
             "type": "string",
             "minLength": 1,
@@ -491,6 +599,20 @@
         "deduced"
       ],
       "description": "reported: the equipment said it. deduced: worked out from the protocol or the model it answered with."
+    },
+    "mix_notes": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "What the shared rules of ARMOR-COMMON (pylontech_hardware.json) say is wrong with the mix of modules of this stack: cells_mismatch, modules with different cells in series (15S and 16S); family_mismatch, families that must not share a stack (UP5000 with US5000); master_older, the first module (the master) is older than another one; voltage_mismatch, 24 V and 48 V units together. Left out when the mix is right or the models are not known.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "cells_mismatch",
+          "family_mismatch",
+          "master_older",
+          "voltage_mismatch"
+        ]
+      }
     },
     "model": {
       "type": "string",
@@ -559,7 +681,7 @@
     "bms_system": {
       "type": "object",
       "additionalProperties": false,
-      "description": "What the first battery of a stack says of the whole stack (the console's pwrsys): its own state of charge and health, the charge left and learned, and the limits it recommends. Every member is optional. Currents are positive amperes.",
+      "description": "What the first battery of a stack says of the whole stack (the console's pwrsys), or what a battery on CAN tells (frames 0x351 and 0x35C: charge and discharge voltages and currents, and its requests): its own state of charge and health, the charge left and learned, and the limits it recommends. Every member is optional. Currents are positive amperes.",
       "properties": {
         "modules_total": {
           "type": "integer",
@@ -615,6 +737,18 @@
           "type": "number",
           "minimum": 0,
           "maximum": 16000
+        },
+        "charge_allowed": {
+          "type": "boolean",
+          "description": "The battery allows charging (the request flags of a battery on CAN, frame 0x35C)."
+        },
+        "discharge_allowed": {
+          "type": "boolean",
+          "description": "The battery allows discharging (0x35C)."
+        },
+        "force_charge": {
+          "type": "boolean",
+          "description": "The battery asks to be charged now (0x35C)."
         }
       }
     }

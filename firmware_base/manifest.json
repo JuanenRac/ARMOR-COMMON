@@ -1057,6 +1057,11 @@
         "ARMOR-NODE-HMI": "core/slot_trust.hpp",
         "ARMOR-NODE-ALARM": "core/slot_trust.hpp"
       }
+    },
+    "core/pylontech_hardware.hpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "core/pylontech_hardware.hpp"
+      }
     }
   }
 }

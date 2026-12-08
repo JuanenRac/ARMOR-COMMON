@@ -1,0 +1,215 @@
+{
+  "$comment": "A.R.M.O.R. - the rules that tell the hardware of a Pylontech module from its model and serial number. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later. Data, not code: tools/generate_pylontech_hardware.py writes the C++ table the solar node uses from this file. What the owner has seen on real boards wins over this table. Nothing here chooses a firmware image (the chip rules of the node do that).",
+  "version": 1,
+  "serial": {
+    "plant_offset": 0,
+    "year_offset": 1,
+    "year_min": 2015,
+    "year_max": 2040,
+    "revision_offset": 7,
+    "min_length": 10
+  },
+  "families": [
+    {
+      "id": "us_old",
+      "voltage_v": 48.0,
+      "cells_series": 15,
+      "rank": 1,
+      "exclusive": false
+    },
+    {
+      "id": "us_c",
+      "voltage_v": 48.0,
+      "cells_series": 15,
+      "rank": 2,
+      "exclusive": false
+    },
+    {
+      "id": "us5000",
+      "voltage_v": 48.0,
+      "cells_series": 15,
+      "rank": 3,
+      "exclusive": false
+    },
+    {
+      "id": "us5000d",
+      "voltage_v": 48.0,
+      "cells_series": 15,
+      "rank": 4,
+      "exclusive": false
+    },
+    {
+      "id": "up5000",
+      "voltage_v": 48.0,
+      "cells_series": 15,
+      "rank": 3,
+      "exclusive": true
+    },
+    {
+      "id": "up2500",
+      "voltage_v": 24.0,
+      "cells_series": 8,
+      "rank": 1,
+      "exclusive": false
+    },
+    {
+      "id": "pelio",
+      "voltage_v": 51.2,
+      "cells_series": 16,
+      "rank": 1,
+      "exclusive": true
+    },
+    {
+      "id": "force",
+      "voltage_v": 48.0,
+      "cells_series": 15,
+      "rank": 1,
+      "exclusive": true
+    }
+  ],
+  "models": [
+    {
+      "names": [
+        "US2000",
+        "US2000B",
+        "US2000BPLUS",
+        "US2000PLUS",
+        "US2KBPL"
+      ],
+      "family": "us_old",
+      "capacity_kwh": 2.4,
+      "boards": {
+        "": "Phantom-SA_CMU PMU_V10R06"
+      },
+      "revisions": []
+    },
+    {
+      "names": [
+        "US3000",
+        "US3000A"
+      ],
+      "family": "us_old",
+      "capacity_kwh": 3.5,
+      "boards": {
+        "": "Phantom-SA_CMU PMU_V10R07"
+      },
+      "revisions": []
+    },
+    {
+      "names": [
+        "US2000C"
+      ],
+      "family": "us_c",
+      "capacity_kwh": 2.4,
+      "boards": {
+        "": "MMCB_US04",
+        "E2": "MMCB_US04_V21R02",
+        "C3": "MMCB_US04_V21R02"
+      },
+      "revisions": [
+        "E2",
+        "C3"
+      ]
+    },
+    {
+      "names": [
+        "US3000C"
+      ],
+      "family": "us_c",
+      "capacity_kwh": 3.5,
+      "boards": {
+        "": "MMCB_US04",
+        "E2": "MMCB_US04_V21R02",
+        "C3": "MMCB_US04_V21R02"
+      },
+      "revisions": [
+        "E2",
+        "C3"
+      ]
+    },
+    {
+      "names": [
+        "US5000",
+        "US5000C",
+        "US50001C"
+      ],
+      "family": "us5000",
+      "capacity_kwh": 4.8,
+      "boards": {
+        "": "MMCB_U150_V10R05C003"
+      },
+      "revisions": [
+        "E2",
+        "E3",
+        "C3",
+        "C5"
+      ]
+    },
+    {
+      "names": [
+        "US5000D"
+      ],
+      "family": "us5000d",
+      "capacity_kwh": 4.8,
+      "boards": {
+        "": "MMCB_U150 rev D"
+      },
+      "revisions": [
+        "D",
+        "E3"
+      ]
+    },
+    {
+      "names": [
+        "UP5000"
+      ],
+      "family": "up5000",
+      "capacity_kwh": 4.8,
+      "boards": {
+        "": "MMCB_U150 UP"
+      },
+      "revisions": [
+        "E2"
+      ]
+    },
+    {
+      "names": [
+        "UP2500",
+        "UP2500NA01",
+        "UP2500NB01"
+      ],
+      "family": "up2500",
+      "capacity_kwh": 2.55,
+      "boards": {
+        "": "8S"
+      },
+      "revisions": []
+    },
+    {
+      "names": [
+        "PELIOL",
+        "PELIO",
+        "UF5000"
+      ],
+      "family": "pelio",
+      "capacity_kwh": 5.12,
+      "boards": {
+        "": "16S integrated"
+      },
+      "revisions": []
+    },
+    {
+      "names": [
+        "FORCEL1",
+        "FORCEL2",
+        "FC0048M100S"
+      ],
+      "family": "force",
+      "capacity_kwh": 3.55,
+      "boards": {
+        "": "FC0048M-100S"
+      },
+      "revisions": []
+    }
+  ]
+}
