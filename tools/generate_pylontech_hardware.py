@@ -32,6 +32,7 @@ NAME = re.compile(r"^[A-Z0-9]{2,16}$")
 FAMILY = re.compile(r"^[a-z0-9_]{1,24}$")
 REVISION = re.compile(r"^[A-Z][0-9]?$")
 BOARD = re.compile(r"^[A-Za-z0-9._ -]{1,32}$")
+CHIPS = ("", "tm4c123")   # a chip told by the model alone (the others need the serial number and the Board: the node's chip rules)
 
 
 def load(path: Path = DATA) -> dict:
@@ -69,6 +70,8 @@ def check(data: dict) -> None:
                 raise ValueError(f"board for a revision {revision!r} the model does not accept")
             if not BOARD.match(board):
                 raise ValueError(f"bad board {board!r}")
+        if model.get("chip", "") not in CHIPS:
+            raise ValueError(f"chip {model.get('chip')!r} is not one the battery message knows")
         if "" not in model["boards"]:
             raise ValueError(f"model {model['names'][0]} has no default board")
 
@@ -100,7 +103,7 @@ def render(data: dict) -> str:
         f"constexpr int kYearMin = {serial['year_min']}, kYearMax = {serial['year_max']};",
         "",
         "struct Family { const char* id; double voltage_v; int cells_series; int rank; bool exclusive; };",
-        "struct Model { const char* name; int family; const char* board; const char* revisions; const char* boards_by_revision; };",
+        "struct Model { const char* name; int family; const char* board; const char* revisions; const char* boards_by_revision; const char* chip; };   // chip: \"\" unless the model alone tells it",
         "",
         "inline constexpr Family kFamilies[] = {",
     ]
@@ -111,7 +114,7 @@ def render(data: dict) -> str:
         revisions = " ".join(model["revisions"])
         by_revision = "".join(f"{rev}={board};" for rev, board in model["boards"].items() if rev)
         for name in model["names"]:
-            lines.append(f"  {{{cpp_text(name)}, {family_index[model['family']]}, {cpp_text(model['boards'][''])}, {cpp_text(revisions)}, {cpp_text(by_revision)}}},")
+            lines.append(f"  {{{cpp_text(name)}, {family_index[model['family']]}, {cpp_text(model['boards'][''])}, {cpp_text(revisions)}, {cpp_text(by_revision)}, {cpp_text(model.get('chip', ''))}}},")
     lines += ["};", ""]
     lines += LOGIC.splitlines()
     lines += ["", "}  // namespace armor::solar::hardware", ""]
@@ -131,6 +134,7 @@ struct Hardware {
   std::string revision;        // "" when the serial number marks none the model accepts
   std::string board;           // the likely board
   bool deduced = false;        // year, plant or revision came from the serial number
+  std::string chip;            // the chip the model alone tells ("tm4c123"), "" otherwise
 };
 
 // The model as the table names it: upper case, letters and digits only (US2000B Plus -> US2000BPLUS).
@@ -191,6 +195,7 @@ inline Hardware identify(std::string_view model, std::string_view serial) {
     h.voltage_v = f.voltage_v;
     h.rank = f.rank;
     h.exclusive = f.exclusive;
+    h.chip = m->chip;
   }
   if (serial.size() >= kMinSerial) {
     const char p = serial[kPlantOffset];
@@ -203,9 +208,8 @@ inline Hardware identify(std::string_view model, std::string_view serial) {
     if (m != nullptr && serial.size() > kRevisionOffset + 1) {
       const std::string two(serial.substr(kRevisionOffset, 2));
       const std::string one(serial.substr(kRevisionOffset, 1));
-      const bool second_is_letter = two[1] >= 'A' && two[1] <= 'Z';
       if (detail::accepts(m->revisions, two)) h.revision = two;
-      else if (second_is_letter && detail::accepts(m->revisions, one)) h.revision = one;
+      else if (detail::accepts(m->revisions, one)) h.revision = one;
     }
     h.deduced = h.year != 0 || h.plant != 0 || !h.revision.empty();
   }

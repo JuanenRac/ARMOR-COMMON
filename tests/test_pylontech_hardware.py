@@ -39,6 +39,19 @@ class PylontechHardwareTable(unittest.TestCase):
         info = next(f for f in self.data["families"] if f["id"] == family)
         self.assertEqual((info["voltage_v"], info["cells_series"]), (24.0, 8))
 
+    def test_the_first_generation_carries_the_tm4c123(self) -> None:
+        chips = {name: model.get("chip", "") for model in self.data["models"] for name in model["names"]}
+        for name in ("US2000", "US3000", "US2000B", "US2000PLUS", "US2KBPL", "US3000A"):
+            self.assertEqual(chips[name], "tm4c123", name)
+        for name in ("US2000C", "US3000C", "US5000", "UP2500"):
+            self.assertEqual(chips[name], "", name)
+
+    def test_a_chip_the_message_does_not_know_is_refused(self) -> None:
+        bad = copy.deepcopy(self.data)
+        bad["models"][0]["chip"] = "z80"
+        with self.assertRaises(ValueError):
+            gph.check(bad)
+
     def test_the_header_names_every_model(self) -> None:
         text = gph.render(self.data)
         for model in self.data["models"]:

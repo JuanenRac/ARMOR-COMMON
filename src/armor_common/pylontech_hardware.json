@@ -81,7 +81,8 @@
       "boards": {
         "": "Phantom-SA_CMU PMU_V10R06"
       },
-      "revisions": []
+      "revisions": [],
+      "chip": "tm4c123"
     },
     {
       "names": [
@@ -93,7 +94,8 @@
       "boards": {
         "": "Phantom-SA_CMU PMU_V10R07"
       },
-      "revisions": []
+      "revisions": [],
+      "chip": "tm4c123"
     },
     {
       "names": [

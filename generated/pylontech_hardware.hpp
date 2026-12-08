@@ -17,7 +17,7 @@ constexpr std::size_t kPlantOffset = 0, kYearOffset = 1, kRevisionOffset = 7, kM
 constexpr int kYearMin = 2015, kYearMax = 2040;
 
 struct Family { const char* id; double voltage_v; int cells_series; int rank; bool exclusive; };
-struct Model { const char* name; int family; const char* board; const char* revisions; const char* boards_by_revision; };
+struct Model { const char* name; int family; const char* board; const char* revisions; const char* boards_by_revision; const char* chip; };   // chip: "" unless the model alone tells it
 
 inline constexpr Family kFamilies[] = {
   {"us_old", 48.0, 15, 1, false},
@@ -32,29 +32,29 @@ inline constexpr Family kFamilies[] = {
 
 // revisions: the markers the model accepts, separated by spaces; boards_by_revision: 'REV=board;' for the revisions with their own board.
 inline constexpr Model kModels[] = {
-  {"US2000", 0, "Phantom-SA_CMU PMU_V10R06", "", ""},
-  {"US2000B", 0, "Phantom-SA_CMU PMU_V10R06", "", ""},
-  {"US2000BPLUS", 0, "Phantom-SA_CMU PMU_V10R06", "", ""},
-  {"US2000PLUS", 0, "Phantom-SA_CMU PMU_V10R06", "", ""},
-  {"US2KBPL", 0, "Phantom-SA_CMU PMU_V10R06", "", ""},
-  {"US3000", 0, "Phantom-SA_CMU PMU_V10R07", "", ""},
-  {"US3000A", 0, "Phantom-SA_CMU PMU_V10R07", "", ""},
-  {"US2000C", 1, "MMCB_US04", "E2 C3", "E2=MMCB_US04_V21R02;C3=MMCB_US04_V21R02;"},
-  {"US3000C", 1, "MMCB_US04", "E2 C3", "E2=MMCB_US04_V21R02;C3=MMCB_US04_V21R02;"},
-  {"US5000", 2, "MMCB_U150_V10R05C003", "E2 E3 C3 C5", ""},
-  {"US5000C", 2, "MMCB_U150_V10R05C003", "E2 E3 C3 C5", ""},
-  {"US50001C", 2, "MMCB_U150_V10R05C003", "E2 E3 C3 C5", ""},
-  {"US5000D", 3, "MMCB_U150 rev D", "D E3", ""},
-  {"UP5000", 4, "MMCB_U150 UP", "E2", ""},
-  {"UP2500", 5, "8S", "", ""},
-  {"UP2500NA01", 5, "8S", "", ""},
-  {"UP2500NB01", 5, "8S", "", ""},
-  {"PELIOL", 6, "16S integrated", "", ""},
-  {"PELIO", 6, "16S integrated", "", ""},
-  {"UF5000", 6, "16S integrated", "", ""},
-  {"FORCEL1", 7, "FC0048M-100S", "", ""},
-  {"FORCEL2", 7, "FC0048M-100S", "", ""},
-  {"FC0048M100S", 7, "FC0048M-100S", "", ""},
+  {"US2000", 0, "Phantom-SA_CMU PMU_V10R06", "", "", "tm4c123"},
+  {"US2000B", 0, "Phantom-SA_CMU PMU_V10R06", "", "", "tm4c123"},
+  {"US2000BPLUS", 0, "Phantom-SA_CMU PMU_V10R06", "", "", "tm4c123"},
+  {"US2000PLUS", 0, "Phantom-SA_CMU PMU_V10R06", "", "", "tm4c123"},
+  {"US2KBPL", 0, "Phantom-SA_CMU PMU_V10R06", "", "", "tm4c123"},
+  {"US3000", 0, "Phantom-SA_CMU PMU_V10R07", "", "", "tm4c123"},
+  {"US3000A", 0, "Phantom-SA_CMU PMU_V10R07", "", "", "tm4c123"},
+  {"US2000C", 1, "MMCB_US04", "E2 C3", "E2=MMCB_US04_V21R02;C3=MMCB_US04_V21R02;", ""},
+  {"US3000C", 1, "MMCB_US04", "E2 C3", "E2=MMCB_US04_V21R02;C3=MMCB_US04_V21R02;", ""},
+  {"US5000", 2, "MMCB_U150_V10R05C003", "E2 E3 C3 C5", "", ""},
+  {"US5000C", 2, "MMCB_U150_V10R05C003", "E2 E3 C3 C5", "", ""},
+  {"US50001C", 2, "MMCB_U150_V10R05C003", "E2 E3 C3 C5", "", ""},
+  {"US5000D", 3, "MMCB_U150 rev D", "D E3", "", ""},
+  {"UP5000", 4, "MMCB_U150 UP", "E2", "", ""},
+  {"UP2500", 5, "8S", "", "", ""},
+  {"UP2500NA01", 5, "8S", "", "", ""},
+  {"UP2500NB01", 5, "8S", "", "", ""},
+  {"PELIOL", 6, "16S integrated", "", "", ""},
+  {"PELIO", 6, "16S integrated", "", "", ""},
+  {"UF5000", 6, "16S integrated", "", "", ""},
+  {"FORCEL1", 7, "FC0048M-100S", "", "", ""},
+  {"FORCEL2", 7, "FC0048M-100S", "", "", ""},
+  {"FC0048M100S", 7, "FC0048M-100S", "", "", ""},
 };
 
 
@@ -70,6 +70,7 @@ struct Hardware {
   std::string revision;        // "" when the serial number marks none the model accepts
   std::string board;           // the likely board
   bool deduced = false;        // year, plant or revision came from the serial number
+  std::string chip;            // the chip the model alone tells ("tm4c123"), "" otherwise
 };
 
 // The model as the table names it: upper case, letters and digits only (US2000B Plus -> US2000BPLUS).
@@ -130,6 +131,7 @@ inline Hardware identify(std::string_view model, std::string_view serial) {
     h.voltage_v = f.voltage_v;
     h.rank = f.rank;
     h.exclusive = f.exclusive;
+    h.chip = m->chip;
   }
   if (serial.size() >= kMinSerial) {
     const char p = serial[kPlantOffset];
@@ -142,9 +144,8 @@ inline Hardware identify(std::string_view model, std::string_view serial) {
     if (m != nullptr && serial.size() > kRevisionOffset + 1) {
       const std::string two(serial.substr(kRevisionOffset, 2));
       const std::string one(serial.substr(kRevisionOffset, 1));
-      const bool second_is_letter = two[1] >= 'A' && two[1] <= 'Z';
       if (detail::accepts(m->revisions, two)) h.revision = two;
-      else if (second_is_letter && detail::accepts(m->revisions, one)) h.revision = one;
+      else if (detail::accepts(m->revisions, one)) h.revision = one;
     }
     h.deduced = h.year != 0 || h.plant != 0 || !h.revision.empty();
   }
