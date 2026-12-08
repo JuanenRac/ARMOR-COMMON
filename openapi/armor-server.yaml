@@ -1568,7 +1568,7 @@ paths:
   /api/v1/panel/solar/battery-ops:
     post:
       summary: >-
-        Step one of the only battery operation of a wall screen, resetting its statistics counters (statc erases all of them): the account of a wall panel, from the house or the VPN,
+        Step one of the two battery operations of a wall screen, resetting its statistics counters (statc erases all of them) or clearing its errors (fault_clear): the account of a wall panel, from the house or the VPN,
         with the options solar.panel_battery_ops and solar.battery_write on and its PIN (the lockout of disarming; the duress PIN raises the silent alarm). Nothing is written yet: the
         node reads the battery first. Every attempt is audited
       security: [{ operator: [] }]
@@ -4003,7 +4003,7 @@ components:
         panel.preflight: { type: boolean, default: false, description: 'The account of a wall panel may read the check before arming (GET /api/v1/preflight) to show what is wrong when the person presses Arm. Off: it answers 403 and the panel arms as before.' }
         panel.camera_view: { type: boolean, default: false, description: 'The account of a wall panel may read a still picture of a camera (GET /api/v1/cameras/{id}/snapshot), at most one every two seconds for each camera. Off: it answers 403.' }
         panel.solar: { type: boolean, default: false, description: 'The account of a wall panel may read the solar equipment cut down for a small screen (GET /api/v1/panel/solar and below). Off: it answers 403.' }
-        solar.panel_battery_ops: { type: boolean, default: false, description: 'The account of a wall panel may reset the statistics counters of a battery, and nothing else, with its PIN at every step, while solar.battery_write is on too. Off: it answers 403.' }
+        solar.panel_battery_ops: { type: boolean, default: false, description: 'The account of a wall panel may reset the statistics counters of a battery or clear its errors (fault_clear, after it has read the battery again several times), and nothing else, with its PIN at every step, while solar.battery_write is on too. Firmware and battery settings stay in Studio. Off: it answers 403.' }
         panel.solar_serials: { type: boolean, default: false, description: 'GET /api/v1/panel/solar/devices/{node}/{device} also gives the serial numbers of the equipment (of each battery module, of an inverter and of its parallel units) to whoever may read it. Off: no serial number reaches a small screen.' }
         solar.wifi_dongle: { type: boolean, default: false, description: 'The server listens for the Wi-Fi dongle of an inverter and reads it, only the addresses listed in solar-wifi-dongle.json of its data directory. The dongle protocol has no authentication; the server only reads. Off: no port is open. Turning it on lowers security.' }
         capture.on_alarm: { type: boolean, default: false, description: 'When a node or an alarm panel raises a high or critical alarm (or a node alert level goes to high), the cameras that the site design says cover it take the photo and video of the capture settings. Off: only the vision service starts a capture.' }
@@ -5732,7 +5732,7 @@ components:
         devices: { type: array, maxItems: 32, items: { $ref: '#/components/schemas/PanelSolarDevice' } }
         omitted: { type: integer, description: 'Devices beyond the first 32' }
         totals: { $ref: '#/components/schemas/PanelSolarTotals' }
-        battery_ops: { type: object, required: [enabled, may, operations], properties: { enabled: { type: boolean }, may: { type: boolean, description: 'This account may order it (and has a PIN)' }, operations: { type: array, items: { type: string, enum: [clear_stats] } } } }
+        battery_ops: { type: object, required: [enabled, may, operations], properties: { enabled: { type: boolean }, may: { type: boolean, description: 'This account may order it (and has a PIN)' }, operations: { type: array, items: { type: string, enum: [clear_stats, fault_clear] } }, missing: { type: array, description: 'When may is false, what is missing, so that a screen can say why its button is grey', items: { type: string, enum: [panel_battery_ops_off, battery_write_off, panel_account_only, pin_not_set] } } } }
     PanelSolarDeviceAnswer:
       type: object
       required: [devices, totals]
@@ -5760,7 +5760,7 @@ components:
         port: { type: integer, minimum: 1, maximum: 10 }
         serial: { type: string, description: 'The serial number of the battery, typed by the person' }
         pin: { type: string, description: 'The PIN of the account of the screen' }
-        op: { type: string, enum: [clear_stats], description: 'May be left out; nothing else is taken' }
+        op: { type: string, enum: [clear_stats, fault_clear], description: 'May be left out (clear_stats); nothing else is taken' }
     PanelBatteryExecuteRequest:
       type: object
       required: [serial, pin]

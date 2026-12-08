@@ -2502,8 +2502,8 @@ export type PanelBatteryArmRequest = {
   serial: string;
   /** The PIN of the account of the screen */
   pin: string;
-  /** May be left out; nothing else is taken */
-  op?: "clear_stats";
+  /** May be left out (clear_stats); nothing else is taken */
+  op?: "clear_stats" | "fault_clear";
 };
 
 export type PanelBatteryExecuteRequest = {
@@ -2537,7 +2537,9 @@ export type PanelSolar = {
     enabled: boolean;
     /** This account may order it (and has a PIN) */
     may: boolean;
-    operations: "clear_stats"[];
+    operations: ("clear_stats" | "fault_clear")[];
+    /** When may is false, what is missing, so that a screen can say why its button is grey */
+    missing?: ("panel_battery_ops_off" | "battery_write_off" | "panel_account_only" | "pin_not_set")[];
   };
 };
 
@@ -3401,7 +3403,7 @@ export type SecuritySettings = {
   "panel.camera_view"?: boolean;
   /** The account of a wall panel may read the solar equipment cut down for a small screen (GET /api/v1/panel/solar and below). Off: it answers 403. */
   "panel.solar"?: boolean;
-  /** The account of a wall panel may reset the statistics counters of a battery, and nothing else, with its PIN at every step, while solar.battery_write is on too. Off: it answers 403. */
+  /** The account of a wall panel may reset the statistics counters of a battery or clear its errors (fault_clear, after it has read the battery again several times), and nothing else, with its PIN at every step, while solar.battery_write is on too. Firmware and battery settings stay in Studio. Off: it answers 403. */
   "solar.panel_battery_ops"?: boolean;
   /** GET /api/v1/panel/solar/devices/{node}/{device} also gives the serial numbers of the equipment (of each battery module, of an inverter and of its parallel units) to whoever may read it. Off: no serial number reaches a small screen. */
   "panel.solar_serials"?: boolean;

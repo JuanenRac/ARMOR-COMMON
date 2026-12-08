@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A wall screen may also clear the errors of a battery:** `POST /api/v1/panel/solar/battery-ops` takes `op` `fault_clear` besides `clear_stats`, under the same options, account and PIN; firmware and battery settings stay in Studio. The list of the panel answers `battery_ops.missing` (what is missing when the account may not order: the two options, the panel account, its PIN), so that a screen can say why its button is grey.
+
 - **A US5000 with C2 in its serial number is the STM32F107VCT6 (seen on a real board, MMCB_U150_V10R03):** the shared rules carry the exact chip of a revision (`parts`), the optional `part` of a module's `hardware` says it, and `chip` `older` also names that US5000. The other US5000 markers (C5, E2, E3, C3, D) are not confirmed: no part is told for them.
 
 - **The first US2000 and US3000 carry the TM4C123 too:** `chip` `tm4c123` now also names the plain US2000 and US3000 (first generation, without B, Plus or A), and the shared rules of `pylontech_hardware.json` carry the chip a model alone tells (`chip` of a model, checked by the generator and written into the C++ header); a single letter of revision in the serial number is taken when the model accepts it.
