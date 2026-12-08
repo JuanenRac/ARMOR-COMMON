@@ -4839,7 +4839,7 @@ components:
         serial: { type: string }
         model: { type: string }
         board: { type: string }
-        chip: { type: string, enum: [older, newer, unknown] }
+        chip: { type: string, enum: [older, newer, unknown, tm4c123] }
         version: { type: string }
         version_after: { type: string }
         status: { type: string, enum: [pending, checking, ready, updating, done, failed] }

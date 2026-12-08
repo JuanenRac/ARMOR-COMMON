@@ -622,7 +622,7 @@ export type BatteryCampaignModule = {
   serial: string;
   model: string;
   board: string;
-  chip: "older" | "newer" | "unknown";
+  chip: "older" | "newer" | "unknown" | "tm4c123";
   version?: string;
   version_after?: string;
   status: "pending" | "checking" | "ready" | "updating" | "done" | "failed";

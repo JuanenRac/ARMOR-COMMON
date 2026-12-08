@@ -1494,7 +1494,35 @@
    }
   },
   {
-   "name": "a chip that is not one of the three",
+   "name": "a US2000 Plus told by its model alone: the TM4C123 chip",
+   "valid": true,
+   "payload": {
+    "kind": "battery",
+    "node_id": "solar-1",
+    "device": "us3000-1",
+    "timestamp_ms": 3000,
+    "modules": 2,
+    "state": "discharging",
+    "voltage_v": 49.87,
+    "current_a": -2.59,
+    "temperature_min_c": 19.5,
+    "temperature_max_c": 25.0,
+    "cell_min_v": 3.328,
+    "cell_max_v": 3.349,
+    "soc_percent": 88,
+    "alarm": false,
+    "stack": [
+     {
+      "n": 1,
+      "present": true,
+      "model": "US2KBPL",
+      "chip": "tm4c123"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a chip that is not one of the four",
    "valid": false,
    "payload": {
     "kind": "battery",

@@ -430,9 +430,10 @@
             "enum": [
               "older",
               "newer",
-              "unknown"
+              "unknown",
+              "tm4c123"
             ],
-            "description": "The chip of the module as the node tells it from its model, Board and serial number with the maker's rules (the ones that decide which firmware image fits). unknown when they do not agree, the serial number cannot be read or the model has no rule. Left out when the node has not read the module's info."
+            "description": "The chip of the module as the node tells it from its model, Board and serial number with the maker's rules (the ones that decide which firmware image fits). older: the STM32F107 of the first US2000C/US3000C; newer: the N32G455VEL7 of the units whose serial number marks them as such (C3 series); tm4c123: the TM4C123BH6PZI7 of the US2000B, US2000 Plus and US3000A, told from the model alone. unknown when they do not agree, the serial number cannot be read or the model has no rule. Left out when the node has not read the module's info. Clients show the name of the chip, not these words; a client that does not know a value shows it as unknown."
           },
           "specification": {
             "type": "string",
