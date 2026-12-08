@@ -494,7 +494,7 @@
               "unknown",
               "tm4c123"
             ],
-            "description": "The chip of the module as the node tells it from its model, Board and serial number with the maker's rules (the ones that decide which firmware image fits). older: the STM32F107 of the first US2000C/US3000C; newer: the N32G455VEL7 of the units whose serial number marks them as such (C3 series); tm4c123: the TM4C123BH6PZI7 of the first US2000 and US3000, the US2000B, US2000 Plus and US3000A, told from the model alone (pylontech_hardware.json names them). unknown when they do not agree, the serial number cannot be read or the model has no rule. Left out when the node has not read the module's info. Clients show the name of the chip, not these words; a client that does not know a value shows it as unknown."
+            "description": "The chip of the module as the node tells it from its model, Board and serial number with the maker's rules (the ones that decide which firmware image fits). older: the STM32F107 of the first US2000C/US3000C and of a US5000 whose serial number has C2 (seen on a real board; the other US5000 markers are not confirmed and give unknown); newer: the N32G455VEL7 of the units whose serial number marks them as such (C3 series); tm4c123: the TM4C123BH6PZI7 of the first US2000 and US3000, the US2000B, US2000 Plus and US3000A, told from the model alone (pylontech_hardware.json names them). unknown when they do not agree, the serial number cannot be read or the model has no rule. Left out when the node has not read the module's info. Clients show the name of the chip, not these words; a client that does not know a value shows it as unknown."
           },
           "hardware": {
             "type": "object",
@@ -535,6 +535,11 @@
                 "minimum": 1,
                 "maximum": 32,
                 "description": "How many cells in series the model has (15 for a 48 V US unit, 16 for a 51.2 V one, 8 for a 24 V UP2500)."
+              },
+              "part": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{4,20}$",
+                "description": "The exact chip of the model and revision when the shared rules know it (STM32F107VCT6 of a US5000 with C2, TM4C123BH6PZI7, N32G455VEL7); left out otherwise. Shown only: chip decides which firmware image fits."
               },
               "family": {
                 "type": "string",

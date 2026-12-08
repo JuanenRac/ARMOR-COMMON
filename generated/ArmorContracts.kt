@@ -214,6 +214,7 @@ data class SolarModuleHardware(
     val revision: String? = null,
     val board: String? = null,
     val cells_series: Long? = null,
+    val part: String? = null,
     val family: String? = null
 )
 

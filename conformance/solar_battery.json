@@ -3389,7 +3389,8 @@
        "revision": "C3",
        "board": "MMCB_US04_V21R02",
        "cells_series": 15,
-       "family": "us_c"
+       "family": "us_c",
+       "part": "N32G455VEL7"
       }
      }
     ]
@@ -3423,6 +3424,36 @@
        "cells_series": 8,
        "family": "up2500",
        "board": "8S"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a hardware part in lower case",
+   "valid": false,
+   "payload": {
+    "kind": "battery",
+    "node_id": "solar-1",
+    "device": "us3000-1",
+    "timestamp_ms": 3000,
+    "modules": 2,
+    "state": "discharging",
+    "voltage_v": 49.87,
+    "current_a": -2.59,
+    "temperature_min_c": 19.5,
+    "temperature_max_c": 25.0,
+    "cell_min_v": 3.328,
+    "cell_max_v": 3.349,
+    "soc_percent": 88,
+    "alarm": false,
+    "stack": [
+     {
+      "n": 1,
+      "present": true,
+      "hardware": {
+       "source": "deduced_serial",
+       "part": "stm32"
       }
      }
     ]

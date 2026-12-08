@@ -32,7 +32,8 @@ NAME = re.compile(r"^[A-Z0-9]{2,16}$")
 FAMILY = re.compile(r"^[a-z0-9_]{1,24}$")
 REVISION = re.compile(r"^[A-Z][0-9]?$")
 BOARD = re.compile(r"^[A-Za-z0-9._ -]{1,32}$")
-CHIPS = ("", "tm4c123")   # a chip told by the model alone (the others need the serial number and the Board: the node's chip rules)
+CHIPS = ("", "tm4c123")
+PART = re.compile(r"^[A-Z0-9]{4,20}$")   # a chip told by the model alone (the others need the serial number and the Board: the node's chip rules)
 
 
 def load(path: Path = DATA) -> dict:
@@ -70,6 +71,9 @@ def check(data: dict) -> None:
                 raise ValueError(f"board for a revision {revision!r} the model does not accept")
             if not BOARD.match(board):
                 raise ValueError(f"bad board {board!r}")
+        for revision, part in model.get("parts", {}).items():
+            if (revision and revision not in model["revisions"]) or not PART.match(part):
+                raise ValueError(f"bad part {part!r} for revision {revision!r}")
         if model.get("chip", "") not in CHIPS:
             raise ValueError(f"chip {model.get('chip')!r} is not one the battery message knows")
         if "" not in model["boards"]:
@@ -103,7 +107,7 @@ def render(data: dict) -> str:
         f"constexpr int kYearMin = {serial['year_min']}, kYearMax = {serial['year_max']};",
         "",
         "struct Family { const char* id; double voltage_v; int cells_series; int rank; bool exclusive; };",
-        "struct Model { const char* name; int family; const char* board; const char* revisions; const char* boards_by_revision; const char* chip; };   // chip: \"\" unless the model alone tells it",
+        "struct Model { const char* name; int family; const char* board; const char* revisions; const char* boards_by_revision; const char* chip; const char* parts_by_revision; };   // chip: \"\" unless the model alone tells it",
         "",
         "inline constexpr Family kFamilies[] = {",
     ]
@@ -114,7 +118,7 @@ def render(data: dict) -> str:
         revisions = " ".join(model["revisions"])
         by_revision = "".join(f"{rev}={board};" for rev, board in model["boards"].items() if rev)
         for name in model["names"]:
-            lines.append(f"  {{{cpp_text(name)}, {family_index[model['family']]}, {cpp_text(model['boards'][''])}, {cpp_text(revisions)}, {cpp_text(by_revision)}, {cpp_text(model.get('chip', ''))}}},")
+            lines.append(f"  {{{cpp_text(name)}, {family_index[model['family']]}, {cpp_text(model['boards'][''])}, {cpp_text(revisions)}, {cpp_text(by_revision)}, {cpp_text(model.get('chip', ''))}, {cpp_text(''.join(f"{rev}={part};" for rev, part in model.get('parts', {}).items()))}}},")
     lines += ["};", ""]
     lines += LOGIC.splitlines()
     lines += ["", "}  // namespace armor::solar::hardware", ""]
@@ -135,6 +139,7 @@ struct Hardware {
   std::string board;           // the likely board
   bool deduced = false;        // year, plant or revision came from the serial number
   std::string chip;            // the chip the model alone tells ("tm4c123"), "" otherwise
+  std::string part;            // the exact chip of the model and revision when the rules know it (STM32F107VCT6), "" otherwise
 };
 
 // The model as the table names it: upper case, letters and digits only (US2000B Plus -> US2000BPLUS).
@@ -165,6 +170,19 @@ inline bool accepts(const char* list, std::string_view marker) {
     at = end + 1;
   }
   return false;
+}
+inline std::string pick(const char* table, const std::string& revision) {
+  std::string_view all(table);
+  const std::string head = revision + "=";
+  std::size_t at = 0;
+  while (at < all.size()) {
+    std::size_t end = all.find(';', at);
+    if (end == std::string_view::npos) end = all.size();
+    std::string_view item = all.substr(at, end - at);
+    if (item.substr(0, head.size()) == head) return std::string(item.substr(head.size()));
+    at = end + 1;
+  }
+  return "";
 }
 inline std::string board_for(const Model& m, const std::string& revision) {
   if (!revision.empty()) {
@@ -213,7 +231,10 @@ inline Hardware identify(std::string_view model, std::string_view serial) {
     }
     h.deduced = h.year != 0 || h.plant != 0 || !h.revision.empty();
   }
-  if (m != nullptr) h.board = detail::board_for(*m, h.revision);
+  if (m != nullptr) {
+    h.board = detail::board_for(*m, h.revision);
+    h.part = detail::pick(m->parts_by_revision, h.revision);   // the part of that revision, or of the model with no revision ("=")
+  }
   return h;
 }
 

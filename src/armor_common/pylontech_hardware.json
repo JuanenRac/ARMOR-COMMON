@@ -1,5 +1,5 @@
 {
-  "$comment": "A.R.M.O.R. - the rules that tell the hardware of a Pylontech module from its model and serial number. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later. Data, not code: tools/generate_pylontech_hardware.py writes the C++ table the solar node uses from this file. What the owner has seen on real boards wins over this table. Nothing here chooses a firmware image (the chip rules of the node do that).",
+  "$comment": "A.R.M.O.R. - the rules that tell the hardware of a Pylontech module from its model and serial number. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later. Data, not code: tools/generate_pylontech_hardware.py writes the C++ table the solar node uses from this file. What the owner has seen on real boards wins over this table. Nothing here chooses a firmware image (the chip rules of the node do that). A part (parts) is the exact chip a revision carries; only what was seen on a real board or confirmed by the owner is written (US5000 with C2: STM32F107VCT6).",
   "version": 1,
   "serial": {
     "plant_offset": 0,
@@ -82,7 +82,10 @@
         "": "Phantom-SA_CMU PMU_V10R06"
       },
       "revisions": [],
-      "chip": "tm4c123"
+      "chip": "tm4c123",
+      "parts": {
+        "": "TM4C123BH6PZI7"
+      }
     },
     {
       "names": [
@@ -95,7 +98,10 @@
         "": "Phantom-SA_CMU PMU_V10R07"
       },
       "revisions": [],
-      "chip": "tm4c123"
+      "chip": "tm4c123",
+      "parts": {
+        "": "TM4C123BH6PZI7"
+      }
     },
     {
       "names": [
@@ -111,7 +117,12 @@
       "revisions": [
         "E2",
         "C3"
-      ]
+      ],
+      "parts": {
+        "": "STM32F107",
+        "E2": "N32G455VEL7",
+        "C3": "N32G455VEL7"
+      }
     },
     {
       "names": [
@@ -127,7 +138,12 @@
       "revisions": [
         "E2",
         "C3"
-      ]
+      ],
+      "parts": {
+        "": "STM32F107",
+        "E2": "N32G455VEL7",
+        "C3": "N32G455VEL7"
+      }
     },
     {
       "names": [
@@ -138,14 +154,19 @@
       "family": "us5000",
       "capacity_kwh": 4.8,
       "boards": {
-        "": "MMCB_U150_V10R05C003"
+        "": "MMCB_U150_V10R05C003",
+        "C2": "MMCB_U150_V10R03"
       },
       "revisions": [
+        "C2",
         "E2",
         "E3",
         "C3",
         "C5"
-      ]
+      ],
+      "parts": {
+        "C2": "STM32F107VCT6"
+      }
     },
     {
       "names": [

@@ -46,6 +46,18 @@ class PylontechHardwareTable(unittest.TestCase):
         for name in ("US2000C", "US3000C", "US5000", "UP2500"):
             self.assertEqual(chips[name], "", name)
 
+    def test_a_us5000_with_c2_is_the_stm32f107vct6_seen_on_a_real_board(self) -> None:
+        model = next(m for m in self.data["models"] if "US5000" in m["names"])
+        self.assertEqual(model["parts"]["C2"], "STM32F107VCT6")
+        self.assertEqual(model["boards"]["C2"], "MMCB_U150_V10R03")
+        self.assertNotIn("C5", model.get("parts", {}))   # not confirmed: no part is told
+
+    def test_a_part_for_a_revision_the_model_does_not_accept_is_refused(self) -> None:
+        bad = copy.deepcopy(self.data)
+        bad["models"][0]["parts"] = {"Z9": "STM32F107"}
+        with self.assertRaises(ValueError):
+            gph.check(bad)
+
     def test_a_chip_the_message_does_not_know_is_refused(self) -> None:
         bad = copy.deepcopy(self.data)
         bad["models"][0]["chip"] = "z80"
