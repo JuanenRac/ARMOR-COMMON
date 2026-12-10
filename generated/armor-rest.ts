@@ -646,6 +646,64 @@ export type BatteryExecuteRequest = {
   serial: string;
 };
 
+/** One point the battery saved, as the solar_history_result message of the shared contract carries it */
+export type BatteryHistoryPoint = {
+  item: number;
+  /** yy-mm-dd, as the battery prints it */
+  date: string;
+  /** hh:mm:ss */
+  time: string;
+  voltage_v: number;
+  current_a: number;
+  temperature_c: number;
+  cell_low_v: number;
+  cell_high_v: number;
+  soc_percent?: number;
+  [key: string]: unknown;
+};
+
+export type BatteryHistoryRead = {
+  id: string;
+  node: string;
+  port: number;
+  actor: string;
+  created_at: string;
+  updated_at: string;
+  state: "requesting" | "receiving" | "done" | "timeout" | "error";
+  from_item?: number;
+  max_points?: number;
+  /** no_port, not_pylontech, busy, not_allowed, no_answer or disabled, as the node said */
+  error?: string;
+  /** How often the battery saves a point */
+  save_every_s?: number;
+  parts: number;
+  total?: number;
+  points: BatteryHistoryPoint[];
+};
+
+export type BatteryHistoryReadList = {
+  reads: {
+    id: string;
+    node: string;
+    port: number;
+    state: "requesting" | "receiving" | "done" | "timeout" | "error";
+    parts: number;
+    count: number;
+    first?: string;
+    last?: string;
+    [key: string]: unknown;
+  }[];
+};
+
+export type BatteryHistoryRequest = {
+  node: string;
+  port: number;
+  /** The first point to read (0 is the oldest the battery keeps); without it the node reads the newest points */
+  from_item?: number;
+  /** The most points to read; the node never reads more than its own limit */
+  max_points?: number;
+};
+
 export type BatteryImage = {
   image_id: string;
   size: number;

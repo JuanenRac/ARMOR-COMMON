@@ -526,6 +526,47 @@ data class SolarBatteryResult(
     val received: Long? = null
 )
 
+data class SolarHistoryCommand(
+    val kind: String = "solar_history_command",
+    val node_id: String,
+    val timestamp_ms: Long,
+    val command_id: String,
+    val port: Long,
+    val from_item: Long? = null,
+    val max_points: Long? = null
+)
+
+data class SolarHistoryPoint(
+    val item: Long,
+    val date: String,
+    val time: String,
+    val voltage_v: Double,
+    val current_a: Double,
+    val temperature_c: Double,
+    val temperature_low_c: Double? = null,
+    val temperature_high_c: Double? = null,
+    val cell_low_v: Double,
+    val cell_high_v: Double,
+    val soc_percent: Long? = null,
+    val base_state: String? = null,
+    val error_code: String? = null,
+    val mosfet_state: String? = null
+)
+
+data class SolarHistoryResult(
+    val kind: String = "solar_history_result",
+    val node_id: String,
+    val timestamp_ms: Long,
+    val command_id: String,
+    val port: Long,
+    val state: String,
+    val error: String? = null,
+    val part: Long,
+    val total: Long? = null,
+    val save_every_s: Long? = null,
+    val points: List<SolarHistoryPoint>
+)
+
 data class NodeControlCommand(
     val kind: String = "node_control_command",
     val node_id: String,

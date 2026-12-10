@@ -41,6 +41,8 @@ MESSAGES = {
     "solar_system": ("SolarSystem", {"alerts": "SolarAlert"}),
     "solar_battery_command": ("SolarBatteryCommand", {"stage": "SolarBatteryStage"}),
     "solar_battery_result": ("SolarBatteryResult", {"battery": "SolarBatteryIdentity"}),
+    "solar_history_command": ("SolarHistoryCommand", {}),
+    "solar_history_result": ("SolarHistoryResult", {"points": "SolarHistoryPoint"}),
     "node_control_command": ("NodeControlCommand", {}),
     "node_control_result": ("NodeControlResult", {}),
     "node_maintenance": ("NodeMaintenance", {}),

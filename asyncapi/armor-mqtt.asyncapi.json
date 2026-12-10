@@ -224,6 +224,44 @@
         }
       }
     },
+    "solar_history_command": {
+      "address": "armor/solar/{node_id}/history/command",
+      "description": "A request for the history a battery keeps itself (read only, on demand); never retained.",
+      "parameters": {
+        "node_id": {
+          "description": "the name of the node"
+        }
+      },
+      "messages": {
+        "solar_history_command": {
+          "$ref": "#/components/messages/solar_history_command"
+        }
+      },
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
+    "solar_history_result": {
+      "address": "armor/solar/{node_id}/history/result",
+      "description": "The history a battery keeps itself, in pieces of at most 32 points.",
+      "parameters": {
+        "node_id": {
+          "description": "the name of the node"
+        }
+      },
+      "messages": {
+        "solar_history_result": {
+          "$ref": "#/components/messages/solar_history_result"
+        }
+      },
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
     "electrical_state": {
       "address": "armor/electrical/{node_id}/state",
       "description": "The measurements and the switches of an electrical node.",
@@ -964,6 +1002,66 @@
         "$ref": "#/channels/solar_battery_result"
       },
       "summary": "the `server` role reads armor/solar/{node_id}/maintenance/result",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "server"
+    },
+    "server.send.solar_history_command": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/solar_history_command"
+      },
+      "summary": "the `server` role publishes armor/solar/{node_id}/history/command",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "server"
+    },
+    "solar-node.receive.solar_history_command": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/solar_history_command"
+      },
+      "summary": "the `solar-node` role reads armor/solar/{node_id}/history/command",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "solar-node"
+    },
+    "solar-node.send.solar_history_result": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/solar_history_result"
+      },
+      "summary": "the `solar-node` role publishes armor/solar/{node_id}/history/result",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "solar-node"
+    },
+    "server.receive.solar_history_result": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/solar_history_result"
+      },
+      "summary": "the `server` role reads armor/solar/{node_id}/history/result",
       "bindings": {
         "mqtt": {
           "qos": 0,
@@ -1926,6 +2024,22 @@
           "$ref": "../src/armor_common/schemas/solar_battery_result.schema.json"
         }
       },
+      "solar_history_command": {
+        "name": "solar_history_command",
+        "title": "solar_history_command",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "../src/armor_common/schemas/solar_history_command.schema.json"
+        }
+      },
+      "solar_history_result": {
+        "name": "solar_history_result",
+        "title": "solar_history_result",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "../src/armor_common/schemas/solar_history_result.schema.json"
+        }
+      },
       "solar_inverter": {
         "name": "solar_inverter",
         "title": "solar_inverter",
@@ -1991,6 +2105,8 @@
         "topic write armor/solar/{name}/+/state",
         "topic write armor/solar/{name}/maintenance/result",
         "topic write armor/solar/{name}/system",
+        "topic read armor/solar/{name}/history/command",
+        "topic write armor/solar/{name}/history/result",
         "topic write armor/health/{name}",
         "topic read armor/control/{name}/command",
         "topic read armor/control/all/command",

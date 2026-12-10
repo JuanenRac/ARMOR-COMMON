@@ -28,6 +28,15 @@ class ValidateMessageTests(unittest.TestCase):
             with self.subTest(leaf=leaf), self.assertRaises(ContractError):
                 validate_message(f"armor/alarm/panel-1/{leaf}", {})
 
+    def test_the_history_of_a_battery_is_routed_by_its_leaf(self) -> None:
+        request, piece = first_valid("solar_history_command"), first_valid("solar_history_result")
+        validate_message("armor/solar/solar-1/history/command", request)
+        validate_message("armor/solar/solar-1/history/result", piece)
+        for topic, payload in (("armor/solar/solar-1/history/result", request), ("armor/solar/solar-1/history/command", piece), ("armor/solar/solar-2/history/command", request),
+                               ("armor/solar/solar-1/history/state", request), ("armor/solar/solar-1/maintenance/command", request)):
+            with self.subTest(topic=topic), self.assertRaises(ContractError):
+                validate_message(topic, payload)
+
     def test_unknown_topics_are_refused(self) -> None:
         for topic in ("", "node/a/telemetry", "armor/x", "armor/unknown/a/state", "armor/control/a/other"):
             with self.subTest(topic=topic), self.assertRaises(ContractError):

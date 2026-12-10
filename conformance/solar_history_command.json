@@ -1,0 +1,157 @@
+{
+ "kind": "solar_history_command",
+ "vectors": [
+  {
+   "name": "the newest points",
+   "valid": true,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 2
+   }
+  },
+  {
+   "name": "from the oldest point, at most 48",
+   "valid": true,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 2,
+    "from_item": 0,
+    "max_points": 48
+   }
+  },
+  {
+   "name": "the last item the console takes",
+   "valid": true,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 2,
+    "from_item": 9999,
+    "max_points": 512
+   }
+  },
+  {
+   "name": "port 0",
+   "valid": false,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 0
+   }
+  },
+  {
+   "name": "port 11",
+   "valid": false,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 11
+   }
+  },
+  {
+   "name": "an item past the console's",
+   "valid": false,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 2,
+    "from_item": 10000
+   }
+  },
+  {
+   "name": "a negative item",
+   "valid": false,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 2,
+    "from_item": -1
+   }
+  },
+  {
+   "name": "no points",
+   "valid": false,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 2,
+    "max_points": 0
+   }
+  },
+  {
+   "name": "more points than any answer",
+   "valid": false,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 2,
+    "max_points": 513
+   }
+  },
+  {
+   "name": "a command id with capitals",
+   "valid": false,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "A1A1A1A112345678",
+    "port": 2
+   }
+  },
+  {
+   "name": "a free console line",
+   "valid": false,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 2,
+    "line": "datalist history 0"
+   }
+  },
+  {
+   "name": "the kind of a result",
+   "valid": false,
+   "payload": {
+    "kind": "solar_history_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 2
+   }
+  },
+  {
+   "name": "a node id with a space",
+   "valid": false,
+   "payload": {
+    "kind": "solar_history_command",
+    "node_id": "my node",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "port": 2
+   }
+  }
+ ]
+}

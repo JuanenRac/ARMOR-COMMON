@@ -114,6 +114,29 @@ def bat_final(**changes):
     return base
 
 
+HISTORY_POINT = {"item": 5, "date": "25-05-28", "time": "20:48:22", "voltage_v": 51.695, "current_a": 0.928, "temperature_c": 37.0, "temperature_low_c": 27.7, "temperature_high_c": 28.3,
+                 "cell_low_v": 3.419, "cell_high_v": 3.514, "soc_percent": 97, "base_state": "Charge", "error_code": "0x0", "mosfet_state": "Normal"}
+
+
+def history_command(**changes):
+    base = {"kind": "solar_history_command", "node_id": "solar-1", "timestamp_ms": 9000, "command_id": "a1a1a1a112345678", "port": 2}
+    base.update(changes)
+    return base
+
+
+def history_result(**changes):
+    base = {"kind": "solar_history_result", "node_id": "solar-1", "timestamp_ms": 9100, "command_id": "a1a1a1a112345678", "port": 2, "state": "running", "part": 0, "save_every_s": 1800,
+            "points": [dict(HISTORY_POINT)]}
+    base.update(changes)
+    return base
+
+
+def history_point(**changes):
+    point = dict(HISTORY_POINT)
+    point.update(changes)
+    return history_result(points=[point])
+
+
 TOKEN = "0123456789abcdef0123456789abcdef"
 
 
@@ -1012,6 +1035,52 @@ cases: dict[str, list[Any]] = {
         ("an outcome in an armed answer", False, bat_result(outcome="ok"), True),
         ("a staged answer without the bytes", False, bat_without(bat_plain(action="stage", stage="staged"), "op"), True),
         ("more steps done than steps", False, bat_final(steps_done=10, steps_total=9), True),
+    ],
+    "solar_history_command": [
+        ("the newest points", True, history_command()),
+        ("from the oldest point, at most 48", True, history_command(from_item=0, max_points=48)),
+        ("the last item the console takes", True, history_command(from_item=9999, max_points=512)),
+        ("port 0", False, history_command(port=0)),
+        ("port 11", False, history_command(port=11)),
+        ("an item past the console's", False, history_command(from_item=10000)),
+        ("a negative item", False, history_command(from_item=-1)),
+        ("no points", False, history_command(max_points=0)),
+        ("more points than any answer", False, history_command(max_points=513)),
+        ("a command id with capitals", False, history_command(command_id="A1A1A1A112345678")),
+        ("a free console line", False, history_command(line="datalist history 0")),
+        ("the kind of a result", False, history_command(kind="solar_history_result")),
+        ("a node id with a space", False, history_command(node_id="my node")),
+    ],
+    "solar_history_result": [
+        ("a piece on the way", True, history_result()),
+        ("the last piece", True, history_result(state="done", part=3, total=46)),
+        ("an event row has no error code nor MOSFET state", True, history_result(points=[{k: v for k, v in HISTORY_POINT.items() if k not in ("error_code", "mosfet_state")}])),
+        ("a battery that stopped answering, with what came", True, history_result(state="timeout", part=1, total=15)),
+        ("nothing came", True, history_result(state="timeout", part=0, total=0, points=[])),
+        ("a port that is not a console", True, history_result(state="error", error="not_pylontech", total=0, points=[])),
+        ("a node that does not read histories", True, history_result(state="error", error="disabled", total=0, points=[])),
+        ("a discharge", True, history_point(current_a=-1.806, base_state="Dischg")),
+        ("a piece of 32 points", True, history_result(points=[dict(HISTORY_POINT, item=n) for n in range(32)])),
+        ("a piece of 33 points", False, history_result(points=[dict(HISTORY_POINT, item=n) for n in range(33)])),
+        ("a state outside the list", False, history_result(state="partial")),
+        ("an error outside the list", False, history_result(state="error", error="broken", total=0, points=[])),
+        ("a date the battery never prints", False, history_point(date="2025-05-28")),
+        ("a time without seconds", False, history_point(time="20:48")),
+        ("a cell of 99 V", False, history_point(cell_high_v=99.999)),
+        ("a charge of 101 %", False, history_point(soc_percent=101)),
+        ("an error code that is not hexadecimal", False, history_point(error_code="E1")),
+        ("a state word with a space", False, history_point(base_state="Charge now")),
+        ("a point with an unknown field", False, history_point(cells=[3.4])),
+        ("a point with no voltage", False, history_result(points=[{k: v for k, v in HISTORY_POINT.items() if k != "voltage_v"}])),
+        ("a part past the last", False, history_result(part=128)),
+        ("a total past the limit", False, history_result(state="done", total=513)),
+        ("the kind of a command", False, history_result(kind="solar_history_command")),
+        ("an error while running", False, history_result(error="busy"), True),
+        ("an error state that names none", False, history_result(state="error", total=0, points=[]), True),
+        ("an error that carries points", False, history_result(state="error", error="busy", total=1), True),
+        ("a last piece without its total", False, history_result(state="done"), True),
+        ("a running piece with a total", False, history_result(total=1), True),
+        ("more points than the total", False, history_result(state="done", total=0), True),
     ],
     "alarm": [
         ("an armed alarm", True, alarm()),
