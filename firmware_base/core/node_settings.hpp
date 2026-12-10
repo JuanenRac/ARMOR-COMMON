@@ -130,20 +130,22 @@ struct NodeSettings {
   // and close it when the gateway answers again (core/gateway_rescue.hpp). On: the other way back was the BOOT button, which erases everything.
   bool gateway_rescue = true;
   int gateway_rescue_after_s = gatewayrescue::kDefaultAfterS;
-  // Keep the secrets this node stores (the passwords of its networks and users, tokens, keys, PINs) sealed in its flash (core/secret_seal.hpp). Off, as the node always was: they are readable text. Turning it on needs no
-  // eFuse and does not encrypt the flash, so it does not protect against someone who reads the whole chip; the panel says so.
-  bool seal_secrets = false;
+  // Keep the secrets this node stores (the passwords of its networks and users, tokens, keys, PINs) sealed in its flash (core/secret_seal.hpp). On for a node set up from now on; a node whose stored settings say off stays
+  // off. It needs no eFuse and does not encrypt the flash, so it does not protect against someone who reads the whole chip; the panel says so.
+  bool seal_secrets = true;
   // What an upload of a firmware image does about the board the image was built for (core/image_board.hpp). Both boards run the same project, so an image for the other one is
   // accepted by the project name alone; on the Ethernet board it would leave the node off the cable for good. On by default: an image that names another board is refused. The second one
   // also refuses an image that carries no mark at all (an old image); turn it off to go back to a version that predates the marks.
   bool ota_check_board = true;
   bool ota_require_board_mark = true;
   // A firmware uploaded by hand in the panel must come with the signature of its manifest (project, board, version and hash, made with the key of the releases) in the header X-Armor-Signature, and the
-  // node checks it with fw_trust::manifest_signature_ok before it boots the image, as it does with an update from GitHub. Off, as the node always was: the upload of an administrator is taken as it is.
-  bool ota_require_sig = false;
+  // node checks it with fw_trust::manifest_signature_ok before it boots the image, as it does with an update from GitHub. On by default; a node whose stored settings say off stays off.
+  bool ota_require_sig = true;
+  // A firmware upload, a change or copy of the firmware slot, the download of the settings and a change that loosens a protection need HTTPS and the password again (sensitive_lock.hpp).
+  bool sensitive_lock = true;
   // The orders of the server to the node itself (armor/control/...: restart, pause, standby...) are read only when the server signed them with the key of the node (core/command_sig.hpp,
-  // control_authorized). Off, as the node always was: an order without a signature is read. With it on and no valid key, every order is refused (fail closed).
-  bool control_require_sig = false;
+  // control_authorized). On by default; it applies once the node has a key: without one there is nothing to check a signature with, and the orders are taken as the broker delivers them.
+  bool control_require_sig = true;
   // No longer used, and kept so that stored settings and what reads them stay as they are: an image that is refused, or whose writing was cut, is now always made unable to start
   // (core/slot_trust.hpp).
   bool ota_invalidate_rejected = false;
@@ -363,6 +365,7 @@ inline void node_read(const json::Value& document, NodeSettings& s, Problems& pr
     read_bool(*security, "ota_check_board", s.ota_check_board, "security.ota_check_board", problems);
     read_bool(*security, "ota_require_board_mark", s.ota_require_board_mark, "security.ota_require_board_mark", problems);
     read_bool(*security, "ota_require_sig", s.ota_require_sig, "security.ota_require_sig", problems);
+    read_bool(*security, "sensitive_lock", s.sensitive_lock, "security.sensitive_lock", problems);
     read_bool(*security, "control_require_sig", s.control_require_sig, "security.control_require_sig", problems);
     read_bool(*security, "ota_invalidate_rejected", s.ota_invalidate_rejected, "security.ota_invalidate_rejected", problems);
   }
@@ -496,7 +499,7 @@ inline void node_write_tail(json::Writer& w, const NodeSettings& s, bool secrets
   w.key("ui").begin_object().field("language", s.language).end_object();
   w.key("time").begin_object().field("ntp_enabled", s.time.ntp_enabled).field("ntp", s.time.ntp).field("zone", s.time.zone).end_object();
   w.key("system").begin_object().field("auto_restart_hours", s.auto_restart_hours).field("login_limit_per_minute", s.login_limit_per_minute).field("gateway_rescue", s.gateway_rescue).field("gateway_rescue_after_s", s.gateway_rescue_after_s).end_object();
-  w.key("security").begin_object().field("seal_secrets", s.seal_secrets).field("ota_check_board", s.ota_check_board).field("ota_require_board_mark", s.ota_require_board_mark).field("ota_require_sig", s.ota_require_sig).field("control_require_sig", s.control_require_sig).field("ota_invalidate_rejected", s.ota_invalidate_rejected).end_object();
+  w.key("security").begin_object().field("seal_secrets", s.seal_secrets).field("ota_check_board", s.ota_check_board).field("ota_require_board_mark", s.ota_require_board_mark).field("ota_require_sig", s.ota_require_sig).field("sensitive_lock", s.sensitive_lock).field("control_require_sig", s.control_require_sig).field("ota_invalidate_rejected", s.ota_invalidate_rejected).end_object();
   w.key("improv").begin_object().field("mode", to_text(s.improv)).end_object();
   w.key("retry").begin_object().field("wifi_first_ms", s.retry_wifi_first_ms).field("wifi_max_ms", s.retry_wifi_max_ms).field("mqtt_first_ms", s.retry_mqtt_first_ms).field("mqtt_max_ms", s.retry_mqtt_max_ms).field("scatter_percent", s.retry_scatter_percent).end_object();
 }

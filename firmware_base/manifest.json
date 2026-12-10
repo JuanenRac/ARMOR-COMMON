@@ -1062,6 +1062,15 @@
       "targets": {
         "ARMOR-NODE-SOLAR": "core/pylontech_hardware.hpp"
       }
+    },
+    "core/sensitive_lock.hpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "core/sensitive_lock.hpp",
+        "ARMOR-NODE-ELECTRICAL": "core/sensitive_lock.hpp",
+        "ARMOR-NODE-RADAR": "main/core/sensitive_lock.hpp",
+        "ARMOR-NODE-HMI": "core/sensitive_lock.hpp",
+        "ARMOR-NODE-ALARM": "core/sensitive_lock.hpp"
+      }
     }
   }
 }

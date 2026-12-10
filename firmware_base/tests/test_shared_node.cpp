@@ -441,9 +441,11 @@ static void test_node_read_rules() {
   p = read(s, "{\"system\":{\"auto_restart_hours\":0}}"); CHECK(p.empty() && s.login_limit_per_minute == 10);   // a document without it keeps it
   s.login_limit_per_minute = 30;
   const auto tail_text = [](const NodeSettings& settings) { json::Writer w; w.begin_object(); node_write_tail(w, settings); w.end_object(); return w.str(); };
-  // sealing the stored secrets is a setting, off until it says otherwise, and it is written back
-  CHECK(!s.seal_secrets);
-  p = read(s, "{\"security\":{\"seal_secrets\":\"yes\"}}"); CHECK(has(p, "security.seal_secrets", "invalid") && !s.seal_secrets);
+  // sealing the stored secrets is a setting, on until it says otherwise, and it is written back
+  CHECK(s.seal_secrets && s.sensitive_lock);
+  p = read(s, "{\"security\":{\"seal_secrets\":\"yes\"}}"); CHECK(has(p, "security.seal_secrets", "invalid") && s.seal_secrets);
+  p = read(s, "{\"security\":{\"sensitive_lock\":\"yes\"}}"); CHECK(has(p, "security.sensitive_lock", "invalid") && s.sensitive_lock);
+  p = read(s, "{\"security\":{\"sensitive_lock\":false}}"); CHECK(p.empty() && !s.sensitive_lock && tail_text(s).find("\"sensitive_lock\":false") != std::string::npos);
   p = read(s, "{\"security\":{\"seal_secrets\":true}}"); CHECK(p.empty() && s.seal_secrets && tail_text(s).find("\"security\":{\"seal_secrets\":true,") != std::string::npos);
   p = read(s, "{\"system\":{\"auto_restart_hours\":0}}"); CHECK(p.empty() && s.seal_secrets);   // a document without it keeps it
   p = read(s, "{\"security\":{\"seal_secrets\":false}}"); CHECK(p.empty() && !s.seal_secrets && tail_text(s).find("\"seal_secrets\":false") != std::string::npos);
@@ -455,9 +457,9 @@ static void test_node_read_rules() {
   p = read(s, "{\"system\":{\"auto_restart_hours\":0}}"); CHECK(p.empty() && !s.ota_require_board_mark);   // a document without it keeps it
   p = read(s, "{\"security\":{\"ota_check_board\":false,\"ota_require_board_mark\":true}}"); CHECK(p.empty() && !s.ota_check_board && s.ota_require_board_mark && tail_text(s).find("\"ota_check_board\":false,\"ota_require_board_mark\":true") != std::string::npos);
   p = read(s, "{\"security\":{\"ota_check_board\":true}}"); CHECK(p.empty() && s.ota_check_board);
-  // the signature of the orders to the node itself: off until the settings say otherwise, read and written on its own, and a document without it keeps it
-  CHECK(!s.control_require_sig && tail_text(s).find("\"control_require_sig\":false") != std::string::npos);
-  p = read(s, "{\"security\":{\"control_require_sig\":\"yes\"}}"); CHECK(has(p, "security.control_require_sig", "invalid") && !s.control_require_sig);
+  // the signature of the orders to the node itself: on until the settings say otherwise, read and written on its own, and a document without it keeps it
+  CHECK(s.control_require_sig && tail_text(s).find("\"control_require_sig\":true") != std::string::npos);
+  p = read(s, "{\"security\":{\"control_require_sig\":\"yes\"}}"); CHECK(has(p, "security.control_require_sig", "invalid") && s.control_require_sig);
   p = read(s, "{\"security\":{\"control_require_sig\":true}}"); CHECK(p.empty() && s.control_require_sig && tail_text(s).find("\"control_require_sig\":true") != std::string::npos);
   p = read(s, "{\"system\":{\"auto_restart_hours\":0}}"); CHECK(p.empty() && s.control_require_sig);
   p = read(s, "{\"security\":{\"control_require_sig\":false}}"); CHECK(p.empty() && !s.control_require_sig);
@@ -470,9 +472,9 @@ static void test_node_read_rules() {
   CHECK(tail_text(s).find("\"gateway_rescue\":false,\"gateway_rescue_after_s\":600") != std::string::npos);
   p = read(s, "{\"security\":{\"control_require_sig\":false}}"); CHECK(p.empty() && !s.gateway_rescue && s.gateway_rescue_after_s == 600);
   p = read(s, "{\"system\":{\"gateway_rescue\":true,\"gateway_rescue_after_s\":300}}"); CHECK(p.empty() && s.gateway_rescue && s.gateway_rescue_after_s == 300);
-  // the signature of a firmware uploaded by hand: off until the settings say otherwise, read and written on its own, and a document without it keeps it
-  CHECK(!s.ota_require_sig);
-  p = read(s, "{\"security\":{\"ota_require_sig\":\"on\"}}"); CHECK(has(p, "security.ota_require_sig", "invalid") && !s.ota_require_sig);
+  // the signature of a firmware uploaded by hand: on until the settings say otherwise, read and written on its own, and a document without it keeps it
+  CHECK(s.ota_require_sig);
+  p = read(s, "{\"security\":{\"ota_require_sig\":\"on\"}}"); CHECK(has(p, "security.ota_require_sig", "invalid") && s.ota_require_sig);
   p = read(s, "{\"security\":{\"ota_require_sig\":true}}"); CHECK(p.empty() && s.ota_require_sig && tail_text(s).find("\"ota_require_sig\":true") != std::string::npos);
   p = read(s, "{\"system\":{\"auto_restart_hours\":0}}"); CHECK(p.empty() && s.ota_require_sig);
   p = read(s, "{\"security\":{\"ota_require_sig\":false}}"); CHECK(p.empty() && !s.ota_require_sig);
