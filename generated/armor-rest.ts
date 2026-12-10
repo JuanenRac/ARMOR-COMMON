@@ -2871,6 +2871,13 @@ export type PostAdminSystemUpgradeRequest = {
   mode?: "upgrade" | "full" | "repair";
 };
 
+export type PostAdminUpdateBundleInstallRequest = {
+  plan_id: string;
+  confirm: boolean;
+  /** The password of the administrator again, needed when a program goes back to an older version */
+  password?: string;
+};
+
 export type PostAdminUpdatesRequest = {
   components?: string[];
   force?: boolean;
@@ -3483,6 +3490,8 @@ export type SecuritySettings = {
   "nodes.ingest_strict"?: boolean;
   /** This server may order a gateway node to write to a Pylontech battery (clock, counters, limits, outputs, serial number, firmware). Off, the default: the battery-ops routes answer 403 battery_write_disabled. ARMOR_BATTERY_WRITE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
   "solar.battery_write"?: boolean;
+  /** An administrator may upload one signed file that updates the programs of this machine without GitHub; it is checked first, nothing is installed until asked, and a service that is not well afterwards takes everything back. Off, the default: the routes answer 403 update_bundle_disabled. ARMOR_UPDATE_BUNDLE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
+  "admin.update_bundle"?: boolean;
   /** Studio and the phone may ask the maintenance agent to update the programs of this machine (a preview first, then the project typed again and a signed release). Off, the default: the routes answer 403 machine_update_disabled. ARMOR_CM5_UPDATE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
   "admin.cm5_update"?: boolean;
   /** An administrator may set up encrypted, scheduled backups of the data directory and make or prove one (the /api/v1/admin/backup routes). Off: they answer 403 backup_disabled. */
@@ -4085,6 +4094,56 @@ export type TrustedDevice = {
 export type TrustedDeviceList = {
   enabled: boolean;
   devices: TrustedDevice[];
+};
+
+export type UpdateBundlePlan = {
+  /** What the install call names; good once */
+  plan_id: string;
+  name: string;
+  /** Whether a program goes back to an older version */
+  downgrade: boolean;
+  /** Whether anything would be installed */
+  installable: boolean;
+  created: number;
+  expires: number;
+  components: {
+    component: "server" | "studio" | "network" | "ai" | "voice" | "devops";
+    /** The version on the machine; empty when the program is not installed */
+    installed: string;
+    /** The version in the file */
+    version: string;
+    action: "update" | "downgrade" | "current" | "not_installed";
+    changes: string[];
+  }[];
+};
+
+export type UpdateBundleReport = {
+  name: string;
+  state: "installing" | "checking" | "restarting_helper" | "done" | "rolled_back" | "rollback_failed";
+  error: string;
+  detail: string;
+  job_id?: string;
+  started?: number;
+  finished?: number;
+  downgrade?: boolean;
+  components: {
+    component: string;
+    from: string;
+    to: string;
+    state: "waiting" | "installing" | "installed" | "rolled_back" | "failed";
+  }[];
+};
+
+export type UpdateBundleState = {
+  enabled: boolean;
+  /** Empty when it is on; otherwise switched_off, not_configured, not_answering, agent_switched_off or agent_too_old */
+  reason: string;
+  /** The largest file that is taken */
+  max_bytes: number;
+  busy: boolean;
+  plan: UpdateBundlePlan | null;
+  report: UpdateBundleReport | null;
+  job: AgentReply | null;
 };
 
 export type UserChange = {
