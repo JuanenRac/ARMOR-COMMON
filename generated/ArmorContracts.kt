@@ -127,6 +127,7 @@ data class SolarInverter(
     val out_a: Double? = null,
     val grid_a: Double? = null,
     val grid_w: Double? = null,
+    val grid_direction: String? = null,
     val battery_w: Double? = null,
     val pv_a_source: String? = null,
     val pv3_v: Double? = null,

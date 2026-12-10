@@ -89,6 +89,15 @@
       "maximum": 1000000,
       "description": "Active power at the grid connection in watts, only when the inverter reports it: positive while taking from the grid, negative while feeding it. Left out when the inverter does not measure it; a client that works it out from other figures says that it is an estimate."
     },
+    "grid_direction": {
+      "type": "string",
+      "enum": [
+        "import",
+        "export",
+        "idle"
+      ],
+      "description": "Which way the power flows at the grid connection, as the node tells it from grid_w: import while taking from the grid, export while feeding it, idle while the power stays within the threshold of the node's configuration (either way). Sent only together with grid_w; left out when the inverter does not report its grid power, and a client then shows no direction. For display only: nothing is ordered from it."
+    },
     "battery_w": {
       "type": "number",
       "minimum": -1000000,
