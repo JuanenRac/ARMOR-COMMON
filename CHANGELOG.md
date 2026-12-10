@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The console port of a battery module:** `console_port` (1 to 10, optional) of each module of the solar battery message is the node port whose Pylontech console the module answers on (on a multiplexer board, the port of its channel), the same number a battery command takes as `port`. A screen can then order a module without asking for the port or the serial number. Left out for a module not read through a console. The schema accepts no extra fields, so the server and the clients are updated before the node; three more conformance vectors.
 - **A wall screen may also clear the errors of a battery:** `POST /api/v1/panel/solar/battery-ops` takes `op` `fault_clear` besides `clear_stats`, under the same options, account and PIN; firmware and battery settings stay in Studio. The list of the panel answers `battery_ops.missing` (what is missing when the account may not order: the two options, the panel account, its PIN), so that a screen can say why its button is grey.
 
 - **A US5000 with C2 in its serial number is the STM32F107VCT6 (seen on a real board, MMCB_U150_V10R03):** the shared rules carry the exact chip of a revision (`parts`), the optional `part` of a module's `hardware` says it, and `chip` `older` also names that US5000. The other US5000 markers (C5, E2, E3, C3, D) are not confirmed: no part is told for them.

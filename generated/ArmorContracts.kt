@@ -255,6 +255,7 @@ data class SolarModule(
     val serial: String? = null,
     val board: String? = null,
     val chip: String? = null,
+    val console_port: Long? = null,
     val hardware: SolarModuleHardware? = null,
     val specification: String? = null,
     val boot_version: String? = null,

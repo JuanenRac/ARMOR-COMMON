@@ -496,6 +496,12 @@
             ],
             "description": "The chip of the module as the node tells it from its model, Board and serial number with the maker's rules (the ones that decide which firmware image fits). older: the STM32F107 of the first US2000C/US3000C and of a US5000 whose serial number has C2 (seen on a real board; the other US5000 markers are not confirmed and give unknown); newer: the N32G455VEL7 of the units whose serial number marks them as such (C3 series); tm4c123: the TM4C123BH6PZI7 of the first US2000 and US3000, the US2000B, US2000 Plus and US3000A, told from the model alone (pylontech_hardware.json names them). unknown when they do not agree, the serial number cannot be read or the model has no rule. Left out when the node has not read the module's info. Clients show the name of the chip, not these words; a client that does not know a value shows it as unknown."
           },
+          "console_port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "The node's port (1 to 10) whose Pylontech console this module answers on: the port a battery command (solar_battery_command's port) is sent to for this module. On a multiplexer board it is the port of the channel the console answers on. Left out when the module is not read through a console (RS485, CAN or another battery management system), so a client offers no order for it."
+          },
           "hardware": {
             "type": "object",
             "additionalProperties": false,
