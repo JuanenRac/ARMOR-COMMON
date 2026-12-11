@@ -277,6 +277,13 @@ export type SolarModule = {
   soft_version?: string;
 };
 
+export type SolarBatteryCellLimits = {
+  low_alarm_v: number;
+  low_warn_v: number;
+  high_warn_v: number;
+  high_alarm_v: number;
+};
+
 export type SolarBatteryBmsSystem = {
   modules_total?: number;
   modules_present?: number;
@@ -313,6 +320,9 @@ export type SolarBattery = {
   stack: SolarModule[];
   manufacturer?: string;
   manufacturer_source?: "reported" | "deduced" | "configured";
+  chemistry?: "lfp" | "lto" | "li-ion";
+  nominal_v?: 12 | 24 | 48;
+  cell_limits?: SolarBatteryCellLimits;
   mix_notes?: string[];
   model?: string;
   capacity_ah?: number;

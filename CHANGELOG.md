@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - **More of what the solar node reads:** optional `cells_capacity_mah`, `battery_time` (the battery's own clock) and `manufacture_date` of a battery module, `manufacturer_source` `configured` for a maker the owner wrote in the port settings, and the `phases` of a three-phase inverter. The server must be updated before a node that sends any of them.
+- **The chemistry of a battery port:** a solar battery message may carry `chemistry` (`lfp`, `lto`, `li-ion`), `nominal_v` and `cell_limits`, as set for the node's port, so that a screen does not judge a lithium titanate or lithium ion pack by the limits of LFP.
 - **Two more battery protocols in the catalogue:** `pylontech-rs485-system` (the system commands `0x61` to `0x63` of the US5000 and Force) and `pace-rs485`. The Seplos entry covers its alarms and several packs, and the Growatt one energy, phases and faults.
 - **What proof each protocol has:** every entry of the catalogue says its `evidence` (`hardware`, `published_capture` or `simulator`) and the capture the tests keep, so that no screen says "read on real equipment" without one.
 

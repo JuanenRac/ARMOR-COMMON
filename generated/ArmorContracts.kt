@@ -278,6 +278,13 @@ data class SolarModule(
     val soft_version: String? = null
 )
 
+data class SolarBatteryCellLimits(
+    val low_alarm_v: Double,
+    val low_warn_v: Double,
+    val high_warn_v: Double,
+    val high_alarm_v: Double
+)
+
 data class SolarBatteryBmsSystem(
     val modules_total: Long? = null,
     val modules_present: Long? = null,
@@ -314,6 +321,9 @@ data class SolarBattery(
     val stack: List<SolarModule>,
     val manufacturer: String? = null,
     val manufacturer_source: String? = null,
+    val chemistry: String? = null,
+    val nominal_v: Long? = null,
+    val cell_limits: SolarBatteryCellLimits? = null,
     val mix_notes: List<String>? = null,
     val model: String? = null,
     val capacity_ah: Double? = null,

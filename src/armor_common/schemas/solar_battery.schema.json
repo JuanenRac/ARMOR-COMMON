@@ -633,6 +633,57 @@
       ],
       "description": "reported: the equipment said it. deduced: worked out from the protocol or the model it answered with. configured: the owner wrote it in the settings of the node's port, for equipment that does not say it."
     },
+    "chemistry": {
+      "type": "string",
+      "enum": [
+        "lfp",
+        "lto",
+        "li-ion"
+      ],
+      "description": "The chemistry of the cells as set for the node's port: lithium iron phosphate, lithium titanate or lithium ion. Left out for the usual LFP with no nominal voltage set."
+    },
+    "nominal_v": {
+      "type": "integer",
+      "enum": [
+        12,
+        24,
+        48
+      ],
+      "description": "The nominal voltage of the pack as set for the node's port; left out when it was not set."
+    },
+    "cell_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "low_alarm_v",
+        "low_warn_v",
+        "high_warn_v",
+        "high_alarm_v"
+      ],
+      "properties": {
+        "low_alarm_v": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "low_warn_v": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "high_warn_v": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "high_alarm_v": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "description": "The voltages of a cell that the node's port treats as a warning or an alarm, so that a screen judges the cells by the same limits. Sent with chemistry."
+    },
     "mix_notes": {
       "type": "array",
       "maxItems": 8,
