@@ -578,6 +578,7 @@ export type SolarPortSettingsResult = {
 export type SolarServiceBattery = {
   serial: string;
   brand?: string;
+  synthetic?: boolean;
 };
 
 export type SolarServiceCommand = {
@@ -619,6 +620,7 @@ export type SolarServiceResult = {
 export type SolarServiceSeen = {
   n: number;
   serial: string;
+  synthetic?: boolean;
 };
 
 export type SolarServiceState = {

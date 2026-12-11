@@ -448,6 +448,50 @@ _SERVICE_OPS: dict[str, tuple[set[str], set[str]]] = {
 }
 
 
+# A battery that prints no readable serial number (a BMS of the ANT family, a battery on CAN, Turbo Energy) is given a key by the owner, written on its sticker. The prefix is reserved:
+# no real serial may start with it (in any case), and a key made up by the owner always has it, in capitals, followed by at least one more character.
+SYNTHETIC_SERIAL_PREFIX = "SYN-"
+
+
+def is_reserved_serial(serial: str) -> bool:
+    """Whether the text starts with the reserved prefix of the keys made up by the owner (in any case)."""
+    return isinstance(serial, str) and serial[: len(SYNTHETIC_SERIAL_PREFIX)].upper() == SYNTHETIC_SERIAL_PREFIX
+
+
+def is_synthetic_serial(serial: str) -> bool:
+    """Whether the text is a key made up by the owner: the prefix in capitals and at least one character after it (the rest is the usual 1 to 24 of letters, digits, - and _)."""
+    return isinstance(serial, str) and serial.startswith(SYNTHETIC_SERIAL_PREFIX) and len(serial) > len(SYNTHETIC_SERIAL_PREFIX)
+
+
+def check_serial_key(serial: str, item: Mapping[str, object] | None = None) -> None:
+    """The reserved prefix is for the keys the owner makes up and for nothing else. A serial that starts with it has to be a well formed key (and, where the place has the flag `synthetic`
+    (`item` is the object that carries both), say `synthetic` true); one that does not start with it cannot say `synthetic`."""
+    reserved = is_reserved_serial(serial)
+    if reserved and not is_synthetic_serial(serial):
+        raise ContractError(f"a serial that starts with {SYNTHETIC_SERIAL_PREFIX} is a key made up by the owner: the prefix in capitals and something after it")
+    if item is None:
+        return
+    if "synthetic" in item and (item["synthetic"] is not True or not reserved):
+        raise ContractError(f"synthetic is true and goes only with a key that starts with {SYNTHETIC_SERIAL_PREFIX}; leave it out for a real serial")
+    if reserved and "synthetic" not in item:
+        raise ContractError("a key that starts with the reserved prefix says synthetic true")
+
+
+def _check_service_serials(payload: Mapping[str, object]) -> None:
+    """The serials of a service message: the reserved prefix only for the keys of the owner, and where the flag is there it agrees with the serial."""
+    battery = payload.get("battery")
+    if isinstance(battery, Mapping):
+        check_serial_key(str(battery["serial"]), battery)
+    seen = payload.get("modules_seen")
+    for item in seen if isinstance(seen, list) else []:
+        check_serial_key(str(item["serial"]), item)
+    expected = payload.get("modules_expected")
+    for serial in expected if isinstance(expected, list) else []:
+        check_serial_key(str(serial))
+    if "serial" in payload:
+        check_serial_key(str(payload["serial"]))
+
+
 def validate_solar_service_command(topic: str, payload: Mapping[str, object]) -> None:
     """Validate an order of the service mode: the topic, the schema, that the node matches, and that the op carries what it needs and nothing else."""
     node_id = parse_service_topic(topic, "command")
@@ -473,6 +517,7 @@ def validate_solar_service_command(topic: str, payload: Mapping[str, object]) ->
         raise ContractError("the serial goes with the answer new_battery and with no other")
     if payload["op"] == "answer" and (payload["answer"] == "new_battery") != ("serial_source" in payload):
         raise ContractError("the new module is registered only from its code read with a camera: serial_source qr goes with the answer new_battery and with no other")
+    _check_service_serials(payload)
 
 
 def validate_solar_service_result(topic: str, payload: Mapping[str, object]) -> None:
@@ -524,6 +569,7 @@ def validate_solar_service_state(topic: str, payload: Mapping[str, object]) -> N
     warnings = payload.get("warnings", [])
     if len(warnings) != len(set(warnings)):
         raise ContractError("a warning appears twice")
+    _check_service_serials(payload)
 
 
 # The slot sticker: ARMOR-SLOT:<node>:<device>:<position>, the second code of the service mode (the first is the label of the battery, ARMOR-BAT:<brand>:<serial>).

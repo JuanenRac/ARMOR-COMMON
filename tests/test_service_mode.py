@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from armor_common import ContractError, parse_slot_code, service_next_phases, service_transition_allowed, slot_code, validate_message
+from armor_common import SYNTHETIC_SERIAL_PREFIX, ContractError, is_reserved_serial, is_synthetic_serial, parse_slot_code, service_next_phases, service_transition_allowed, slot_code, validate_message
 from armor_common.contracts import service_phases, validate_solar_service_command, validate_solar_service_state
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "armor_common"
@@ -79,6 +79,40 @@ class SlotCodeTest(unittest.TestCase):
 
     def test_a_slot_code_is_not_a_battery_code(self):
         self.assertFalse(slot_code("solar-1", "battery-1", 4).startswith("ARMOR-BAT:"))
+
+
+class SyntheticSerialTest(unittest.TestCase):
+    def test_the_prefix_is_reserved_in_any_case_and_a_key_is_well_formed(self):
+        self.assertEqual(SYNTHETIC_SERIAL_PREFIX, "SYN-")
+        for text in ("SYN-1", "syn-1", "Syn-ANT"):
+            self.assertTrue(is_reserved_serial(text), text)
+        self.assertTrue(is_synthetic_serial("SYN-ANT-01"))
+        for text in ("SYN-", "syn-1", "PPTBH01234567", "SYNX-1", "SYN1"):
+            self.assertFalse(is_synthetic_serial(text), text)
+        self.assertFalse(is_reserved_serial("PPTBH01234567"))
+
+    def test_a_normal_serial_cannot_take_the_prefix_and_a_key_has_to_say_what_it_is(self):
+        def state(**changes):
+            return {**STATE, "phase": "verifying", "group_data": "reading", **changes}
+
+        topic = f"armor/solar/{NODE}/service/session"
+        validate_solar_service_state(topic, state(modules_seen=[{"n": 1, "serial": "SYN-ANT-01", "synthetic": True}, {"n": 2, "serial": "PPTBH01234567"}]))
+        for seen in ([{"n": 1, "serial": "SYN-ANT-01"}], [{"n": 1, "serial": "syn-ant-01", "synthetic": True}], [{"n": 1, "serial": "PPTBH01234567", "synthetic": True}], [{"n": 1, "serial": "PPTBH01234567", "synthetic": False}]):
+            with self.assertRaises(ContractError, msg=str(seen)):
+                validate_solar_service_state(topic, state(modules_seen=seen))
+        with self.assertRaises(ContractError):
+            validate_solar_service_state(topic, state(modules_expected=["syn-1"]))
+
+    def test_the_orders_follow_the_same_rule(self):
+        topic = f"armor/solar/{NODE}/service/command"
+        start = {**COMMAND, "op": "start", "case": "short", "expected_minutes": 30}
+        validate_solar_service_command(topic, {**start, "battery": {"serial": "SYN-CAN-1", "synthetic": True}})
+        with self.assertRaises(ContractError):
+            validate_solar_service_command(topic, {**start, "battery": {"serial": "SYN-CAN-1"}})
+        answer = {k: v for k, v in COMMAND.items() if k != "op"} | {"op": "answer", "answer": "new_battery", "serial_source": "qr"}
+        validate_solar_service_command(topic, {**answer, "serial": "SYN-CAN-2"})
+        with self.assertRaises(ContractError):
+            validate_solar_service_command(topic, {**answer, "serial": "Syn-CAN-2"})
 
 
 class ServiceTopicsTest(unittest.TestCase):

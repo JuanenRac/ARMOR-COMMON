@@ -5182,6 +5182,7 @@ components:
       properties:
         serial: { type: string }
         brand: { type: string }
+        synthetic: { type: boolean, description: 'true for a key the owner made up for a battery with no readable serial; the key starts with SYN-, the prefix no real serial may take; left out for a real serial' }
     ServiceOrder:
       type: object
       required: [id, node, device, op, session_id, state, at_ms, by]
@@ -5242,6 +5243,7 @@ components:
         brand: { type: string }
         model: { type: string }
         status: { type: string, enum: [installed, in_service, retired] }
+        synthetic: { type: boolean, description: 'true when the serial is a key the owner made up (it starts with SYN-); left out for a real serial' }
         node: { type: string }
         device: { type: string }
         position: { type: integer }

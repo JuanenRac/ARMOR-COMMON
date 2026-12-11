@@ -578,7 +578,8 @@ data class SolarPortSettingsResult(
 
 data class SolarServiceBattery(
     val serial: String,
-    val brand: String? = null
+    val brand: String? = null,
+    val synthetic: Boolean? = null
 )
 
 data class SolarServiceCommand(
@@ -619,7 +620,8 @@ data class SolarServiceResult(
 
 data class SolarServiceSeen(
     val n: Long,
-    val serial: String
+    val serial: String,
+    val synthetic: Boolean? = null
 )
 
 data class SolarServiceState(

@@ -100,6 +100,10 @@
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
           "description": "The lowercase id of the maker, as in the code of its label (ARMOR-BAT:<brand>:<serial>)."
+        },
+        "synthetic": {
+          "type": "boolean",
+          "description": "True for a key made up by the owner for a battery that prints no readable serial number (ANT, CAN, Turbo Energy): it starts with the reserved prefix SYN- and is printed on its sticker. A serial that starts with SYN- (in any case) is never a real one."
         }
       },
       "description": "start: the module that is taken (short, long, swap). Left out for add."

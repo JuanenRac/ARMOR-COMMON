@@ -621,6 +621,8 @@ export type BatteryBookEntry = {
   brand?: string;
   model?: string;
   status: "installed" | "in_service" | "retired";
+  /** true when the serial is a key the owner made up (it starts with SYN-); left out for a real serial */
+  synthetic?: boolean;
   node?: string;
   device?: string;
   position?: number;
@@ -3748,6 +3750,8 @@ export type ServerInfo = {
 export type ServiceBattery = {
   serial: string;
   brand?: string;
+  /** true for a key the owner made up for a battery with no readable serial; the key starts with SYN-, the prefix no real serial may take; left out for a real serial */
+  synthetic?: boolean;
 };
 
 export type ServiceList = {

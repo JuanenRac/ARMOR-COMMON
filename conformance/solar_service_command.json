@@ -446,6 +446,164 @@
    }
   },
   {
+   "name": "a key of the owner for a battery with no serial",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "SYN-ANT-01",
+     "synthetic": true,
+     "brand": "ant"
+    },
+    "position": 4
+   }
+  },
+  {
+   "name": "the answer new battery with a key of the owner",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "answer",
+    "answer": "new_battery",
+    "serial": "SYN-CAN-2",
+    "serial_source": "qr"
+   }
+  },
+  {
+   "name": "a key of the owner without saying so",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "SYN-ANT-01"
+    },
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a real serial that says it is a key",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "synthetic": true
+    },
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a real serial with synthetic false",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "synthetic": false
+    },
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a serial that takes the reserved prefix in lowercase",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "syn-ant-01",
+     "synthetic": true
+    },
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "the answer new battery with a serial that takes the reserved prefix in lowercase",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "answer",
+    "answer": "new_battery",
+    "serial": "Syn-7",
+    "serial_source": "qr"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "the reserved prefix alone",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "SYN-",
+     "synthetic": true
+    },
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
    "name": "a write to the battery",
    "valid": false,
    "payload": {

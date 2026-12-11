@@ -423,6 +423,143 @@
    "schema_valid": true
   },
   {
+   "name": "a group with a key of the owner among the serials",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "verifying",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "modules_expected": [
+     "PPTBH01234567",
+     "SYN-ANT-01"
+    ],
+    "modules_seen": [
+     {
+      "n": 1,
+      "serial": "PPTBH01234567"
+     },
+     {
+      "n": 2,
+      "serial": "SYN-ANT-01",
+      "synthetic": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "a key of the owner in the module taken",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "battery": {
+     "serial": "SYN-ANT-01",
+     "synthetic": true
+    }
+   }
+  },
+  {
+   "name": "a key of the owner seen without saying so",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "modules_seen": [
+     {
+      "n": 2,
+      "serial": "SYN-ANT-01"
+     }
+    ]
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a real serial seen that says it is a key",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "modules_seen": [
+     {
+      "n": 2,
+      "serial": "PPTBH01234567",
+      "synthetic": true
+     }
+    ]
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a serial expected that takes the reserved prefix in lowercase",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "modules_expected": [
+     "syn-1"
+    ]
+   },
+   "schema_valid": true
+  },
+  {
    "name": "an unknown phase",
    "valid": false,
    "payload": {
