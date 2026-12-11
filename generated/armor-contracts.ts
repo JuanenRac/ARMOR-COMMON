@@ -58,6 +58,13 @@ export type SolarInverterUnits = {
   charging_a?: number;
 };
 
+export type SolarInverterPhases = {
+  n: number;
+  voltage_v?: number;
+  current_a?: number;
+  va?: number;
+};
+
 export type SolarInverterRatings = {
   grid_rating_v?: number;
   out_rating_v?: number;
@@ -166,6 +173,7 @@ export type SolarInverter = {
   manufacturer?: string;
   manufacturer_source?: "reported" | "deduced";
   firmware?: string;
+  phases?: SolarInverterPhases[];
   pv_energy_total_wh?: number;
   ratings?: SolarInverterRatings;
   energy?: SolarInverterEnergy;
@@ -251,12 +259,15 @@ export type SolarModule = {
   cells_unread?: number[];
   cells_balancing?: number[];
   manufacturer?: string;
-  manufacturer_source?: "reported" | "deduced";
+  manufacturer_source?: "reported" | "deduced" | "configured";
   serial?: string;
   board?: string;
   chip?: "older" | "newer" | "unknown" | "tm4c123";
   console_port?: number;
   hardware?: SolarModuleHardware;
+  manufacture_date?: string;
+  battery_time?: string;
+  cells_capacity_mah?: number[];
   specification?: string;
   boot_version?: string;
   comm_version?: string;
@@ -301,7 +312,7 @@ export type SolarBattery = {
   modules_absent?: number;
   stack: SolarModule[];
   manufacturer?: string;
-  manufacturer_source?: "reported" | "deduced";
+  manufacturer_source?: "reported" | "deduced" | "configured";
   mix_notes?: string[];
   model?: string;
   capacity_ah?: number;

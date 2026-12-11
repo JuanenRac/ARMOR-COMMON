@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **More of what the solar node reads:** optional `cells_capacity_mah`, `battery_time` (the battery's own clock) and `manufacture_date` of a battery module, `manufacturer_source` `configured` for a maker the owner wrote in the port settings, and the `phases` of a three-phase inverter. The server must be updated before a node that sends any of them.
+- **Two more battery protocols in the catalogue:** `pylontech-rs485-system` (the system commands `0x61` to `0x63` of the US5000 and Force) and `pace-rs485`. The Seplos entry covers its alarms and several packs, and the Growatt one energy, phases and faults.
+- **What proof each protocol has:** every entry of the catalogue says its `evidence` (`hardware`, `published_capture` or `simulator`) and the capture the tests keep, so that no screen says "read on real equipment" without one.
+
 ## [0.8.2.5] - Richer solar contract, update from a signed file and a second lock for the nodes
 
 - The shared firmware base carries the second lock of the nodes (`core/sensitive_lock.hpp`: the password again over HTTPS) and the other changes that turn their protections on by default.

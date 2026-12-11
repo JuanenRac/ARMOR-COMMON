@@ -472,9 +472,10 @@
             "type": "string",
             "enum": [
               "reported",
-              "deduced"
+              "deduced",
+              "configured"
             ],
-            "description": "reported: the equipment said it. deduced: worked out from the protocol or the model it answered with."
+            "description": "reported: the equipment said it. deduced: worked out from the protocol or the model it answered with. configured: the owner wrote it in the settings of the node's port, for equipment that does not say it."
           },
           "serial": {
             "type": "string",
@@ -554,6 +555,26 @@
               }
             }
           },
+          "manufacture_date": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+            "description": "The date the battery management system says it was made (JBD and others)."
+          },
+          "battery_time": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01]) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$",
+            "description": "The date and time of the battery's own clock as its console printed them (the Time column of pwr). Compared with timestamp_ms it tells how far that clock has drifted; its time zone is whatever the battery was set to."
+          },
+          "cells_capacity_mah": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "description": "The charge the electronics count for every cell in mAh, in cell order (the Coulomb mAH column of the Pylontech console's bat); left out when the node does not read it."
+          },
           "specification": {
             "type": "string",
             "minLength": 1,
@@ -607,9 +628,10 @@
       "type": "string",
       "enum": [
         "reported",
-        "deduced"
+        "deduced",
+        "configured"
       ],
-      "description": "reported: the equipment said it. deduced: worked out from the protocol or the model it answered with."
+      "description": "reported: the equipment said it. deduced: worked out from the protocol or the model it answered with. configured: the owner wrote it in the settings of the node's port, for equipment that does not say it."
     },
     "mix_notes": {
       "type": "array",
