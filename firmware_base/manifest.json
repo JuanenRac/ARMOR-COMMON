@@ -1071,6 +1071,24 @@
         "ARMOR-NODE-HMI": "core/sensitive_lock.hpp",
         "ARMOR-NODE-ALARM": "core/sensitive_lock.hpp"
       }
+    },
+    "core/store_check.hpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "core/store_check.hpp",
+        "ARMOR-NODE-ELECTRICAL": "core/store_check.hpp",
+        "ARMOR-NODE-RADAR": "main/core/store_check.hpp",
+        "ARMOR-NODE-HMI": "core/store_check.hpp",
+        "ARMOR-NODE-ALARM": "core/store_check.hpp"
+      }
+    },
+    "tests/test_store_check.cpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "tests/test_store_check.cpp",
+        "ARMOR-NODE-ELECTRICAL": "tests/test_store_check.cpp",
+        "ARMOR-NODE-RADAR": "tests/test_store_check.cpp",
+        "ARMOR-NODE-HMI": "tests/test_store_check.cpp",
+        "ARMOR-NODE-ALARM": "tests/test_store_check.cpp"
+      }
     }
   }
 }
