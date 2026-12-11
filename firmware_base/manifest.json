@@ -1089,6 +1089,24 @@
         "ARMOR-NODE-HMI": "tests/test_store_check.cpp",
         "ARMOR-NODE-ALARM": "tests/test_store_check.cpp"
       }
+    },
+    "main/store_client.hpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "main/store_client.hpp",
+        "ARMOR-NODE-ELECTRICAL": "main/store_client.hpp",
+        "ARMOR-NODE-RADAR": "main/store_client.hpp",
+        "ARMOR-NODE-HMI": "main/store_client.hpp",
+        "ARMOR-NODE-ALARM": "main/store_client.hpp"
+      }
+    },
+    "main/store_client.cpp": {
+      "targets": {
+        "ARMOR-NODE-SOLAR": "main/store_client.cpp",
+        "ARMOR-NODE-ELECTRICAL": "main/store_client.cpp",
+        "ARMOR-NODE-RADAR": "main/store_client.cpp",
+        "ARMOR-NODE-HMI": "main/store_client.cpp",
+        "ARMOR-NODE-ALARM": "main/store_client.cpp"
+      }
     }
   }
 }
