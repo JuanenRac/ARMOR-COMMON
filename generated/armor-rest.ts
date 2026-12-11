@@ -1889,7 +1889,7 @@ export type FirmwareStoreState = {
   keep?: number;
   held?: FirmwareStoreEntry[];
   archived?: FirmwareStoreEntry[];
-  /** The last send to each node */
+  /** The last send to each node, by node id */
   attempts?: {
     [key: string]: FirmwareStoreAttempt;
   };
