@@ -1825,6 +1825,86 @@ export type FirmwareRolloutState = {
   settings: FirmwareRolloutSettings;
 };
 
+export type FirmwareStoreAdded = {
+  entry: FirmwareStoreEntry;
+  added: boolean;
+  archived: string[];
+};
+
+export type FirmwareStoreAttempt = {
+  at: string;
+  ok: boolean;
+  version_before?: string;
+  version_after?: string;
+  to_version?: string;
+  error?: string;
+};
+
+export type FirmwareStoreAvailable = {
+  enabled: boolean;
+  versions: FirmwareStoreVersion[];
+};
+
+export type FirmwareStoreCheck = {
+  enabled: boolean;
+  update_available: boolean;
+  current?: string;
+  latest?: FirmwareStoreVersion;
+};
+
+export type FirmwareStoreEntry = {
+  /** type:board:version */
+  id: string;
+  type: "radar" | "solar" | "electrical" | "alarm" | "hmi" | "solar-hmi" | "c6";
+  board: string;
+  project: string;
+  version: string;
+  sha256: string;
+  size: number;
+  /** The Ed25519 signature of the manifest armor-fw/1|project|board|version|sha256 (128 hex digits) */
+  signature: string;
+  signed: true;
+  uploaded_at: string;
+  uploaded_by: string;
+  source: "upload" | "folder";
+  archived_at?: string;
+};
+
+export type FirmwareStoreMoved = {
+  entry: FirmwareStoreEntry;
+  archived: string[];
+};
+
+export type FirmwareStoreScan = {
+  results: {
+    file: string;
+    result: "added" | "already_held" | "rejected" | "unchanged";
+    id?: string;
+    error?: string;
+  }[];
+};
+
+export type FirmwareStoreState = {
+  enabled: boolean;
+  keep?: number;
+  held?: FirmwareStoreEntry[];
+  archived?: FirmwareStoreEntry[];
+  /** The last send to each node */
+  attempts?: {
+    [key: string]: FirmwareStoreAttempt;
+  };
+};
+
+export type FirmwareStoreVersion = {
+  id: string;
+  version: string;
+  sha256: string;
+  size: number;
+  signed: true;
+  uploaded_at: string;
+  signature?: string;
+};
+
 export type FirmwareUpload = {
   id: string;
   name: string;
@@ -2844,8 +2924,11 @@ export type PostAdminFirewallFieldHttpRequest = {
 
 export type PostAdminFirmwareJobsRequest = {
   kind: "radar" | "solar" | "electrical" | "alarm" | "hmi";
-  source: "github" | "upload";
+  source: "github" | "upload" | "store";
   upload_id?: string;
+  /** With source store: the id of a version held in the store of firmware packages (type:board:version), an older one too to go back; an older one than the node runs also needs allow_downgrade */
+  store_id?: string;
+  allow_downgrade?: boolean;
   targets: {
     address: string;
     node_id?: string;
