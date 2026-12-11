@@ -996,7 +996,7 @@ paths:
         '400': { description: 'invalid_request: the node, group or fields do not fit the op', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '403': { description: 'Not an administrator, the option is off (code service_disabled) or the proof of identity is old (code elevation_required)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '404': { description: 'unknown_device: no battery group of that name is reporting', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
-        '409': { description: 'busy: the group already has an open session (the answer says by whom)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '409': { description: 'busy: the group already has an open session (the answer says by whom), or serial_conflict: the serial of the new battery is already in the book somewhere else or in another open session, so none is registered', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '429': { description: 'Too many orders', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '503': { description: 'mqtt_unavailable: the broker is not connected', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/solar/batteries:
@@ -5212,7 +5212,7 @@ components:
         elapsed_s: { type: integer }
         expected_s: { type: integer }
         overdue: { type: boolean }
-        question: { type: string, enum: [none, overdue, serial_new, serial_missing, count_mismatch, voltage_mismatch, cable_check] }
+        question: { type: string, enum: [none, overdue, serial_new, serial_missing, count_mismatch, voltage_mismatch, cable_check, serial_conflict] }
         outcome: { type: string, enum: [reinstated, retired, replaced, added] }
         by: { type: string }
         at_ms: { type: integer }

@@ -613,7 +613,7 @@ export type SolarServiceResult = {
   device: string;
   op: "start" | "step" | "answer" | "extend" | "close" | "cancel";
   accepted: boolean;
-  refusal: "none" | "disabled" | "unknown_port" | "invalid" | "busy" | "no_session" | "wrong_phase" | "not_ready" | "storage";
+  refusal: "none" | "disabled" | "unknown_port" | "invalid" | "busy" | "no_session" | "wrong_phase" | "not_ready" | "storage" | "serial_conflict";
   busy_by?: string;
 };
 
@@ -638,7 +638,7 @@ export type SolarServiceState = {
   elapsed_s: number;
   expected_s?: number;
   overdue: boolean;
-  question: "none" | "overdue" | "serial_new" | "serial_missing" | "count_mismatch" | "voltage_mismatch" | "cable_check";
+  question: "none" | "overdue" | "serial_new" | "serial_missing" | "count_mismatch" | "voltage_mismatch" | "cable_check" | "serial_conflict";
   battery?: SolarServiceBattery;
   position?: number;
   master_involved?: boolean;

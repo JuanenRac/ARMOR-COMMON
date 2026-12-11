@@ -97,6 +97,21 @@
    "schema_valid": true
   },
   {
+   "name": "refused because the serial is twice in the group",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "accepted": false,
+    "refusal": "serial_conflict"
+   }
+  },
+  {
    "name": "an unknown refusal",
    "valid": false,
    "payload": {

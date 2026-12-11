@@ -25,6 +25,7 @@
     "serial_missing": {"answers": ["missing_battery", "check_cable"]},
     "count_mismatch": {"answers": ["missing_battery", "check_cable"]},
     "voltage_mismatch": {"answers": ["accept_voltage", "check_cable"]},
-    "cable_check": {"answers": ["check_cable", "missing_battery"]}
+    "cable_check": {"answers": ["check_cable", "missing_battery"]},
+    "serial_conflict": {"answers": ["check_cable"]}
   }
 }

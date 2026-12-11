@@ -566,6 +566,10 @@ def validate_solar_service_state(topic: str, payload: Mapping[str, object]) -> N
     seen = [item["n"] for item in payload.get("modules_seen", [])]
     if len(seen) != len(set(seen)):
         raise ContractError("a position appears twice in modules_seen")
+    serials = [item["serial"] for item in payload.get("modules_seen", [])]
+    if len(serials) != len(set(serials)) and phase != "cancelled" and question != "serial_conflict":
+        # Two modules with the same serial are never registered: the node says so and asks, and a session cannot be closed over them.
+        raise ContractError("two modules answer with the same serial: the question is serial_conflict (and the session is not closed)")
     warnings = payload.get("warnings", [])
     if len(warnings) != len(set(warnings)):
         raise ContractError("a warning appears twice")

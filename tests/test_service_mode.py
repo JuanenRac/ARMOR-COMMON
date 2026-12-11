@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from armor_common import SYNTHETIC_SERIAL_PREFIX, ContractError, is_reserved_serial, is_synthetic_serial, parse_slot_code, service_next_phases, service_transition_allowed, slot_code, validate_message
-from armor_common.contracts import service_phases, validate_solar_service_command, validate_solar_service_state
+from armor_common.contracts import service_phases, validate_solar_service_command, validate_solar_service_result, validate_solar_service_state
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "armor_common"
 NODE = "solar-1"
@@ -113,6 +113,23 @@ class SyntheticSerialTest(unittest.TestCase):
         validate_solar_service_command(topic, {**answer, "serial": "SYN-CAN-2"})
         with self.assertRaises(ContractError):
             validate_solar_service_command(topic, {**answer, "serial": "Syn-CAN-2"})
+
+
+class SerialConflictTest(unittest.TestCase):
+    def test_two_modules_with_the_same_serial_are_asked_about_and_never_closed(self):
+        twice = [{"n": 2, "serial": "PPTBH01234567"}, {"n": 5, "serial": "PPTBH01234567"}]
+        topic = f"armor/solar/{NODE}/service/session"
+        asking = {**STATE, "phase": "awaiting_answer", "group_data": "reading", "question": "serial_conflict", "modules_seen": twice}
+        validate_solar_service_state(topic, asking)
+        validate_solar_service_state(topic, {**STATE, "phase": "cancelled", "group_data": "reading", "modules_seen": twice})
+        for change in ({"question": "none"}, {"phase": "closed", "question": "none", "outcome": "reinstated"}, {"phase": "verifying", "question": "serial_new"}):
+            with self.assertRaises(ContractError, msg=str(change)):
+                validate_solar_service_state(topic, {**asking, **change})
+
+    def test_the_question_has_its_answer_and_the_node_may_refuse_with_it(self):
+        self.assertEqual(service_phases()["questions"]["serial_conflict"]["answers"], ["check_cable"])
+        validate_solar_service_result(f"armor/solar/{NODE}/service/result", {"kind": "solar_service_result", "node_id": NODE, "timestamp_ms": 2, "command_id": COMMAND["command_id"],
+                                      "session_id": COMMAND["session_id"], "device": "battery-1", "op": "answer", "accepted": False, "refusal": "serial_conflict"})
 
 
 class ServiceTopicsTest(unittest.TestCase):

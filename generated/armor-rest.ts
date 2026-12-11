@@ -3821,7 +3821,7 @@ export type ServiceSession = {
   elapsed_s: number;
   expected_s?: number;
   overdue: boolean;
-  question: "none" | "overdue" | "serial_new" | "serial_missing" | "count_mismatch" | "voltage_mismatch" | "cable_check";
+  question: "none" | "overdue" | "serial_new" | "serial_missing" | "count_mismatch" | "voltage_mismatch" | "cable_check" | "serial_conflict";
   outcome?: "reinstated" | "retired" | "replaced" | "added";
   by?: string;
   at_ms: number;

@@ -423,6 +423,125 @@
    "schema_valid": true
   },
   {
+   "name": "two modules with the same serial, asking",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "awaiting_answer",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "serial_conflict",
+    "position": 4,
+    "modules_seen": [
+     {
+      "n": 2,
+      "serial": "PPTBH01234567"
+     },
+     {
+      "n": 5,
+      "serial": "PPTBH01234567"
+     }
+    ]
+   }
+  },
+  {
+   "name": "two modules with the same serial, cancelled",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "cancelled",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "modules_seen": [
+     {
+      "n": 2,
+      "serial": "PPTBH01234567"
+     },
+     {
+      "n": 5,
+      "serial": "PPTBH01234567"
+     }
+    ]
+   }
+  },
+  {
+   "name": "two modules with the same serial and no question",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "verifying",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "modules_seen": [
+     {
+      "n": 2,
+      "serial": "PPTBH01234567"
+     },
+     {
+      "n": 5,
+      "serial": "PPTBH01234567"
+     }
+    ]
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "two modules with the same serial and the session closed",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "closed",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "outcome": "reinstated",
+    "modules_seen": [
+     {
+      "n": 2,
+      "serial": "PPTBH01234567"
+     },
+     {
+      "n": 5,
+      "serial": "PPTBH01234567"
+     }
+    ]
+   },
+   "schema_valid": true
+  },
+  {
    "name": "a group with a key of the owner among the serials",
    "valid": true,
    "payload": {

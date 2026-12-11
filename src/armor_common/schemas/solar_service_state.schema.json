@@ -114,9 +114,10 @@
         "serial_missing",
         "count_mismatch",
         "voltage_mismatch",
-        "cable_check"
+        "cable_check",
+        "serial_conflict"
       ],
-      "description": "What the node asks the owner; none when it asks nothing. The node never registers a battery by itself."
+      "description": "What the node asks the owner; none when it asks nothing. The node never registers a battery by itself. serial_conflict: two modules answer with the same serial number (or the serial is one the book already has somewhere else): nothing is registered until it is sorted out."
     },
     "battery": {
       "type": "object",
