@@ -441,7 +441,7 @@ _SERVICE_COMMON = {"kind", "node_id", "timestamp_ms", "command_id", "session_id"
 _SERVICE_OPS: dict[str, tuple[set[str], set[str]]] = {
     "start": ({"case", "expected_minutes"}, {"origin", "battery", "position", "bridge"}),
     "step": ({"to"}, set()),
-    "answer": ({"answer"}, {"serial"}),
+    "answer": ({"answer"}, {"serial", "serial_source"}),
     "extend": ({"add_minutes"}, set()),
     "close": (set(), {"reason"}),
     "cancel": (set(), {"reason"}),
@@ -471,6 +471,8 @@ def validate_solar_service_command(topic: str, payload: Mapping[str, object]) ->
             raise ContractError(f"the case {case} needs the battery that is taken")
     if payload["op"] == "answer" and (payload["answer"] == "new_battery") != ("serial" in payload):
         raise ContractError("the serial goes with the answer new_battery and with no other")
+    if payload["op"] == "answer" and (payload["answer"] == "new_battery") != ("serial_source" in payload):
+        raise ContractError("the new module is registered only from its code read with a camera: serial_source qr goes with the answer new_battery and with no other")
 
 
 def validate_solar_service_result(topic: str, payload: Mapping[str, object]) -> None:

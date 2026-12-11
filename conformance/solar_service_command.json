@@ -86,7 +86,8 @@
     "device": "battery-1",
     "op": "answer",
     "answer": "new_battery",
-    "serial": "PPTBH09999999"
+    "serial": "PPTBH09999999",
+    "serial_source": "qr"
    }
   },
   {
@@ -271,6 +272,54 @@
     "op": "step",
     "to": "closed"
    }
+  },
+  {
+   "name": "the answer new battery without reading its code",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "answer",
+    "answer": "new_battery",
+    "serial": "PPTBH09999999"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a serial typed by hand",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "answer",
+    "answer": "new_battery",
+    "serial": "PPTBH09999999",
+    "serial_source": "typed"
+   }
+  },
+  {
+   "name": "a source with another answer",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "answer",
+    "answer": "keep_waiting",
+    "serial_source": "qr"
+   },
+   "schema_valid": true
   },
   {
    "name": "the answer new battery without a serial",

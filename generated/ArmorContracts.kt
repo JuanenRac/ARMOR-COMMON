@@ -599,6 +599,7 @@ data class SolarServiceCommand(
     val to: String? = null,
     val answer: String? = null,
     val serial: String? = null,
+    val serial_source: String? = null,
     val add_minutes: Long? = null,
     val reason: String? = null
 )

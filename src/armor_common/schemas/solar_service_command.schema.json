@@ -142,6 +142,13 @@
       "pattern": "^[A-Za-z0-9_-]{1,24}$",
       "description": "answer new_battery: the serial of the module that is the new one."
     },
+    "serial_source": {
+      "type": "string",
+      "enum": [
+        "qr"
+      ],
+      "description": "answer new_battery: where the serial came from. Only qr (read from the label of the module with a camera) is taken: the new module is registered only when its code has been read, never from a serial typed by hand."
+    },
     "add_minutes": {
       "type": "integer",
       "minimum": 1,
