@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The list of the battery service sessions has its own name in the HTTP contract:** its schema is now `SolarServiceList`; it shared the name `ServiceList` with the list of the machine's services, and the generator kept only one of them, so the generated types of the sessions were wrong. The generated REST types are written again.
 - **The generated types of the HTTP contract carry the whole description of the last send to each node of the store of firmware packages:** the text that the comma had cut is back in `generated/armor-rest.ts`.
 - **A cut in the chain of a battery group is one alarm, not several broken batteries:** the code `solar_chain_cut` (the modules from one position to the last stopped answering together; the alarm names the position and how many) is in the table of alarm codes in the eight languages, with what it means and what to check, and the fact `lost` is labelled.
 - **The new battery of a swap is registered only from its code read with a camera:** the answer `new_battery` of the service mode now carries `serial_source` `qr` next to its `serial` (and no other answer carries it); a serial typed by hand is refused by the rules that join fields, with conformance vectors for both. The generated types, parsers, readers and the matrix follow. The description of the last send to each node in the store of firmware packages is quoted so that it is no longer cut at its comma.

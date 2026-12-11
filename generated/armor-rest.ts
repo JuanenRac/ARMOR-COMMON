@@ -4074,6 +4074,12 @@ export type SolarOverview = {
   };
 };
 
+export type SolarServiceList = {
+  enabled: boolean;
+  sessions: ServiceSession[];
+  orders: ServiceOrder[];
+};
+
 /** The bare status text (Unauthorized, Not Found) that a route answers with when it sends the status alone */
 export type StatusText = string;
 

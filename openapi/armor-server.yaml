@@ -982,7 +982,7 @@ paths:
       summary: Whether the battery service mode is turned on, the open service sessions of the battery groups and the latest ones that ended, newest first (an administrator)
       security: [{ admin: [] }]
       responses:
-        '200': { description: 'enabled, the open sessions and the latest ended ones', content: { application/json: { schema: { $ref: '#/components/schemas/ServiceList' } } } }
+        '200': { description: 'enabled, the open sessions and the latest ended ones', content: { application/json: { schema: { $ref: '#/components/schemas/SolarServiceList' } } } }
     post:
       summary: >-
         Open, move along, answer, extend, close or cancel the service session of a battery group of a solar node, the mode in which a battery module is taken away, replaced or added and the group
@@ -5215,7 +5215,7 @@ components:
         outcome: { type: string, enum: [reinstated, retired, replaced, added] }
         by: { type: string }
         at_ms: { type: integer }
-    ServiceList:
+    SolarServiceList:
       type: object
       required: [enabled, sessions, orders]
       properties:
