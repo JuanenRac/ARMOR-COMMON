@@ -114,7 +114,7 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 16,
-      "description": "start: the place in the chain (the sticker of the slot) when it starts. Positions may shift later; a module is known by its serial."
+      "description": "start: the address of the module on the bus of its port when it starts (the \"Dir.\" of the sticker of the slot, ARMOR-SLOT:<node>:<device>:<position>; the port is `device`). Addresses may shift later; a module is known by its serial."
     },
     "bridge": {
       "type": "boolean",

@@ -77,6 +77,13 @@ class SlotCodeTest(unittest.TestCase):
             with self.assertRaises(ContractError):
                 slot_code(node, device, position)   # type: ignore[arg-type]
 
+    def test_the_position_is_the_address_on_the_bus_of_the_port(self):
+        # the labels of the solar node: "nodo-solar-1 / battery-1", "Puerto 1 · Dir. 3" -> the slot of the module with address 3 on port 1
+        self.assertEqual(slot_code("nodo-solar-1", "battery-1", 3), "ARMOR-SLOT:nodo-solar-1:battery-1:3")
+        self.assertEqual(parse_slot_code("ARMOR-SLOT:nodo-solar-1:battery-1:3"), ("nodo-solar-1", "battery-1", 3))
+        # two ports with the same address are two different slots
+        self.assertNotEqual(slot_code("nodo-solar-1", "battery-1", 3), slot_code("nodo-solar-1", "battery-2", 3))
+
     def test_a_slot_code_is_not_a_battery_code(self):
         self.assertFalse(slot_code("solar-1", "battery-1", 4).startswith("ARMOR-BAT:"))
 

@@ -148,7 +148,8 @@
     "position": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 16
+      "maximum": 16,
+      "description": "The address of the module on the bus of its port (the \"Dir.\" of the sticker of the slot; the port is `device`), when the session started. Addresses may shift later; a module is known by its serial."
     },
     "master_involved": {
       "type": "boolean",

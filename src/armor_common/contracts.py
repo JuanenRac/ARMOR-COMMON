@@ -596,11 +596,13 @@ def validate_solar_service_state(topic: str, payload: Mapping[str, object]) -> N
 
 
 # The slot sticker: ARMOR-SLOT:<node>:<device>:<position>, the second code of the service mode (the first is the label of the battery, ARMOR-BAT:<brand>:<serial>).
+# `device` is the battery port of the node (battery-1 is port 1) and `position` is the ADDRESS OF THE MODULE ON THE BUS of that port (the "Dir." printed on the label of the slot), not its place in a count:
+# the owner decided it so, as on the labels of the solar node. A module that changes address needs the sticker of its slot printed again.
 SLOT_CODE_PREFIX = "ARMOR-SLOT:"
 
 
 def slot_code(node_id: str, device: str, position: int) -> str:
-    """The text of the QR on the slot of a battery in a group."""
+    """The text of the QR on the slot of a battery module: the node, the battery port (`device`) and the address of the module on the bus of that port (`position`, 1 to 16)."""
     if not node_id or not set(node_id) <= _NODE_ID_CHARS or not device or not set(device) <= _DEVICE_CHARS:
         raise ContractError("the node and the device are lowercase letters, digits, - and _")
     if isinstance(position, bool) or not isinstance(position, int) or not 1 <= position <= 16:
@@ -609,7 +611,7 @@ def slot_code(node_id: str, device: str, position: int) -> str:
 
 
 def parse_slot_code(text: str) -> tuple[str, str, int]:
-    """(node, device, position) of the text of a slot sticker; anything else is refused."""
+    """(node, device, position) of the text of a slot sticker, the position being the bus address; anything else is refused."""
     if not isinstance(text, str) or not text.startswith(SLOT_CODE_PREFIX):
         raise ContractError("not a slot code")
     parts = text[len(SLOT_CODE_PREFIX):].split(":")
