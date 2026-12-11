@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://armor.local/schemas/solar-service-command-0.1.0.json",
+  "title": "A.R.M.O.R. order of the battery service mode of a solar node",
+  "description": "Opens, moves along, answers, extends, closes or cancels a SERVICE SESSION: one battery group (a battery port) in maintenance while someone disconnects, replaces or adds a battery module. Published by the server to armor/solar/{node_id}/service/command (never retained). Nothing is ever sent to the battery: the mode only tells the node, the screen, the server and the apps what is being done, so that a group that does not report is not taken for broken. The node takes it only while its setting security.remote_service is on (off by default) and answers on armor/solar/{node_id}/service/result. Which fields go with which op is checked by the rules that join fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "node_id",
+    "timestamp_ms",
+    "command_id",
+    "session_id",
+    "device",
+    "op"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "solar_service_command"
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "Chosen by whoever opens the session; every later order of that session repeats it. One group has at most one open session."
+    },
+    "device": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "description": "The name of the battery port (the group), as in the topic of its readings."
+    },
+    "op": {
+      "type": "string",
+      "enum": [
+        "start",
+        "step",
+        "answer",
+        "extend",
+        "close",
+        "cancel"
+      ]
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "The person who gave the order, as the server knows them."
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "screen",
+        "studio",
+        "phone",
+        "server"
+      ],
+      "description": "Where the person pressed (start only)."
+    },
+    "case": {
+      "type": "string",
+      "enum": [
+        "short",
+        "long",
+        "swap",
+        "add"
+      ],
+      "description": "start: short = the same battery comes back within hours; long = taken away for days or for good; swap = another one takes its place; add = one more, none taken."
+    },
+    "expected_minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 43200,
+      "description": "start: how long the owner expects it to take; past it the node asks (overdue)."
+    },
+    "battery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "serial"
+      ],
+      "properties": {
+        "serial": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,24}$",
+          "description": "The serial number (barcode) of a battery module as its console prints it. Private data: this message is never retained."
+        },
+        "brand": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+          "description": "The lowercase id of the maker, as in the code of its label (ARMOR-BAT:<brand>:<serial>)."
+        }
+      },
+      "description": "start: the module that is taken (short, long, swap). Left out for add."
+    },
+    "position": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "description": "start: the place in the chain (the sticker of the slot) when it starts. Positions may shift later; a module is known by its serial."
+    },
+    "bridge": {
+      "type": "boolean",
+      "description": "start: the communication cable of the chain will be bridged around the gap."
+    },
+    "to": {
+      "type": "string",
+      "enum": [
+        "group_off",
+        "removed",
+        "rewired",
+        "group_on",
+        "verifying"
+      ],
+      "description": "step: the phase the person says has been reached."
+    },
+    "answer": {
+      "type": "string",
+      "enum": [
+        "keep_waiting",
+        "leave_retired",
+        "new_battery",
+        "missing_battery",
+        "accept_voltage",
+        "check_cable"
+      ],
+      "description": "answer: the owner's answer to the question of the node."
+    },
+    "serial": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,24}$",
+      "description": "answer new_battery: the serial of the module that is the new one."
+    },
+    "add_minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 43200,
+      "description": "extend: more time."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "close or cancel: why (the reason a battery was retired)."
+    }
+  }
+}

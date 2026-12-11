@@ -1,0 +1,144 @@
+{
+ "kind": "solar_service_result",
+ "vectors": [
+  {
+   "name": "accepted",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "accepted": true,
+    "refusal": "none"
+   }
+  },
+  {
+   "name": "refused because it is off",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "accepted": false,
+    "refusal": "disabled"
+   }
+  },
+  {
+   "name": "refused because the group is busy, with who",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "accepted": false,
+    "refusal": "busy",
+    "busy_by": "owner"
+   }
+  },
+  {
+   "name": "accepted with a refusal",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "accepted": true,
+    "refusal": "busy"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "refused with none",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "accepted": false,
+    "refusal": "none"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "who is in the way without busy",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "accepted": false,
+    "refusal": "no_session",
+    "busy_by": "owner"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "an unknown refusal",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "accepted": false,
+    "refusal": "because"
+   }
+  },
+  {
+   "name": "no op",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "accepted": true,
+    "refusal": "none"
+   }
+  },
+  {
+   "name": "the kind of a command",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "accepted": true,
+    "refusal": "none"
+   }
+  }
+ ]
+}

@@ -55,7 +55,8 @@ NODE_HEALTH_TOPIC_PREFIX = "armor/health/"
 _EXTRA_SCHEMAS = ("alarm_zone_feed", "alarm_policy", "device_state", "server_alert", "network_orders", "node_health", "arm_profile", "arming_modes", "connection_event", "system_event", "connection_client", "daily_summary", "heatmap",
                   "solar_battery_command", "solar_battery_result", "node_control_command", "node_control_result", "node_maintenance", "radar_event",
                   "diagnostic_token_request", "diagnostic_token_created", "diagnostic_token_info", "voice_turn_meta", "voice_turn_result", "ai_observation", "vision_event", "solar_system",
-                  "solar_history_command", "solar_history_result", "solar_port_settings_command", "solar_port_settings_result")
+                  "solar_history_command", "solar_history_result", "solar_port_settings_command", "solar_port_settings_result",
+                  "solar_service_command", "solar_service_result", "solar_service_state")
 # The events of the perimeter engine of a radar node: armor/radar/{node_id}/events (node -> server, QoS 1, never retained).
 RADAR_EVENT_LEAF = "events"
 # Controlling a node (restart, pause, resume, standby, identify, diagnostics, maintenance): armor/control/{node_id}/command (server -> node), armor/control/all/command (server -> every node, an arm only)
@@ -73,6 +74,9 @@ BATTERY_LEAVES = ("command", "result")
 HISTORY_LEAVES = ("command", "result")
 # A change of the node's own settings of a battery port (chemistry, nominal voltage, cell limits): armor/solar/{node_id}/settings/command (server -> node) and .../result. Nothing reaches the battery.
 PORT_SETTINGS_LEAVES = ("command", "result")
+# The battery SERVICE mode (a group of batteries in maintenance while a module is taken, replaced or added): armor/solar/{node_id}/service/command (server -> node), .../result and .../session (node -> server).
+# The state is `session` and not `state` so that it never looks like the state of a device named "service". Nothing reaches the battery.
+SERVICE_LEAVES = ("command", "result", "session")
 _PRIVATE_RANGES = tuple(ipaddress.ip_network(text) for text in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
 _DEVICE_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789-_")
 _NODE_ID_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789-_")
@@ -404,6 +408,146 @@ def validate_solar_port_settings_result(topic: str, payload: Mapping[str, object
     validate_payload("solar_port_settings_result", payload)
     if payload.get("accepted") != (payload.get("refusal") == "none"):
         raise ContractError("the refusal is none exactly when the change was accepted")
+
+
+def parse_service_topic(topic: str, leaf: str) -> str:
+    """The node of armor/solar/{node_id}/service/{leaf}."""
+    parts = topic.split("/") if isinstance(topic, str) else []
+    if len(parts) != 5 or parts[:2] != ["armor", "solar"] or parts[3] != "service" or parts[4] != leaf or not parts[2] or not set(parts[2]) <= _DEVICE_CHARS:
+        raise ContractError(f"unsupported service topic: expected armor/solar/{{node_id}}/service/{leaf}")
+    return parts[2]
+
+
+def service_phases() -> dict[str, Any]:
+    """The table of the phases of a service session (service_phases.json): the order is the same for the node, the server and every client."""
+    return json.loads(resources.files("armor_common").joinpath("service_phases.json").read_text(encoding="utf-8"))
+
+
+def service_next_phases(phase: str) -> tuple[str, ...]:
+    """The phases that may follow `phase`; a final phase has none."""
+    table = service_phases()["transitions"]
+    if phase not in table:
+        raise ContractError(f"unknown service phase: {phase}")
+    return tuple(table[phase])
+
+
+def service_transition_allowed(old: str, new: str) -> bool:
+    """Whether a session may go from `old` to `new` (staying where it is is not a move)."""
+    return new in service_next_phases(old)
+
+
+# What each op of an order carries: the fields that must be there, and the only other fields it may carry (besides the common ones).
+_SERVICE_COMMON = {"kind", "node_id", "timestamp_ms", "command_id", "session_id", "device", "op", "by"}
+_SERVICE_OPS: dict[str, tuple[set[str], set[str]]] = {
+    "start": ({"case", "expected_minutes"}, {"origin", "battery", "position", "bridge"}),
+    "step": ({"to"}, set()),
+    "answer": ({"answer"}, {"serial"}),
+    "extend": ({"add_minutes"}, set()),
+    "close": (set(), {"reason"}),
+    "cancel": (set(), {"reason"}),
+}
+
+
+def validate_solar_service_command(topic: str, payload: Mapping[str, object]) -> None:
+    """Validate an order of the service mode: the topic, the schema, that the node matches, and that the op carries what it needs and nothing else."""
+    node_id = parse_service_topic(topic, "command")
+    if not isinstance(payload, Mapping):
+        raise ContractError("payload must be an object")
+    if payload.get("node_id") != node_id:
+        raise ContractError("payload node_id must match the topic")
+    validate_payload("solar_service_command", payload)
+    required, allowed = _SERVICE_OPS[str(payload["op"])]
+    for field in sorted(required):
+        if field not in payload:
+            raise ContractError(f"the op {payload['op']} needs {field}")
+    for field in payload:
+        if field not in _SERVICE_COMMON and field not in required and field not in allowed:
+            raise ContractError(f"the op {payload['op']} does not carry {field}")
+    if payload["op"] == "start":
+        case = payload["case"]
+        if case == "add" and "battery" in payload:
+            raise ContractError("adding a battery takes none: the start carries no battery")
+        if case != "add" and "battery" not in payload:
+            raise ContractError(f"the case {case} needs the battery that is taken")
+    if payload["op"] == "answer" and (payload["answer"] == "new_battery") != ("serial" in payload):
+        raise ContractError("the serial goes with the answer new_battery and with no other")
+
+
+def validate_solar_service_result(topic: str, payload: Mapping[str, object]) -> None:
+    """Validate a node's answer to an order of the service mode: the topic, the schema, that the node matches, refusal none exactly when accepted, and busy_by only with busy."""
+    node_id = parse_service_topic(topic, "result")
+    if not isinstance(payload, Mapping):
+        raise ContractError("payload must be an object")
+    if payload.get("node_id") != node_id:
+        raise ContractError("payload node_id must match the topic")
+    validate_payload("solar_service_result", payload)
+    if payload.get("accepted") != (payload.get("refusal") == "none"):
+        raise ContractError("the refusal is none exactly when the order was accepted")
+    if "busy_by" in payload and payload.get("refusal") != "busy":
+        raise ContractError("busy_by goes only with the refusal busy")
+
+
+def validate_solar_service_state(topic: str, payload: Mapping[str, object]) -> None:
+    """Validate the state of a service session: the topic, the schema, that the node matches, and the rules that join fields (the question, the cut of the chain, the outcome)."""
+    node_id = parse_service_topic(topic, "session")
+    if not isinstance(payload, Mapping):
+        raise ContractError("payload must be an object")
+    if payload.get("node_id") != node_id:
+        raise ContractError("payload node_id must match the topic")
+    validate_payload("solar_service_state", payload)
+    phase, question = payload["phase"], payload["question"]
+    final = phase in ("closed", "cancelled")
+    if phase == "awaiting_answer" and question == "none":
+        raise ContractError("a session that waits for an answer says what it asks")
+    if final and question != "none":
+        raise ContractError("a session that has ended asks nothing")
+    if question == "overdue" and payload["overdue"] is not True:
+        raise ContractError("the question overdue goes with overdue true")
+    if final and payload["overdue"] is True:
+        raise ContractError("a session that has ended is not overdue")
+    if (phase == "closed") != ("outcome" in payload):
+        raise ContractError("the outcome is there exactly when the session is closed")
+    if (payload["group_data"] == "partial") != ("blind_from" in payload):
+        raise ContractError("blind_from is there exactly when the group is partly read")
+    if payload["phase"] == "group_off" and payload["group_data"] == "reading":
+        raise ContractError("a group that is switched off does not report")
+    outcome = payload.get("outcome")
+    if outcome == "added" and payload["case"] != "add":
+        raise ContractError("only the case add ends added")
+    if outcome == "replaced" and payload["case"] != "swap":
+        raise ContractError("only the case swap ends replaced")
+    seen = [item["n"] for item in payload.get("modules_seen", [])]
+    if len(seen) != len(set(seen)):
+        raise ContractError("a position appears twice in modules_seen")
+    warnings = payload.get("warnings", [])
+    if len(warnings) != len(set(warnings)):
+        raise ContractError("a warning appears twice")
+
+
+# The slot sticker: ARMOR-SLOT:<node>:<device>:<position>, the second code of the service mode (the first is the label of the battery, ARMOR-BAT:<brand>:<serial>).
+SLOT_CODE_PREFIX = "ARMOR-SLOT:"
+
+
+def slot_code(node_id: str, device: str, position: int) -> str:
+    """The text of the QR on the slot of a battery in a group."""
+    if not node_id or not set(node_id) <= _NODE_ID_CHARS or not device or not set(device) <= _DEVICE_CHARS:
+        raise ContractError("the node and the device are lowercase letters, digits, - and _")
+    if isinstance(position, bool) or not isinstance(position, int) or not 1 <= position <= 16:
+        raise ContractError("the position is a number from 1 to 16")
+    return f"{SLOT_CODE_PREFIX}{node_id}:{device}:{position}"
+
+
+def parse_slot_code(text: str) -> tuple[str, str, int]:
+    """(node, device, position) of the text of a slot sticker; anything else is refused."""
+    if not isinstance(text, str) or not text.startswith(SLOT_CODE_PREFIX):
+        raise ContractError("not a slot code")
+    parts = text[len(SLOT_CODE_PREFIX):].split(":")
+    if len(parts) != 3 or not parts[2].isascii() or not parts[2].isdigit() or parts[2] != str(int(parts[2])):
+        raise ContractError("not a slot code")
+    code = slot_code(parts[0], parts[1], int(parts[2]))
+    if code != text:
+        raise ContractError("not a slot code")
+    return parts[0], parts[1], int(parts[2])
 
 
 def validate_solar_battery_result(topic: str, payload: Mapping[str, object]) -> None:
@@ -1111,6 +1255,8 @@ def validate_message(topic: str, payload: Mapping[str, object]) -> None:
             (validate_solar_battery_command if leaf == "command" else validate_solar_battery_result)(topic, payload)
         elif len(parts) == 5 and parts[3] == "history" and leaf in HISTORY_LEAVES:   # a device named "history" keeps its state topic
             (validate_solar_history_command if leaf == "command" else validate_solar_history_result)(topic, payload)
+        elif len(parts) == 5 and parts[3] == "service" and leaf in SERVICE_LEAVES:
+            {"command": validate_solar_service_command, "result": validate_solar_service_result, "session": validate_solar_service_state}[leaf](topic, payload)
         elif len(parts) == 5 and parts[3] == "settings" and leaf in PORT_SETTINGS_LEAVES:
             (validate_solar_port_settings_command if leaf == "command" else validate_solar_port_settings_result)(topic, payload)
         else:

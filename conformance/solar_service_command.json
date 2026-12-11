@@ -1,0 +1,440 @@
+{
+ "kind": "solar_service_command",
+ "vectors": [
+  {
+   "name": "a short stop of a module",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 4
+   }
+  },
+  {
+   "name": "a long retirement with a bridge",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "long",
+    "expected_minutes": 43200,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 4,
+    "bridge": true,
+    "origin": "studio",
+    "by": "owner"
+   }
+  },
+  {
+   "name": "adding one, taking none",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "add",
+    "expected_minutes": 90,
+    "position": 4
+   }
+  },
+  {
+   "name": "a step to switching the group off",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "step",
+    "to": "group_off"
+   }
+  },
+  {
+   "name": "the answer new battery with its serial",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "answer",
+    "answer": "new_battery",
+    "serial": "PPTBH09999999"
+   }
+  },
+  {
+   "name": "the answer keep waiting",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "answer",
+    "answer": "keep_waiting"
+   }
+  },
+  {
+   "name": "more time",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "extend",
+    "add_minutes": 60
+   }
+  },
+  {
+   "name": "a close with its reason",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "close",
+    "reason": "the cells were worn"
+   }
+  },
+  {
+   "name": "a cancel",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "cancel"
+   }
+  },
+  {
+   "name": "a start without a case",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a start without the time",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a swap without the battery taken",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "swap",
+    "expected_minutes": 90,
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "adding with a battery taken",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "add",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a step without where to",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "step"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a step that carries a case",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "step",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 4,
+    "to": "removed"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "an unknown phase to step to",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "step",
+    "to": "closed"
+   }
+  },
+  {
+   "name": "the answer new battery without a serial",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "answer",
+    "answer": "new_battery"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a serial with another answer",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "answer",
+    "answer": "keep_waiting",
+    "serial": "PPTBH09999999"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "an unknown answer",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "answer",
+    "answer": "yes"
+   }
+  },
+  {
+   "name": "an unknown case",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "forever",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 4
+   }
+  },
+  {
+   "name": "a time of zero",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 0,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 4
+   }
+  },
+  {
+   "name": "a position of 17",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 17
+   }
+  },
+  {
+   "name": "a serial with a colon",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPT:1"
+    },
+    "position": 4
+   }
+  },
+  {
+   "name": "a write to the battery",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "set_time",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 4
+   }
+  },
+  {
+   "name": "the kind of a result",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "b2b2b2b212345678",
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "op": "start",
+    "case": "short",
+    "expected_minutes": 90,
+    "battery": {
+     "serial": "PPTBH01234567",
+     "brand": "pylontech"
+    },
+    "position": 4
+   }
+  }
+ ]
+}

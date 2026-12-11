@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://armor.local/schemas/solar-service-result-0.1.0.json",
+  "title": "A.R.M.O.R. answer of a solar node to an order of the battery service mode",
+  "description": "What the node answers, published to armor/solar/{node_id}/service/result (never retained). `refusal` is none exactly when the order was accepted. disabled: the node's setting is off. unknown_port: no enabled battery port has that name. invalid: a value does not fit the op. busy: the group already has another open session (or the node is writing to a battery or updating). no_session: no such open session. wrong_phase: that step does not follow the phase the session is in. not_ready: the session cannot be closed yet (the group has not been checked). storage: the session could not be saved.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "node_id",
+    "timestamp_ms",
+    "command_id",
+    "session_id",
+    "device",
+    "op",
+    "accepted",
+    "refusal"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "solar_service_result"
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "device": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "op": {
+      "type": "string",
+      "enum": [
+        "start",
+        "step",
+        "answer",
+        "extend",
+        "close",
+        "cancel"
+      ]
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "refusal": {
+      "type": "string",
+      "enum": [
+        "none",
+        "disabled",
+        "unknown_port",
+        "invalid",
+        "busy",
+        "no_session",
+        "wrong_phase",
+        "not_ready",
+        "storage"
+      ]
+    },
+    "busy_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "busy: who opened the session that is in the way."
+    }
+  }
+}

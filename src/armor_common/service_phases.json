@@ -1,0 +1,30 @@
+{
+  "_about": "The ONE table of the phases of a battery service session (armor/solar/{node_id}/service/*): which phase may follow which, the phases a case goes through, what each case may end as and which questions the node may ask. The node, the server and every client read this, so that they agree on the order. Changing a battery's chain always means switching the group off and on again, so every case passes through group_off and group_on.",
+  "phases": ["preparing", "group_off", "removed", "rewired", "group_on", "verifying", "awaiting_answer", "closed", "cancelled"],
+  "final": ["closed", "cancelled"],
+  "transitions": {
+    "preparing": ["group_off", "cancelled"],
+    "group_off": ["removed", "cancelled"],
+    "removed": ["rewired", "group_on", "cancelled"],
+    "rewired": ["removed", "group_on", "cancelled"],
+    "group_on": ["verifying", "cancelled"],
+    "verifying": ["closed", "awaiting_answer", "group_off", "cancelled"],
+    "awaiting_answer": ["verifying", "closed", "group_off", "cancelled"],
+    "closed": [],
+    "cancelled": []
+  },
+  "cases": {
+    "short": {"outcomes": ["reinstated"], "path": ["preparing", "group_off", "removed", "group_on", "verifying", "closed"]},
+    "long": {"outcomes": ["retired"], "path": ["preparing", "group_off", "removed", "rewired", "group_on", "verifying", "closed"]},
+    "swap": {"outcomes": ["replaced", "reinstated"], "path": ["preparing", "group_off", "removed", "group_on", "verifying", "awaiting_answer", "verifying", "closed"]},
+    "add": {"outcomes": ["added"], "path": ["preparing", "group_off", "removed", "group_on", "verifying", "awaiting_answer", "verifying", "closed"]}
+  },
+  "questions": {
+    "overdue": {"answers": ["keep_waiting", "leave_retired"]},
+    "serial_new": {"answers": ["new_battery", "missing_battery", "check_cable"]},
+    "serial_missing": {"answers": ["missing_battery", "check_cable"]},
+    "count_mismatch": {"answers": ["missing_battery", "check_cable"]},
+    "voltage_mismatch": {"answers": ["accept_voltage", "check_cable"]},
+    "cable_check": {"answers": ["check_cable", "missing_battery"]}
+  }
+}

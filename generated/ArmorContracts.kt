@@ -576,6 +576,79 @@ data class SolarPortSettingsResult(
     val restart_needed: Boolean? = null
 )
 
+data class SolarServiceBattery(
+    val serial: String,
+    val brand: String? = null
+)
+
+data class SolarServiceCommand(
+    val kind: String = "solar_service_command",
+    val node_id: String,
+    val timestamp_ms: Long,
+    val command_id: String,
+    val session_id: String,
+    val device: String,
+    val op: String,
+    val by: String? = null,
+    val origin: String? = null,
+    val case: String? = null,
+    val expected_minutes: Long? = null,
+    val battery: SolarServiceBattery? = null,
+    val position: Long? = null,
+    val bridge: Boolean? = null,
+    val to: String? = null,
+    val answer: String? = null,
+    val serial: String? = null,
+    val add_minutes: Long? = null,
+    val reason: String? = null
+)
+
+data class SolarServiceResult(
+    val kind: String = "solar_service_result",
+    val node_id: String,
+    val timestamp_ms: Long,
+    val command_id: String,
+    val session_id: String,
+    val device: String,
+    val op: String,
+    val accepted: Boolean,
+    val refusal: String,
+    val busy_by: String? = null
+)
+
+data class SolarServiceSeen(
+    val n: Long,
+    val serial: String
+)
+
+data class SolarServiceState(
+    val kind: String = "solar_service_state",
+    val node_id: String,
+    val timestamp_ms: Long,
+    val session_id: String,
+    val device: String,
+    val case: String,
+    val phase: String,
+    val origin: String? = null,
+    val by: String? = null,
+    val group_data: String,
+    val blind_from: Long? = null,
+    val elapsed_s: Long,
+    val expected_s: Long? = null,
+    val overdue: Boolean,
+    val question: String,
+    val battery: SolarServiceBattery? = null,
+    val position: Long? = null,
+    val master_involved: Boolean? = null,
+    val bridge: Boolean? = null,
+    val modules_expected: List<String>? = null,
+    val modules_seen: List<SolarServiceSeen>? = null,
+    val voltage_delta_mv: Long? = null,
+    val warnings: List<String>? = null,
+    val outcome: String? = null,
+    val reason: String? = null
+)
+
 data class SolarHistoryCommand(
     val kind: String = "solar_history_command",
     val node_id: String,

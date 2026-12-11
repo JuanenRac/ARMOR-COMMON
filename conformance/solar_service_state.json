@@ -1,0 +1,489 @@
+{
+ "kind": "solar_service_state",
+ "vectors": [
+  {
+   "name": "a module out, the chain cut at 4",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4
+   }
+  },
+  {
+   "name": "the master out, nothing is read",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "none",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "master_involved": true,
+    "warnings": [
+     "master_removal",
+     "power_cycle_required"
+    ]
+   }
+  },
+  {
+   "name": "the group is off",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "group_off",
+    "group_data": "none",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none"
+   }
+  },
+  {
+   "name": "checking the serials",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "verifying",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "modules_expected": [
+     "PPTBH01234567",
+     "PPTBH01234568"
+    ],
+    "modules_seen": [
+     {
+      "n": 1,
+      "serial": "PPTBH01234567"
+     },
+     {
+      "n": 2,
+      "serial": "PPTBH01234568"
+     }
+    ],
+    "voltage_delta_mv": 120
+   }
+  },
+  {
+   "name": "it asks about a serial it does not know",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "swap",
+    "phase": "awaiting_answer",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "serial_new",
+    "position": 4,
+    "modules_seen": [
+     {
+      "n": 4,
+      "serial": "PPTBH09999999"
+     }
+    ]
+   }
+  },
+  {
+   "name": "overdue and asking",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": true,
+    "question": "overdue",
+    "position": 4
+   }
+  },
+  {
+   "name": "closed as reinstated",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "closed",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "outcome": "reinstated",
+    "reason": "back in place"
+   }
+  },
+  {
+   "name": "cancelled",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "cancelled",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4
+   }
+  },
+  {
+   "name": "waiting for an answer and asking nothing",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "awaiting_answer",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a question after the end",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "cancelled",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "cable_check",
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "overdue asked without overdue",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "overdue",
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "closed without an outcome",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "closed",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "an outcome without being closed",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "outcome": "retired"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "partly read without where",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "where it is cut with the whole group read",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "reading",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "added in a short case",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "closed",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "outcome": "added"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a group that is off and reporting",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "group_off",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a warning twice",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "warnings": [
+     "chain_cut",
+     "chain_cut"
+    ]
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a position twice",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "modules_seen": [
+     {
+      "n": 1,
+      "serial": "A1"
+     },
+     {
+      "n": 1,
+      "serial": "A2"
+     }
+    ]
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "an unknown phase",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "done",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4
+   }
+  },
+  {
+   "name": "a warning that does not exist",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "warnings": [
+     "be_careful"
+    ]
+   }
+  },
+  {
+   "name": "the kind of a command",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4
+   }
+  }
+ ]
+}

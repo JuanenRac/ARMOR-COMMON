@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://armor.local/schemas/solar-service-state-0.1.0.json",
+  "title": "A.R.M.O.R. state of a battery service session of a solar node",
+  "description": "What the node says about an open service session, published to armor/solar/{node_id}/service/session at every change and every 60 seconds while the session is open, and once more when it ends (never retained: it carries serial numbers). The node is the authority of the live state; the server keeps the history of every battery by serial. While `group_data` is not `reading` the group is 'without data because of maintenance': a client must not show it as broken, nor a state of charge of 0, and must say that the totals of the installation lack the group.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "node_id",
+    "timestamp_ms",
+    "session_id",
+    "device",
+    "case",
+    "phase",
+    "group_data",
+    "elapsed_s",
+    "overdue",
+    "question"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "solar_service_state"
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "device": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "case": {
+      "type": "string",
+      "enum": [
+        "short",
+        "long",
+        "swap",
+        "add"
+      ]
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "preparing",
+        "group_off",
+        "removed",
+        "rewired",
+        "group_on",
+        "verifying",
+        "awaiting_answer",
+        "closed",
+        "cancelled"
+      ]
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "screen",
+        "studio",
+        "phone",
+        "server"
+      ]
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "group_data": {
+      "type": "string",
+      "enum": [
+        "reading",
+        "partial",
+        "none"
+      ],
+      "description": "reading: the whole group answers. partial: the chain is cut and only the modules before blind_from answer. none: no master or the group is off."
+    },
+    "blind_from": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "description": "The first position that is no longer read; only with group_data partial."
+    },
+    "elapsed_s": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Seconds since the session was opened, on the node's monotonic clock, kept over a restart."
+    },
+    "expected_s": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 2592000
+    },
+    "overdue": {
+      "type": "boolean",
+      "description": "Past the time chosen at the start."
+    },
+    "question": {
+      "type": "string",
+      "enum": [
+        "none",
+        "overdue",
+        "serial_new",
+        "serial_missing",
+        "count_mismatch",
+        "voltage_mismatch",
+        "cable_check"
+      ],
+      "description": "What the node asks the owner; none when it asks nothing. The node never registers a battery by itself."
+    },
+    "battery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "serial"
+      ],
+      "properties": {
+        "serial": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,24}$",
+          "description": "The serial number (barcode) of a battery module as its console prints it. Private data: this message is never retained."
+        },
+        "brand": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+          "description": "The lowercase id of the maker, as in the code of its label (ARMOR-BAT:<brand>:<serial>)."
+        }
+      },
+      "description": "The module that was taken."
+    },
+    "position": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "master_involved": {
+      "type": "boolean",
+      "description": "The module taken is (or was) the master of the group."
+    },
+    "bridge": {
+      "type": "boolean"
+    },
+    "modules_expected": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,24}$",
+        "description": "The serial number (barcode) of a battery module as its console prints it. Private data: this message is never retained."
+      },
+      "description": "The serials that must answer when the group is back."
+    },
+    "modules_seen": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "serial"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "serial": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,24}$",
+            "description": "The serial number (barcode) of a battery module as its console prints it. Private data: this message is never retained."
+          }
+        }
+      },
+      "description": "The serials the group answers with now, at the position they have now."
+    },
+    "voltage_delta_mv": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000,
+      "description": "How far the module that came back is from the group, in millivolts (verifying)."
+    },
+    "warnings": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "enum": [
+          "current_flowing",
+          "master_removal",
+          "chain_cut",
+          "power_cycle_required",
+          "bridge_possible",
+          "voltage_check_needed"
+        ]
+      },
+      "description": "Codes of what the assistant tells before the steps; the texts live in each client."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "reinstated",
+        "retired",
+        "replaced",
+        "added"
+      ],
+      "description": "Only in the closed phase."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    }
+  }
+}

@@ -1,0 +1,112 @@
+import json
+import unittest
+from pathlib import Path
+
+from armor_common import ContractError, parse_slot_code, service_next_phases, service_transition_allowed, slot_code, validate_message
+from armor_common.contracts import service_phases, validate_solar_service_command, validate_solar_service_state
+
+SRC = Path(__file__).resolve().parents[1] / "src" / "armor_common"
+NODE = "solar-1"
+STATE = {"kind": "solar_service_state", "node_id": NODE, "timestamp_ms": 1, "session_id": "c3c3c3c312345678", "device": "battery-1", "case": "short", "phase": "removed", "group_data": "none",
+         "elapsed_s": 5, "overdue": False, "question": "none"}
+COMMAND = {"kind": "solar_service_command", "node_id": NODE, "timestamp_ms": 1, "command_id": "b2b2b2b212345678", "session_id": "c3c3c3c312345678", "device": "battery-1", "op": "cancel"}
+
+
+class ServicePhasesTest(unittest.TestCase):
+    def test_every_phase_is_known_and_reachable(self):
+        table = service_phases()
+        phases = set(table["phases"])
+        self.assertEqual(set(table["transitions"]), phases)
+        reached, todo = {"preparing"}, ["preparing"]
+        while todo:
+            for following in service_next_phases(todo.pop()):
+                self.assertIn(following, phases)
+                if following not in reached:
+                    reached.add(following)
+                    todo.append(following)
+        self.assertEqual(reached, phases)
+
+    def test_final_phases_have_no_way_out_and_the_others_can_be_cancelled(self):
+        table = service_phases()
+        for phase in table["final"]:
+            self.assertEqual(service_next_phases(phase), ())
+        for phase in set(table["phases"]) - set(table["final"]):
+            self.assertTrue(service_transition_allowed(phase, "cancelled"), phase)
+
+    def test_the_group_is_always_switched_off_and_on_again_in_every_case(self):
+        for name, case in service_phases()["cases"].items():
+            path = case["path"]
+            self.assertLess(path.index("group_off"), path.index("group_on"), name)
+            self.assertEqual(path[-1], "closed", name)
+            for old, new in zip(path, path[1:]):
+                self.assertTrue(service_transition_allowed(old, new), f"{name}: {old} -> {new}")
+
+    def test_cases_end_only_as_the_contract_says(self):
+        outcomes = {outcome for case in service_phases()["cases"].values() for outcome in case["outcomes"]}
+        self.assertEqual(outcomes, {"reinstated", "retired", "replaced", "added"})
+
+    def test_a_closed_session_cannot_be_reopened_and_no_step_is_skipped(self):
+        self.assertFalse(service_transition_allowed("closed", "preparing"))
+        self.assertFalse(service_transition_allowed("preparing", "removed"))   # the group is switched off first
+        self.assertFalse(service_transition_allowed("removed", "closed"))      # it has to be checked first
+        with self.assertRaises(ContractError):
+            service_next_phases("done")
+
+    def test_every_question_has_answers_the_contract_knows(self):
+        schema = json.loads(json.dumps(service_phases()["questions"]))
+        with open(SRC / "schemas" / "solar_service_command.schema.json", encoding="utf-8") as handle:
+            answers = set(json.load(handle)["properties"]["answer"]["enum"])
+        for question, entry in schema.items():
+            self.assertTrue(entry["answers"], question)
+            self.assertLessEqual(set(entry["answers"]), answers, question)
+
+
+class SlotCodeTest(unittest.TestCase):
+    def test_round_trip(self):
+        for node, device, position in (("solar-1", "battery-1", 1), ("n", "b_2", 16)):
+            self.assertEqual(parse_slot_code(slot_code(node, device, position)), (node, device, position))
+        self.assertEqual(slot_code("solar-1", "battery-1", 4), "ARMOR-SLOT:solar-1:battery-1:4")
+
+    def test_what_is_refused(self):
+        for text in ("", "ARMOR-BAT:pylontech:PPT1", "ARMOR-SLOT:", "ARMOR-SLOT:solar-1:battery-1", "ARMOR-SLOT:solar-1:battery-1:0", "ARMOR-SLOT:solar-1:battery-1:17",
+                     "ARMOR-SLOT:solar-1:battery-1:04", "ARMOR-SLOT:solar-1:battery-1:4:5", "ARMOR-SLOT:Solar-1:battery-1:4", "ARMOR-SLOT:solar-1:battery-1:-1", "ARMOR-SLOT:solar-1:battery-1:Ã™Â¤",
+                     "armor-slot:solar-1:battery-1:4", " ARMOR-SLOT:solar-1:battery-1:4"):
+            with self.assertRaises(ContractError, msg=text):
+                parse_slot_code(text)
+        for node, device, position in (("", "b", 1), ("a:b", "b", 1), ("a", "B", 1), ("a", "b", 0), ("a", "b", True), ("a", "b", "1")):
+            with self.assertRaises(ContractError):
+                slot_code(node, device, position)   # type: ignore[arg-type]
+
+    def test_a_slot_code_is_not_a_battery_code(self):
+        self.assertFalse(slot_code("solar-1", "battery-1", 4).startswith("ARMOR-BAT:"))
+
+
+class ServiceTopicsTest(unittest.TestCase):
+    def test_the_three_topics_reach_their_validators(self):
+        validate_message(f"armor/solar/{NODE}/service/command", COMMAND)
+        validate_message(f"armor/solar/{NODE}/service/session", STATE)
+        result = {"kind": "solar_service_result", "node_id": NODE, "timestamp_ms": 2, "command_id": COMMAND["command_id"], "session_id": COMMAND["session_id"], "device": "battery-1", "op": "cancel",
+                  "accepted": True, "refusal": "none"}
+        validate_message(f"armor/solar/{NODE}/service/result", result)
+
+    def test_the_topic_decides(self):
+        with self.assertRaises(ContractError):
+            validate_solar_service_command(f"armor/solar/{NODE}/service/session", COMMAND)
+        with self.assertRaises(ContractError):
+            validate_solar_service_state(f"armor/solar/{NODE}/service/state", STATE)
+        with self.assertRaises(ContractError):
+            validate_solar_service_state("armor/solar/solar-2/service/session", STATE)   # another node
+
+    def test_the_server_alone_gives_orders_and_the_node_alone_answers(self):
+        with open(SRC / "mqtt_topics.json", encoding="utf-8") as handle:
+            topics = {entry["id"]: entry for entry in json.load(handle)["channels"]}
+        self.assertEqual(topics["solar_service_command"]["publishers"], ["server"])
+        self.assertEqual(topics["solar_service_command"]["opt_in"], "battery-service")
+        for name in ("solar_service_result", "solar_service_state"):
+            self.assertEqual(topics[name]["publishers"], ["solar-node"])
+            self.assertFalse(topics[name]["retain"], name)   # they carry serial numbers
+            self.assertNotIn("opt_in", topics[name])
+
+
+if __name__ == "__main__":
+    unittest.main()

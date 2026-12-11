@@ -57,6 +57,31 @@ def port_settings_result(**changes):
     return base
 
 
+def service_command(**changes):
+    base = {"kind": "solar_service_command", "node_id": "solar-1", "timestamp_ms": 9000, "command_id": "b2b2b2b212345678", "session_id": "c3c3c3c312345678", "device": "battery-1", "op": "start",
+            "case": "short", "expected_minutes": 90, "battery": {"serial": "PPTBH01234567", "brand": "pylontech"}, "position": 4}
+    base.update(changes)
+    return base
+
+
+def service_without(payload, *names):
+    return {k: v for k, v in payload.items() if k not in names}
+
+
+def service_result(**changes):
+    base = {"kind": "solar_service_result", "node_id": "solar-1", "timestamp_ms": 9100, "command_id": "b2b2b2b212345678", "session_id": "c3c3c3c312345678", "device": "battery-1", "op": "start",
+            "accepted": True, "refusal": "none"}
+    base.update(changes)
+    return base
+
+
+def service_state(**changes):
+    base = {"kind": "solar_service_state", "node_id": "solar-1", "timestamp_ms": 9200, "session_id": "c3c3c3c312345678", "device": "battery-1", "case": "short", "phase": "removed",
+            "group_data": "partial", "blind_from": 4, "elapsed_s": 600, "expected_s": 5400, "overdue": False, "question": "none", "position": 4}
+    base.update(changes)
+    return base
+
+
 def switch(**changes):
     base = {"id": "transfer", "kind": "transfer", "label": "Grid or inverter", "source_a": "grid", "source_b": "inverter", "a_closed": True, "b_closed": False,
             "selected": "a", "wanted": "a", "closing": False, "armed": False, "fault": "none"}
@@ -1087,6 +1112,68 @@ cases: dict[str, list[Any]] = {
         ("refused with none", False, port_settings_result(accepted=False), True),
         ("an unknown refusal", False, port_settings_result(accepted=False, refusal="because")),
         ("the kind of a command", False, port_settings_result(kind="solar_port_settings_command")),
+    ],
+    "solar_service_command": [
+        ("a short stop of a module", True, service_command()),
+        ("a long retirement with a bridge", True, service_command(case="long", expected_minutes=43200, bridge=True, origin="studio", by="owner")),
+        ("adding one, taking none", True, service_without(service_command(case="add"), "battery")),
+        ("a step to switching the group off", True, service_without(service_command(op="step", to="group_off"), "case", "expected_minutes", "battery", "position")),
+        ("the answer new battery with its serial", True, service_without(service_command(op="answer", answer="new_battery", serial="PPTBH09999999"), "case", "expected_minutes", "battery", "position")),
+        ("the answer keep waiting", True, service_without(service_command(op="answer", answer="keep_waiting"), "case", "expected_minutes", "battery", "position")),
+        ("more time", True, service_without(service_command(op="extend", add_minutes=60), "case", "expected_minutes", "battery", "position")),
+        ("a close with its reason", True, service_without(service_command(op="close", reason="the cells were worn"), "case", "expected_minutes", "battery", "position")),
+        ("a cancel", True, service_without(service_command(op="cancel"), "case", "expected_minutes", "battery", "position")),
+        ("a start without a case", False, service_without(service_command(), "case"), True),
+        ("a start without the time", False, service_without(service_command(), "expected_minutes"), True),
+        ("a swap without the battery taken", False, service_without(service_command(case="swap"), "battery"), True),
+        ("adding with a battery taken", False, service_command(case="add"), True),
+        ("a step without where to", False, service_without(service_command(op="step"), "case", "expected_minutes", "battery", "position"), True),
+        ("a step that carries a case", False, service_command(op="step", to="removed"), True),
+        ("an unknown phase to step to", False, service_without(service_command(op="step", to="closed"), "case", "expected_minutes", "battery", "position")),
+        ("the answer new battery without a serial", False, service_without(service_command(op="answer", answer="new_battery"), "case", "expected_minutes", "battery", "position"), True),
+        ("a serial with another answer", False, service_without(service_command(op="answer", answer="keep_waiting", serial="PPTBH09999999"), "case", "expected_minutes", "battery", "position"), True),
+        ("an unknown answer", False, service_without(service_command(op="answer", answer="yes"), "case", "expected_minutes", "battery", "position")),
+        ("an unknown case", False, service_command(case="forever")),
+        ("a time of zero", False, service_command(expected_minutes=0)),
+        ("a position of 17", False, service_command(position=17)),
+        ("a serial with a colon", False, service_command(battery={"serial": "PPT:1"})),
+        ("a write to the battery", False, service_command(op="set_time")),
+        ("the kind of a result", False, service_command(kind="solar_service_result")),
+    ],
+    "solar_service_result": [
+        ("accepted", True, service_result()),
+        ("refused because it is off", True, service_result(accepted=False, refusal="disabled")),
+        ("refused because the group is busy, with who", True, service_result(accepted=False, refusal="busy", busy_by="owner")),
+        ("accepted with a refusal", False, service_result(refusal="busy"), True),
+        ("refused with none", False, service_result(accepted=False), True),
+        ("who is in the way without busy", False, service_result(accepted=False, refusal="no_session", busy_by="owner"), True),
+        ("an unknown refusal", False, service_result(accepted=False, refusal="because")),
+        ("no op", False, service_without(service_result(), "op")),
+        ("the kind of a command", False, service_result(kind="solar_service_command")),
+    ],
+    "solar_service_state": [
+        ("a module out, the chain cut at 4", True, service_state()),
+        ("the master out, nothing is read", True, service_without(service_state(group_data="none", master_involved=True, warnings=["master_removal", "power_cycle_required"]), "blind_from")),
+        ("the group is off", True, service_without(service_state(phase="group_off", group_data="none"), "blind_from", "position")),
+        ("checking the serials", True, service_without(service_state(phase="verifying", group_data="reading", modules_expected=["PPTBH01234567", "PPTBH01234568"], modules_seen=[{"n": 1, "serial": "PPTBH01234567"}, {"n": 2, "serial": "PPTBH01234568"}], voltage_delta_mv=120), "blind_from")),
+        ("it asks about a serial it does not know", True, service_without(service_state(case="swap", phase="awaiting_answer", group_data="reading", question="serial_new", modules_seen=[{"n": 4, "serial": "PPTBH09999999"}]), "blind_from")),
+        ("overdue and asking", True, service_state(overdue=True, question="overdue")),
+        ("closed as reinstated", True, service_without(service_state(phase="closed", group_data="reading", outcome="reinstated", reason="back in place"), "blind_from")),
+        ("cancelled", True, service_without(service_state(phase="cancelled", group_data="reading"), "blind_from")),
+        ("waiting for an answer and asking nothing", False, service_without(service_state(phase="awaiting_answer", group_data="reading"), "blind_from"), True),
+        ("a question after the end", False, service_without(service_state(phase="cancelled", group_data="reading", question="cable_check"), "blind_from"), True),
+        ("overdue asked without overdue", False, service_state(question="overdue"), True),
+        ("closed without an outcome", False, service_without(service_state(phase="closed", group_data="reading"), "blind_from"), True),
+        ("an outcome without being closed", False, service_without(service_state(group_data="reading", outcome="retired"), "blind_from"), True),
+        ("partly read without where", False, service_without(service_state(), "blind_from"), True),
+        ("where it is cut with the whole group read", False, service_state(group_data="reading"), True),
+        ("added in a short case", False, service_without(service_state(phase="closed", group_data="reading", outcome="added"), "blind_from"), True),
+        ("a group that is off and reporting", False, service_without(service_state(phase="group_off", group_data="reading"), "blind_from"), True),
+        ("a warning twice", False, service_state(warnings=["chain_cut", "chain_cut"]), True),
+        ("a position twice", False, service_state(modules_seen=[{"n": 1, "serial": "A1"}, {"n": 1, "serial": "A2"}]), True),
+        ("an unknown phase", False, service_state(phase="done")),
+        ("a warning that does not exist", False, service_state(warnings=["be_careful"])),
+        ("the kind of a command", False, service_state(kind="solar_service_command")),
     ],
     "solar_history_command": [
         ("the newest points", True, history_command()),

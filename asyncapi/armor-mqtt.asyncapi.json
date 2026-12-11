@@ -300,6 +300,63 @@
         }
       }
     },
+    "solar_service_command": {
+      "address": "armor/solar/{node_id}/service/command",
+      "description": "An order of the battery service mode (open, step, answer, extend, close, cancel); nothing reaches the battery; never retained.",
+      "parameters": {
+        "node_id": {
+          "description": "the name of the node"
+        }
+      },
+      "messages": {
+        "solar_service_command": {
+          "$ref": "#/components/messages/solar_service_command"
+        }
+      },
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
+    "solar_service_result": {
+      "address": "armor/solar/{node_id}/service/result",
+      "description": "The answer to an order of the service mode.",
+      "parameters": {
+        "node_id": {
+          "description": "the name of the node"
+        }
+      },
+      "messages": {
+        "solar_service_result": {
+          "$ref": "#/components/messages/solar_service_result"
+        }
+      },
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
+    "solar_service_state": {
+      "address": "armor/solar/{node_id}/service/session",
+      "description": "The state of an open service session of a battery group; carries serial numbers, so never retained.",
+      "parameters": {
+        "node_id": {
+          "description": "the name of the node"
+        }
+      },
+      "messages": {
+        "solar_service_state": {
+          "$ref": "#/components/messages/solar_service_state"
+        }
+      },
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
     "electrical_state": {
       "address": "armor/electrical/{node_id}/state",
       "description": "The measurements and the switches of an electrical node.",
@@ -1161,6 +1218,97 @@
         "$ref": "#/channels/solar_port_settings_result"
       },
       "summary": "the `server` role reads armor/solar/{node_id}/settings/result",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "server"
+    },
+    "server.send.solar_service_command": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/solar_service_command"
+      },
+      "summary": "the `server` role publishes armor/solar/{node_id}/service/command",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "server"
+    },
+    "solar-node.receive.solar_service_command": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/solar_service_command"
+      },
+      "summary": "the `solar-node` role reads armor/solar/{node_id}/service/command",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "solar-node",
+      "x-opt-in": "battery-service"
+    },
+    "solar-node.send.solar_service_result": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/solar_service_result"
+      },
+      "summary": "the `solar-node` role publishes armor/solar/{node_id}/service/result",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "solar-node"
+    },
+    "server.receive.solar_service_result": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/solar_service_result"
+      },
+      "summary": "the `server` role reads armor/solar/{node_id}/service/result",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "server"
+    },
+    "solar-node.send.solar_service_state": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/solar_service_state"
+      },
+      "summary": "the `solar-node` role publishes armor/solar/{node_id}/service/session",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "solar-node"
+    },
+    "server.receive.solar_service_state": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/solar_service_state"
+      },
+      "summary": "the `server` role reads armor/solar/{node_id}/service/session",
       "bindings": {
         "mqtt": {
           "qos": 0,
@@ -2163,6 +2311,30 @@
           "$ref": "../src/armor_common/schemas/solar_port_settings_result.schema.json"
         }
       },
+      "solar_service_command": {
+        "name": "solar_service_command",
+        "title": "solar_service_command",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "../src/armor_common/schemas/solar_service_command.schema.json"
+        }
+      },
+      "solar_service_result": {
+        "name": "solar_service_result",
+        "title": "solar_service_result",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "../src/armor_common/schemas/solar_service_result.schema.json"
+        }
+      },
+      "solar_service_state": {
+        "name": "solar_service_state",
+        "title": "solar_service_state",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "../src/armor_common/schemas/solar_service_state.schema.json"
+        }
+      },
       "solar_system": {
         "name": "solar_system",
         "title": "solar_system",
@@ -2223,6 +2395,8 @@
         "topic read armor/solar/{name}/history/command",
         "topic write armor/solar/{name}/history/result",
         "topic write armor/solar/{name}/settings/result",
+        "topic write armor/solar/{name}/service/result",
+        "topic write armor/solar/{name}/service/session",
         "topic write armor/health/{name}",
         "topic read armor/control/{name}/command",
         "topic read armor/control/all/command",
