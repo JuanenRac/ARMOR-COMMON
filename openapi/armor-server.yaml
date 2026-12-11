@@ -3882,6 +3882,7 @@ components:
         error: { type: string, description: 'What was wrong, in words' }
         code: { anyOf: [{ $ref: '#/components/schemas/ApiErrorCode' }, { type: string }], description: 'A stable code when the route has one (for example not_found). The codes that a client acts on are listed in ApiErrorCode, and the ones about a PIN in PinErrorCode; read the code, never the words of "error".' }
         reason: { type: string }
+        busy_by: { type: string, description: 'The service routes, when the answer is busy: who opened the session or sent the order that is in the way (empty when nobody is named)' }
     ApiErrorCode:
       type: string
       description: The stable codes of a refusal (the `code` of ApiError) that a client branches on. One list for every client; the panel of the wall (firmware) carries the PIN ones as constants and a test compares them with this list. A route may answer another code; a client treats an unknown one as a plain failure.
@@ -5219,11 +5220,36 @@ components:
         outcome: { type: string, enum: [reinstated, retired, replaced, added, moved_out, moved_in] }
         by: { type: string }
         at_ms: { type: integer }
+        origin: { type: string, enum: [screen, studio, phone, server], description: 'Where the session was opened' }
+        battery: { type: string, description: 'The serial of the module the session is about (a key that starts with SYN- when the owner made it up)' }
+        synthetic: { type: boolean, description: 'true when `battery` is a key the owner made up for a battery with no readable serial; left out otherwise' }
+        brand: { type: string, description: 'The lowercase id of the maker of the module, as in its label' }
+        book: { type: string, description: 'Where the history of that module is: /api/v1/solar/batteries?serial=' }
+        position: { type: integer, minimum: 1, maximum: 16, description: 'The address of the module on the bus of its port when the session opened (the sticker of the slot says port and address). The group is `device` (the port); addresses shift, the module is known by its serial' }
+        master_involved: { type: boolean }
+        bridge: { type: boolean }
+        modules_expected: { type: array, items: { type: string }, description: 'The serials that must answer when the group is back' }
+        modules_seen: { type: array, items: { $ref: '#/components/schemas/ServiceSeen' }, description: 'The serials the group answers with now and the address each one has now' }
+        voltage_delta_mv: { type: integer, description: 'How far the module that came back is from the group, in millivolts' }
+        voltage_over: { type: boolean, description: 'The difference is over service.max_voltage_delta_mv; it only warns' }
+        warnings: { type: array, items: { type: string, enum: [current_flowing, master_removal, chain_cut, power_cycle_required, bridge_possible, voltage_check_needed] }, description: 'Codes of what the assistant tells before the steps; the texts live in each client' }
+        overdue_s: { type: integer, description: 'Seconds past the time the owner gave; the reminder every hour is for the screens only' }
+        reconciled: { type: boolean, description: 'The session was opened or ended on the node without this server and was taken when the node spoke again' }
+        serial_conflict: { type: array, items: { type: string }, description: 'The serials seen twice or taken somewhere else: none of them is registered while this is there' }
+        reason: { type: string }
+    ServiceSeen:
+      type: object
+      required: [n, serial]
+      properties:
+        n: { type: integer, minimum: 1, maximum: 16, description: 'The address of the module on the bus' }
+        serial: { type: string }
+        synthetic: { type: boolean }
     SolarServiceList:
       type: object
       required: [enabled, sessions, orders]
       properties:
         enabled: { type: boolean }
+        settings: { type: object, properties: { max_voltage_delta_mv: { type: integer }, reminder_minutes: { type: integer }, reminder_on: { type: string } }, description: 'service.max_voltage_delta_mv and the reminder of the screens (every reminder_minutes, on the screens only)' }
         sessions: { type: array, items: { $ref: '#/components/schemas/ServiceSession' } }
         orders: { type: array, items: { $ref: '#/components/schemas/ServiceOrder' } }
     BatteryBookEvent:

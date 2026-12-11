@@ -336,6 +336,8 @@ export type ApiError = {
   /** A stable code when the route has one (for example not_found). The codes that a client acts on are listed in ApiErrorCode, and the ones about a PIN in PinErrorCode; read the code, never the words of "error". */
   code?: ApiErrorCode | string;
   reason?: string;
+  /** The service routes, when the answer is busy: who opened the session or sent the order that is in the way (empty when nobody is named) */
+  busy_by?: string;
 };
 
 /** The stable codes of a refusal (the `code` of ApiError) that a client branches on. One list for every client; the panel of the wall (firmware) carries the PIN ones as constants and a test compares them with this list. A route may answer another code; a client treats an unknown one as a plain failure. */
@@ -3819,6 +3821,13 @@ export type ServiceRequest = {
   reason?: string;
 };
 
+export type ServiceSeen = {
+  /** The address of the module on the bus */
+  n: number;
+  serial: string;
+  synthetic?: boolean;
+};
+
 /** The latest state the node published for a session (the fields of the solar_service_state message of the shared contract) */
 export type ServiceSession = {
   node: string;
@@ -3839,6 +3848,37 @@ export type ServiceSession = {
   outcome?: "reinstated" | "retired" | "replaced" | "added" | "moved_out" | "moved_in";
   by?: string;
   at_ms: number;
+  /** Where the session was opened */
+  origin?: "screen" | "studio" | "phone" | "server";
+  /** The serial of the module the session is about (a key that starts with SYN- when the owner made it up) */
+  battery?: string;
+  /** true when `battery` is a key the owner made up for a battery with no readable serial; left out otherwise */
+  synthetic?: boolean;
+  /** The lowercase id of the maker of the module, as in its label */
+  brand?: string;
+  /** Where the history of that module is: /api/v1/solar/batteries?serial= */
+  book?: string;
+  /** The address of the module on the bus of its port when the session opened (the sticker of the slot says port and address). The group is `device` (the port); addresses shift, the module is known by its serial */
+  position?: number;
+  master_involved?: boolean;
+  bridge?: boolean;
+  /** The serials that must answer when the group is back */
+  modules_expected?: string[];
+  /** The serials the group answers with now and the address each one has now */
+  modules_seen?: ServiceSeen[];
+  /** How far the module that came back is from the group, in millivolts */
+  voltage_delta_mv?: number;
+  /** The difference is over service.max_voltage_delta_mv; it only warns */
+  voltage_over?: boolean;
+  /** Codes of what the assistant tells before the steps; the texts live in each client */
+  warnings?: ("current_flowing" | "master_removal" | "chain_cut" | "power_cycle_required" | "bridge_possible" | "voltage_check_needed")[];
+  /** Seconds past the time the owner gave; the reminder every hour is for the screens only */
+  overdue_s?: number;
+  /** The session was opened or ended on the node without this server and was taken when the node spoke again */
+  reconciled?: boolean;
+  /** The serials seen twice or taken somewhere else: none of them is registered while this is there */
+  serial_conflict?: string[];
+  reason?: string;
 };
 
 /** The saved design of the house; revision 0 and a null document when none has been saved. The document is stored as the editor wrote it and its size is limited, not its shape. */
@@ -4094,6 +4134,12 @@ export type SolarOverview = {
 
 export type SolarServiceList = {
   enabled: boolean;
+  /** service.max_voltage_delta_mv and the reminder of the screens (every reminder_minutes, on the screens only) */
+  settings?: {
+    max_voltage_delta_mv?: number;
+    reminder_minutes?: number;
+    reminder_on?: string;
+  };
   sessions: ServiceSession[];
   orders: ServiceOrder[];
 };
