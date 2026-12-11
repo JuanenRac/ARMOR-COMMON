@@ -341,6 +341,32 @@ export type ApiError = {
 /** The stable codes of a refusal (the `code` of ApiError) that a client branches on. One list for every client; the panel of the wall (firmware) carries the PIN ones as constants and a test compares them with this list. A route may answer another code; a client treats an unknown one as a plain failure. */
 export type ApiErrorCode = "invalid_request" | "not_found" | "conflict" | "rate_limited" | "forbidden" | "unauthorized" | "out_of_scope" | "remote_policy" | "wrong_password" | "totp_locked" | "totp_setup_required" | "elevation_required" | "admin_required" | "bad_code" | "bad_proof" | "wrong_pin" | "pin_locked" | "pin_not_set" | "pin_required" | "confirmation_required" | "node_offline" | "unknown_node" | "unknown_operation" | "no_image_for_board" | "no_image_in_release" | "wrong_board" | "wrong_node_kind";
 
+export type AppRelease = {
+  app: "phone" | "watch";
+  /** The application id; the same for both apps */
+  package_name: string;
+  version_name: string;
+  /** A client installs it only when it is higher than its own */
+  version_code: number;
+  /** Bytes */
+  size: number;
+  /** Of the file, lower-case hex */
+  sha256: string;
+  /** SHA-256 of the signing certificates, lower-case hex; a client installs only a file signed with its own */
+  cert_sha256: string[];
+  /** Uploaded in Studio, or brought by a signed update file */
+  source: "upload" | "bundle";
+  /** Milliseconds since 1970 */
+  added_at: number;
+};
+
+export type AppReleases = {
+  enabled: boolean;
+  /** The largest file that is taken */
+  max_bytes: number;
+  apps: AppRelease[];
+};
+
 /** The arming profiles and the number of them that may be kept */
 export type ArmProfiles = {
   revision: number;
@@ -3492,6 +3518,8 @@ export type SecuritySettings = {
   "solar.battery_write"?: boolean;
   /** An administrator may upload one signed file that updates the programs of this machine without GitHub; it is checked first, nothing is installed until asked, and a service that is not well afterwards takes everything back. Off, the default: the routes answer 403 update_bundle_disabled. ARMOR_UPDATE_BUNDLE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
   "admin.update_bundle"?: boolean;
+  /** This machine offers the Android apps it holds to the apps on the local network, and an administrator may upload an APK. Off, the default: no app is offered and the upload, download and removal routes answer 403 app_updates_disabled. ARMOR_APP_UPDATES=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
+  "admin.app_updates"?: boolean;
   /** Studio and the phone may ask the maintenance agent to update the programs of this machine (a preview first, then the project typed again and a signed release). Off, the default: the routes answer 403 machine_update_disabled. ARMOR_CM5_UPDATE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
   "admin.cm5_update"?: boolean;
   /** An administrator may set up encrypted, scheduled backups of the data directory and make or prove one (the /api/v1/admin/backup routes). Off: they answer 403 backup_disabled. */
@@ -4115,6 +4143,16 @@ export type UpdateBundlePlan = {
     action: "update" | "downgrade" | "current" | "not_installed";
     changes: string[];
   }[];
+  /** The Android apps the file brings; absent when the maintenance helper is older */
+  apps?: {
+    app: "phone" | "watch";
+    /** The version already held from an update file; empty when none */
+    installed: string;
+    version: string;
+    version_code: number;
+    /** Only update is put in place: an app never goes back to an older version */
+    action: "update" | "current" | "older";
+  }[];
 };
 
 export type UpdateBundleReport = {
@@ -4131,6 +4169,11 @@ export type UpdateBundleReport = {
     from: string;
     to: string;
     state: "waiting" | "installing" | "installed" | "rolled_back" | "failed";
+  }[];
+  apps?: {
+    app: "phone" | "watch";
+    version: string;
+    state: "waiting" | "installed" | "rolled_back" | "failed";
   }[];
 };
 
