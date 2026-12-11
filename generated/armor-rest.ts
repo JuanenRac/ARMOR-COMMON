@@ -612,6 +612,34 @@ export type BatteryArmRequest = {
   serial: string;
 };
 
+export type BatteryBook = {
+  batteries: BatteryBookEntry[];
+};
+
+export type BatteryBookEntry = {
+  serial: string;
+  brand?: string;
+  model?: string;
+  status: "installed" | "in_service" | "retired";
+  node?: string;
+  device?: string;
+  position?: number;
+  cycles?: number;
+  health_percent?: number;
+  events: BatteryBookEvent[];
+};
+
+export type BatteryBookEvent = {
+  kind: "installed" | "service_start" | "service_end" | "replaced_by" | "replaces" | "retired" | "reinstated" | "moved" | "note";
+  at_ms: number;
+  by?: string;
+  node?: string;
+  device?: string;
+  position?: number;
+  reason?: string;
+  other_serial?: string;
+};
+
 export type BatteryCampaign = {
   id: string;
   node: string;
@@ -3634,6 +3662,11 @@ export type ServerInfo = {
   mqtt?: boolean;
 };
 
+export type ServiceBattery = {
+  serial: string;
+  brand?: string;
+};
+
 export type ServiceList = {
   time_ms: number;
   /** False where the machine has none */
@@ -3654,6 +3687,56 @@ export type ServiceList = {
     restarts?: number;
     port?: number;
   }[];
+};
+
+export type ServiceOrder = {
+  id: string;
+  node: string;
+  device: string;
+  op: "start" | "step" | "answer" | "extend" | "close" | "cancel";
+  session_id: string;
+  state: "waiting" | "accepted" | "refused" | "no_answer";
+  refusal?: string;
+  busy_by?: string;
+  at_ms: number;
+  by: string;
+};
+
+export type ServiceRequest = {
+  node: string;
+  device: string;
+  op: "start" | "step" | "answer" | "extend" | "close" | "cancel";
+  /** 16 hexadecimal digits; the server makes one for a start that gives none, every later order repeats it */
+  session_id?: string;
+  case?: "short" | "long" | "swap" | "add";
+  expected_minutes?: number;
+  battery?: ServiceBattery;
+  position?: number;
+  bridge?: boolean;
+  origin?: "screen" | "studio" | "phone" | "server";
+  to?: "group_off" | "removed" | "rewired" | "group_on" | "verifying";
+  answer?: "keep_waiting" | "leave_retired" | "new_battery" | "missing_battery" | "accept_voltage" | "check_cable";
+  serial?: string;
+  add_minutes?: number;
+  reason?: string;
+};
+
+/** The latest state the node published for a session (the fields of the solar_service_state message of the shared contract) */
+export type ServiceSession = {
+  node: string;
+  device: string;
+  session_id: string;
+  case: "short" | "long" | "swap" | "add";
+  phase: "preparing" | "group_off" | "removed" | "rewired" | "group_on" | "verifying" | "awaiting_answer" | "closed" | "cancelled";
+  group_data: "reading" | "partial" | "none";
+  blind_from?: number;
+  elapsed_s: number;
+  expected_s?: number;
+  overdue: boolean;
+  question: "none" | "overdue" | "serial_new" | "serial_missing" | "count_mismatch" | "voltage_mismatch" | "cable_check";
+  outcome?: "reinstated" | "retired" | "replaced" | "added";
+  by?: string;
+  at_ms: number;
 };
 
 /** The saved design of the house; revision 0 and a null document when none has been saved. The document is stored as the editor wrote it and its size is limited, not its shape. */

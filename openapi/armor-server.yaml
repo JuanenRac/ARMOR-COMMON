@@ -977,6 +977,34 @@ paths:
         '409': { description: 'busy: a change of that port is still waiting for its answer', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '429': { description: 'Too many orders', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '503': { description: 'mqtt_unavailable: the broker is not connected', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/solar/service:
+    get:
+      summary: Whether the battery service mode is turned on, the open service sessions of the battery groups and the latest ones that ended, newest first (an administrator)
+      security: [{ admin: [] }]
+      responses:
+        '200': { description: 'enabled, the open sessions and the latest ended ones', content: { application/json: { schema: { $ref: '#/components/schemas/ServiceList' } } } }
+    post:
+      summary: >-
+        Open, move along, answer, extend, close or cancel the service session of a battery group of a solar node, the mode in which a battery module is taken away, replaced or added and the group
+        that does not report is not taken for broken (an administrator who proved themselves again a moment ago; off unless the security option solar.service is on). The server publishes a
+        `solar_service_command` of the shared contract; the node keeps the live state and answers with `solar_service_result` and `solar_service_state`; nothing is ever sent to the battery.
+        The server never registers a battery by itself: the book of batteries changes only when the session is closed or the owner answers.
+      security: [{ admin: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceRequest' } } } }
+      responses:
+        '202': { description: 'Sent; the order, waiting for the answer of the node', content: { application/json: { schema: { $ref: '#/components/schemas/ServiceOrder' } } } }
+        '400': { description: 'invalid_request: the node, group or fields do not fit the op', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '403': { description: 'Not an administrator, the option is off (code service_disabled) or the proof of identity is old (code elevation_required)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '404': { description: 'unknown_device: no battery group of that name is reporting', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '409': { description: 'busy: the group already has an open session (the answer says by whom)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '429': { description: 'Too many orders', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '503': { description: 'mqtt_unavailable: the broker is not connected', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/solar/batteries:
+    get:
+      summary: The book of the battery modules by serial number (an administrator), kept by the server, with the history of each one; a module taken out is retired, never deleted
+      security: [{ admin: [] }]
+      responses:
+        '200': { description: 'The modules, newest change first', content: { application/json: { schema: { $ref: '#/components/schemas/BatteryBook' } } } }
   /api/v1/solar/battery-ops:
     get:
       summary: The battery operations of the last weeks, newest first, with what was read before and after, the difference and the transcript (an administrator; the service password never appears in any of it)
@@ -5049,6 +5077,102 @@ components:
       properties:
         enabled: { type: boolean }
         orders: { type: array, items: { $ref: '#/components/schemas/PortSettingsOrder' } }
+    ServiceRequest:
+      type: object
+      required: [node, device, op]
+      properties:
+        node: { type: string }
+        device: { type: string }
+        op: { type: string, enum: [start, step, answer, extend, close, cancel] }
+        session_id: { type: string, description: '16 hexadecimal digits; the server makes one for a start that gives none, every later order repeats it' }
+        case: { type: string, enum: [short, long, swap, add] }
+        expected_minutes: { type: integer, minimum: 1, maximum: 43200 }
+        battery: { $ref: '#/components/schemas/ServiceBattery' }
+        position: { type: integer, minimum: 1, maximum: 16 }
+        bridge: { type: boolean }
+        origin: { type: string, enum: [screen, studio, phone, server] }
+        to: { type: string, enum: [group_off, removed, rewired, group_on, verifying] }
+        answer: { type: string, enum: [keep_waiting, leave_retired, new_battery, missing_battery, accept_voltage, check_cable] }
+        serial: { type: string }
+        add_minutes: { type: integer, minimum: 1, maximum: 43200 }
+        reason: { type: string, maxLength: 120 }
+    ServiceBattery:
+      type: object
+      required: [serial]
+      properties:
+        serial: { type: string }
+        brand: { type: string }
+    ServiceOrder:
+      type: object
+      required: [id, node, device, op, session_id, state, at_ms, by]
+      properties:
+        id: { type: string }
+        node: { type: string }
+        device: { type: string }
+        op: { type: string, enum: [start, step, answer, extend, close, cancel] }
+        session_id: { type: string }
+        state: { type: string, enum: [waiting, accepted, refused, no_answer] }
+        refusal: { type: string }
+        busy_by: { type: string }
+        at_ms: { type: integer }
+        by: { type: string }
+    ServiceSession:
+      type: object
+      description: The latest state the node published for a session (the fields of the solar_service_state message of the shared contract)
+      required: [node, device, session_id, case, phase, group_data, elapsed_s, overdue, question, at_ms]
+      properties:
+        node: { type: string }
+        device: { type: string }
+        session_id: { type: string }
+        case: { type: string, enum: [short, long, swap, add] }
+        phase: { type: string, enum: [preparing, group_off, removed, rewired, group_on, verifying, awaiting_answer, closed, cancelled] }
+        group_data: { type: string, enum: [reading, partial, none] }
+        blind_from: { type: integer }
+        elapsed_s: { type: integer }
+        expected_s: { type: integer }
+        overdue: { type: boolean }
+        question: { type: string, enum: [none, overdue, serial_new, serial_missing, count_mismatch, voltage_mismatch, cable_check] }
+        outcome: { type: string, enum: [reinstated, retired, replaced, added] }
+        by: { type: string }
+        at_ms: { type: integer }
+    ServiceList:
+      type: object
+      required: [enabled, sessions, orders]
+      properties:
+        enabled: { type: boolean }
+        sessions: { type: array, items: { $ref: '#/components/schemas/ServiceSession' } }
+        orders: { type: array, items: { $ref: '#/components/schemas/ServiceOrder' } }
+    BatteryBookEvent:
+      type: object
+      required: [kind, at_ms]
+      properties:
+        kind: { type: string, enum: [installed, service_start, service_end, replaced_by, replaces, retired, reinstated, moved, note] }
+        at_ms: { type: integer }
+        by: { type: string }
+        node: { type: string }
+        device: { type: string }
+        position: { type: integer }
+        reason: { type: string }
+        other_serial: { type: string }
+    BatteryBookEntry:
+      type: object
+      required: [serial, status, events]
+      properties:
+        serial: { type: string }
+        brand: { type: string }
+        model: { type: string }
+        status: { type: string, enum: [installed, in_service, retired] }
+        node: { type: string }
+        device: { type: string }
+        position: { type: integer }
+        cycles: { type: integer }
+        health_percent: { type: integer }
+        events: { type: array, items: { $ref: '#/components/schemas/BatteryBookEvent' } }
+    BatteryBook:
+      type: object
+      required: [batteries]
+      properties:
+        batteries: { type: array, items: { $ref: '#/components/schemas/BatteryBookEntry' } }
     BatteryArmRequest:
       type: object
       required: [node, port, op, serial]

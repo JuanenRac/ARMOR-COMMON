@@ -169,7 +169,7 @@ A group of batteries (a battery port of a solar node) is put in *service* while 
 * **The phases** are in `service_phases.json` (one table for the node, the server and every client; `service_next_phases`, `service_transition_allowed`): `preparing`, `group_off`, `removed`, `rewired`, `group_on`, `verifying`, `awaiting_answer`, `closed`, `cancelled`. Changing a chain always means switching the group off and on again, so every case goes through `group_off` and `group_on`.
 * **The rules that join fields** (`validate_solar_service_command`, `validate_solar_service_result`, `validate_solar_service_state`): the fields of each op; the serial only with `new_battery`; a refusal `none` exactly when accepted; the outcome exactly when closed; `blind_from` exactly when the group is partly read; a session that waits for an answer says what it asks and one that has ended asks nothing; a group that is off does not report.
 * **The two stickers.** The label of a battery is `ARMOR-BAT:<brand>:<serial>` (made by the solar screen). The label of its slot is `ARMOR-SLOT:<node>:<device>:<position>` (`slot_code`, `parse_slot_code`; no secrets): they are read to check that each module is in its place.
-* The broker has to allow the three topics: the solar node writes the answer and the state (`node_roles.json`), the server writes the order.
+* The broker has to allow the three topics: the solar node writes the answer and the state (`node_roles.json`), the server writes the order. The HTTP side is `GET` and `POST /api/v1/solar/service` and `GET /api/v1/solar/batteries` (the book of the modules by serial, kept by the server; a module taken out is retired, never deleted).
 
 ## Controlling a node: restart, pause, standby, identify, diagnostics and maintenance
 
