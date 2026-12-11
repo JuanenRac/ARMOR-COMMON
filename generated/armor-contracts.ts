@@ -591,11 +591,12 @@ export type SolarServiceCommand = {
   op: "start" | "step" | "answer" | "extend" | "close" | "cancel";
   by?: string;
   origin?: "screen" | "studio" | "phone" | "server";
-  case?: "short" | "long" | "swap" | "add";
+  case?: "short" | "long" | "swap" | "add" | "move_out" | "move_in";
   expected_minutes?: number;
   battery?: SolarServiceBattery;
   position?: number;
   bridge?: boolean;
+  link_session_id?: string;
   to?: "group_off" | "removed" | "rewired" | "group_on" | "verifying";
   answer?: "keep_waiting" | "leave_retired" | "new_battery" | "missing_battery" | "accept_voltage" | "check_cable";
   serial?: string;
@@ -629,7 +630,7 @@ export type SolarServiceState = {
   timestamp_ms: number;
   session_id: string;
   device: string;
-  case: "short" | "long" | "swap" | "add";
+  case: "short" | "long" | "swap" | "add" | "move_out" | "move_in";
   phase: "preparing" | "group_off" | "removed" | "rewired" | "group_on" | "verifying" | "awaiting_answer" | "closed" | "cancelled";
   origin?: "screen" | "studio" | "phone" | "server";
   by?: string;
@@ -643,11 +644,12 @@ export type SolarServiceState = {
   position?: number;
   master_involved?: boolean;
   bridge?: boolean;
+  link_session_id?: string;
   modules_expected?: string[];
   modules_seen?: SolarServiceSeen[];
   voltage_delta_mv?: number;
   warnings?: string[];
-  outcome?: "reinstated" | "retired" | "replaced" | "added";
+  outcome?: "reinstated" | "retired" | "replaced" | "added" | "moved_out" | "moved_in";
   reason?: string;
 };
 

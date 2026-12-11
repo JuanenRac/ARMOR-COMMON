@@ -996,7 +996,7 @@ paths:
         '400': { description: 'invalid_request: the node, group or fields do not fit the op', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '403': { description: 'Not an administrator, the option is off (code service_disabled) or the proof of identity is old (code elevation_required)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '404': { description: 'unknown_device: no battery group of that name is reporting', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
-        '409': { description: 'busy: the group already has an open session (the answer says by whom), or serial_conflict: the serial of the new battery is already in the book somewhere else or in another open session, so none is registered', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '409': { description: 'busy: the group already has an open session (the answer says by whom), link_open: the other half of a move is still open (a move_in is not closed before its move_out; a move_out is not cancelled while its move_in is open), link_mismatch: the two halves of a move do not name the same battery, or serial_conflict: the serial of the new battery is already in the book somewhere else or in another open session, so none is registered', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '429': { description: 'Too many orders', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '503': { description: 'mqtt_unavailable: the broker is not connected', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/solar/batteries:
@@ -5164,7 +5164,8 @@ components:
         device: { type: string }
         op: { type: string, enum: [start, step, answer, extend, close, cancel] }
         session_id: { type: string, description: '16 hexadecimal digits; the server makes one for a start that gives none, every later order repeats it' }
-        case: { type: string, enum: [short, long, swap, add] }
+        case: { type: string, enum: [short, long, swap, add, move_out, move_in], description: 'move_out and move_in are the two linked halves of moving one battery to another group or node' }
+        link_session_id: { type: string, description: 'move_in: the session of the move_out it belongs to (required); move_out: the session of the move_in that is expected (optional); 16 hexadecimal digits; never with another case' }
         expected_minutes: { type: integer, minimum: 1, maximum: 43200 }
         battery: { $ref: '#/components/schemas/ServiceBattery' }
         position: { type: integer, minimum: 1, maximum: 16 }
@@ -5205,7 +5206,9 @@ components:
         node: { type: string }
         device: { type: string }
         session_id: { type: string }
-        case: { type: string, enum: [short, long, swap, add] }
+        case: { type: string, enum: [short, long, swap, add, move_out, move_in] }
+        link_session_id: { type: string, description: 'The other half of a move of one battery between groups or nodes (move_out and move_in); the server fills the one the node did not know' }
+        link_warning: { type: string, enum: [no_partner, partner_open, partner_cancelled], description: 'no_partner: the battery left and no session has taken it in yet; partner_open: the other half is still open; partner_cancelled: the other half was cancelled and the battery is still in transit' }
         phase: { type: string, enum: [preparing, group_off, removed, rewired, group_on, verifying, awaiting_answer, closed, cancelled] }
         group_data: { type: string, enum: [reading, partial, none] }
         blind_from: { type: integer }
@@ -5213,7 +5216,7 @@ components:
         expected_s: { type: integer }
         overdue: { type: boolean }
         question: { type: string, enum: [none, overdue, serial_new, serial_missing, count_mismatch, voltage_mismatch, cable_check, serial_conflict] }
-        outcome: { type: string, enum: [reinstated, retired, replaced, added] }
+        outcome: { type: string, enum: [reinstated, retired, replaced, added, moved_out, moved_in] }
         by: { type: string }
         at_ms: { type: integer }
     SolarServiceList:
@@ -5235,6 +5238,9 @@ components:
         position: { type: integer }
         reason: { type: string }
         other_serial: { type: string }
+        from_node: { type: string, description: 'moved: the node the battery came from' }
+        from_device: { type: string, description: 'moved: the group the battery came from' }
+        session_id: { type: string, description: 'The session the event belongs to' }
     BatteryBookEntry:
       type: object
       required: [serial, status, events]
@@ -5242,7 +5248,7 @@ components:
         serial: { type: string }
         brand: { type: string }
         model: { type: string }
-        status: { type: string, enum: [installed, in_service, retired] }
+        status: { type: string, enum: [installed, in_service, in_transit, retired], description: 'in_transit: taken out of a group by a move and not yet put in the other one' }
         synthetic: { type: boolean, description: 'true when the serial is a key the owner made up (it starts with SYN-); left out for a real serial' }
         node: { type: string }
         device: { type: string }

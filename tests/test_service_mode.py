@@ -43,7 +43,7 @@ class ServicePhasesTest(unittest.TestCase):
 
     def test_cases_end_only_as_the_contract_says(self):
         outcomes = {outcome for case in service_phases()["cases"].values() for outcome in case["outcomes"]}
-        self.assertEqual(outcomes, {"reinstated", "retired", "replaced", "added"})
+        self.assertEqual(outcomes, {"reinstated", "retired", "replaced", "added", "moved_out", "moved_in"})
 
     def test_a_closed_session_cannot_be_reopened_and_no_step_is_skipped(self):
         self.assertFalse(service_transition_allowed("closed", "preparing"))
@@ -130,6 +130,41 @@ class SerialConflictTest(unittest.TestCase):
         self.assertEqual(service_phases()["questions"]["serial_conflict"]["answers"], ["check_cable"])
         validate_solar_service_result(f"armor/solar/{NODE}/service/result", {"kind": "solar_service_result", "node_id": NODE, "timestamp_ms": 2, "command_id": COMMAND["command_id"],
                                       "session_id": COMMAND["session_id"], "device": "battery-1", "op": "answer", "accepted": False, "refusal": "serial_conflict"})
+
+
+class MoveLinkTest(unittest.TestCase):
+    OUT = "a1a1a1a1a1a1a1a1"
+    IN = "b2b2b2b2b2b2b2b2"
+
+    def start(self, **changes):
+        return {**COMMAND, "op": "start", "case": "move_in", "expected_minutes": 60, "battery": {"serial": "PPTBH01234567"}, "session_id": self.IN, "link_session_id": self.OUT, **changes}
+
+    def test_the_two_halves_of_a_move_are_linked_by_the_session_of_the_other(self):
+        topic = f"armor/solar/{NODE}/service/command"
+        validate_solar_service_command(topic, self.start())
+        validate_solar_service_command(topic, self.start(case="move_out", session_id=self.OUT, link_session_id=self.IN))
+        no_link = {k: v for k, v in self.start(case="move_out", session_id=self.OUT).items() if k != "link_session_id"}
+        validate_solar_service_command(topic, no_link)   # the first half may start before the second exists
+        for bad in ({k: v for k, v in self.start().items() if k != "link_session_id"}, self.start(case="short"), self.start(link_session_id=self.IN)):
+            with self.assertRaises(ContractError, msg=str(bad)):
+                validate_solar_service_command(topic, bad)
+
+    def test_the_state_says_the_link_and_ends_only_with_the_outcome_of_its_half(self):
+        topic = f"armor/solar/{NODE}/service/session"
+        closed = {**STATE, "case": "move_in", "phase": "closed", "group_data": "reading", "outcome": "moved_in", "link_session_id": self.OUT}
+        validate_solar_service_state(topic, closed)
+        validate_solar_service_state(topic, {**closed, "case": "move_out", "outcome": "moved_out", "link_session_id": self.IN})
+        validate_solar_service_state(topic, {**closed, "case": "move_out", "outcome": "reinstated", "link_session_id": self.IN})
+        for bad in ({**closed, "outcome": "moved_out"}, {**closed, "case": "move_out", "link_session_id": self.IN}, {k: v for k, v in closed.items() if k != "link_session_id"},
+                    {**closed, "case": "short", "outcome": "reinstated"}):
+            with self.assertRaises(ContractError, msg=str(bad)):
+                validate_solar_service_state(topic, bad)
+
+    def test_the_move_has_its_two_paths_through_the_phases(self):
+        table = service_phases()
+        self.assertEqual((table["moves"]["out"], table["moves"]["in"]), ("move_out", "move_in"))
+        for case in ("move_out", "move_in"):
+            self.assertIn(case, table["cases"])
 
 
 class ServiceTopicsTest(unittest.TestCase):

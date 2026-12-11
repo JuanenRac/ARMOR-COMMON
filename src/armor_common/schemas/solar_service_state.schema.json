@@ -45,7 +45,9 @@
         "short",
         "long",
         "swap",
-        "add"
+        "add",
+        "move_out",
+        "move_in"
       ]
     },
     "phase": {
@@ -155,6 +157,11 @@
     "bridge": {
       "type": "boolean"
     },
+    "link_session_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "The other session of a move of one battery between groups or nodes (move_out takes it out of a group, move_in puts it in another): the id of that session. move_in always names its move_out; a move_out may carry the id of the move_in that is expected, and the server pairs them when the second one starts. Never with another case."
+    },
     "modules_expected": {
       "type": "array",
       "maxItems": 16,
@@ -222,9 +229,11 @@
         "reinstated",
         "retired",
         "replaced",
-        "added"
+        "added",
+        "moved_out",
+        "moved_in"
       ],
-      "description": "Only in the closed phase."
+      "description": "Only in the closed phase. moved_out: the battery left the group on its way to another one; moved_in: it arrived in this group."
     },
     "reason": {
       "type": "string",

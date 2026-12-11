@@ -620,7 +620,8 @@ export type BatteryBookEntry = {
   serial: string;
   brand?: string;
   model?: string;
-  status: "installed" | "in_service" | "retired";
+  /** in_transit: taken out of a group by a move and not yet put in the other one */
+  status: "installed" | "in_service" | "in_transit" | "retired";
   /** true when the serial is a key the owner made up (it starts with SYN-); left out for a real serial */
   synthetic?: boolean;
   node?: string;
@@ -640,6 +641,12 @@ export type BatteryBookEvent = {
   position?: number;
   reason?: string;
   other_serial?: string;
+  /** moved: the node the battery came from */
+  from_node?: string;
+  /** moved: the group the battery came from */
+  from_device?: string;
+  /** The session the event belongs to */
+  session_id?: string;
 };
 
 export type BatteryCampaign = {
@@ -3795,7 +3802,10 @@ export type ServiceRequest = {
   op: "start" | "step" | "answer" | "extend" | "close" | "cancel";
   /** 16 hexadecimal digits; the server makes one for a start that gives none, every later order repeats it */
   session_id?: string;
-  case?: "short" | "long" | "swap" | "add";
+  /** move_out and move_in are the two linked halves of moving one battery to another group or node */
+  case?: "short" | "long" | "swap" | "add" | "move_out" | "move_in";
+  /** move_in: the session of the move_out it belongs to (required); move_out: the session of the move_in that is expected (optional); 16 hexadecimal digits; never with another case */
+  link_session_id?: string;
   expected_minutes?: number;
   battery?: ServiceBattery;
   position?: number;
@@ -3814,7 +3824,11 @@ export type ServiceSession = {
   node: string;
   device: string;
   session_id: string;
-  case: "short" | "long" | "swap" | "add";
+  case: "short" | "long" | "swap" | "add" | "move_out" | "move_in";
+  /** The other half of a move of one battery between groups or nodes (move_out and move_in); the server fills the one the node did not know */
+  link_session_id?: string;
+  /** no_partner: the battery left and no session has taken it in yet; partner_open: the other half is still open; partner_cancelled: the other half was cancelled and the battery is still in transit */
+  link_warning?: "no_partner" | "partner_open" | "partner_cancelled";
   phase: "preparing" | "group_off" | "removed" | "rewired" | "group_on" | "verifying" | "awaiting_answer" | "closed" | "cancelled";
   group_data: "reading" | "partial" | "none";
   blind_from?: number;
@@ -3822,7 +3836,7 @@ export type ServiceSession = {
   expected_s?: number;
   overdue: boolean;
   question: "none" | "overdue" | "serial_new" | "serial_missing" | "count_mismatch" | "voltage_mismatch" | "cable_check" | "serial_conflict";
-  outcome?: "reinstated" | "retired" | "replaced" | "added";
+  outcome?: "reinstated" | "retired" | "replaced" | "added" | "moved_out" | "moved_in";
   by?: string;
   at_ms: number;
 };

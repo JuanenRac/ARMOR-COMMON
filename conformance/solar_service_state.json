@@ -423,6 +423,154 @@
    "schema_valid": true
   },
   {
+   "name": "a battery arrived from another group",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "move_in",
+    "phase": "closed",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "outcome": "moved_in",
+    "link_session_id": "a1a1a1a1a1a1a1a1",
+    "reason": "moved from battery-2"
+   }
+  },
+  {
+   "name": "a battery left for another group",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "move_out",
+    "phase": "closed",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "outcome": "moved_out",
+    "link_session_id": "b2b2b2b2b2b2b2b2"
+   }
+  },
+  {
+   "name": "a move that ends as the battery coming back",
+   "valid": true,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "move_out",
+    "phase": "closed",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "outcome": "reinstated"
+   }
+  },
+  {
+   "name": "an arrival without the session it left in",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "move_in",
+    "phase": "removed",
+    "group_data": "partial",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a link in a swap",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "swap",
+    "phase": "removed",
+    "group_data": "partial",
+    "blind_from": 4,
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "link_session_id": "a1a1a1a1a1a1a1a1"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "moved out ending an arrival",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "move_in",
+    "phase": "closed",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "outcome": "moved_out",
+    "link_session_id": "a1a1a1a1a1a1a1a1"
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "moved in ending a stop",
+   "valid": false,
+   "payload": {
+    "kind": "solar_service_state",
+    "node_id": "solar-1",
+    "timestamp_ms": 9200,
+    "session_id": "c3c3c3c312345678",
+    "device": "battery-1",
+    "case": "short",
+    "phase": "closed",
+    "group_data": "reading",
+    "elapsed_s": 600,
+    "expected_s": 5400,
+    "overdue": false,
+    "question": "none",
+    "position": 4,
+    "outcome": "moved_in"
+   },
+   "schema_valid": true
+  },
+  {
    "name": "two modules with the same serial, asking",
    "valid": true,
    "payload": {

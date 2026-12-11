@@ -439,7 +439,7 @@ def service_transition_allowed(old: str, new: str) -> bool:
 # What each op of an order carries: the fields that must be there, and the only other fields it may carry (besides the common ones).
 _SERVICE_COMMON = {"kind", "node_id", "timestamp_ms", "command_id", "session_id", "device", "op", "by"}
 _SERVICE_OPS: dict[str, tuple[set[str], set[str]]] = {
-    "start": ({"case", "expected_minutes"}, {"origin", "battery", "position", "bridge"}),
+    "start": ({"case", "expected_minutes"}, {"origin", "battery", "position", "bridge", "link_session_id"}),
     "step": ({"to"}, set()),
     "answer": ({"answer"}, {"serial", "serial_source"}),
     "extend": ({"add_minutes"}, set()),
@@ -475,6 +475,18 @@ def check_serial_key(serial: str, item: Mapping[str, object] | None = None) -> N
         raise ContractError(f"synthetic is true and goes only with a key that starts with {SYNTHETIC_SERIAL_PREFIX}; leave it out for a real serial")
     if reserved and "synthetic" not in item:
         raise ContractError("a key that starts with the reserved prefix says synthetic true")
+
+
+def _check_move_link(payload: Mapping[str, object]) -> None:
+    """A move of one battery to another group or node is two linked sessions: the case move_out takes it out, the case move_in puts it in, the field link_session_id names the other one.
+    The link goes only with those two cases, move_in always has it, and a session is not linked to itself."""
+    moving = payload.get("case") in ("move_out", "move_in")
+    if "link_session_id" in payload and not moving:
+        raise ContractError("link_session_id goes only with the cases move_out and move_in")
+    if payload.get("case") == "move_in" and "link_session_id" not in payload:
+        raise ContractError("the case move_in names the move_out it belongs to")
+    if payload.get("link_session_id") is not None and payload.get("link_session_id") == payload.get("session_id"):
+        raise ContractError("a session is not linked to itself")
 
 
 def _check_service_serials(payload: Mapping[str, object]) -> None:
@@ -513,6 +525,8 @@ def validate_solar_service_command(topic: str, payload: Mapping[str, object]) ->
             raise ContractError("adding a battery takes none: the start carries no battery")
         if case != "add" and "battery" not in payload:
             raise ContractError(f"the case {case} needs the battery that is taken")
+    if payload["op"] == "start":
+        _check_move_link(payload)
     if payload["op"] == "answer" and (payload["answer"] == "new_battery") != ("serial" in payload):
         raise ContractError("the serial goes with the answer new_battery and with no other")
     if payload["op"] == "answer" and (payload["answer"] == "new_battery") != ("serial_source" in payload):
@@ -558,7 +572,12 @@ def validate_solar_service_state(topic: str, payload: Mapping[str, object]) -> N
         raise ContractError("blind_from is there exactly when the group is partly read")
     if payload["phase"] == "group_off" and payload["group_data"] == "reading":
         raise ContractError("a group that is switched off does not report")
+    _check_move_link(payload)
     outcome = payload.get("outcome")
+    if outcome == "moved_out" and payload["case"] != "move_out":
+        raise ContractError("only the case move_out ends moved_out")
+    if outcome == "moved_in" and payload["case"] != "move_in":
+        raise ContractError("only the case move_in ends moved_in")
     if outcome == "added" and payload["case"] != "add":
         raise ContractError("only the case add ends added")
     if outcome == "replaced" and payload["case"] != "swap":

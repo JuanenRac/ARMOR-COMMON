@@ -74,9 +74,11 @@
         "short",
         "long",
         "swap",
-        "add"
+        "add",
+        "move_out",
+        "move_in"
       ],
-      "description": "start: short = the same battery comes back within hours; long = taken away for days or for good; swap = another one takes its place; add = one more, none taken."
+      "description": "start: short = the same battery comes back within hours; long = taken away for days or for good; swap = another one takes its place; add = one more, none taken. move_out = the battery leaves this group to go to another group or node and is kept in the book; move_in = that same battery arrives in this group (the other half of the move)."
     },
     "expected_minutes": {
       "type": "integer",
@@ -117,6 +119,11 @@
     "bridge": {
       "type": "boolean",
       "description": "start: the communication cable of the chain will be bridged around the gap."
+    },
+    "link_session_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "The other session of a move of one battery between groups or nodes (move_out takes it out of a group, move_in puts it in another): the id of that session. move_in always names its move_out; a move_out may carry the id of the move_in that is expected, and the server pairs them when the second one starts. Never with another case."
     },
     "to": {
       "type": "string",
