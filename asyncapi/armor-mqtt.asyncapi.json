@@ -262,6 +262,44 @@
         }
       }
     },
+    "solar_port_settings_command": {
+      "address": "armor/solar/{node_id}/settings/command",
+      "description": "A change of the node's own settings of a battery port (chemistry, nominal voltage, cell limits); nothing reaches the battery; never retained.",
+      "parameters": {
+        "node_id": {
+          "description": "the name of the node"
+        }
+      },
+      "messages": {
+        "solar_port_settings_command": {
+          "$ref": "#/components/messages/solar_port_settings_command"
+        }
+      },
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
+    "solar_port_settings_result": {
+      "address": "armor/solar/{node_id}/settings/result",
+      "description": "The answer to a change of port settings.",
+      "parameters": {
+        "node_id": {
+          "description": "the name of the node"
+        }
+      },
+      "messages": {
+        "solar_port_settings_result": {
+          "$ref": "#/components/messages/solar_port_settings_result"
+        }
+      },
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
     "electrical_state": {
       "address": "armor/electrical/{node_id}/state",
       "description": "The measurements and the switches of an electrical node.",
@@ -1062,6 +1100,67 @@
         "$ref": "#/channels/solar_history_result"
       },
       "summary": "the `server` role reads armor/solar/{node_id}/history/result",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "server"
+    },
+    "server.send.solar_port_settings_command": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/solar_port_settings_command"
+      },
+      "summary": "the `server` role publishes armor/solar/{node_id}/settings/command",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "server"
+    },
+    "solar-node.receive.solar_port_settings_command": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/solar_port_settings_command"
+      },
+      "summary": "the `solar-node` role reads armor/solar/{node_id}/settings/command",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "solar-node",
+      "x-opt-in": "port-settings"
+    },
+    "solar-node.send.solar_port_settings_result": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/solar_port_settings_result"
+      },
+      "summary": "the `solar-node` role publishes armor/solar/{node_id}/settings/result",
+      "bindings": {
+        "mqtt": {
+          "qos": 0,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "x-role": "solar-node"
+    },
+    "server.receive.solar_port_settings_result": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/solar_port_settings_result"
+      },
+      "summary": "the `server` role reads armor/solar/{node_id}/settings/result",
       "bindings": {
         "mqtt": {
           "qos": 0,
@@ -2048,6 +2147,22 @@
           "$ref": "../src/armor_common/schemas/solar_inverter.schema.json"
         }
       },
+      "solar_port_settings_command": {
+        "name": "solar_port_settings_command",
+        "title": "solar_port_settings_command",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "../src/armor_common/schemas/solar_port_settings_command.schema.json"
+        }
+      },
+      "solar_port_settings_result": {
+        "name": "solar_port_settings_result",
+        "title": "solar_port_settings_result",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "../src/armor_common/schemas/solar_port_settings_result.schema.json"
+        }
+      },
       "solar_system": {
         "name": "solar_system",
         "title": "solar_system",
@@ -2107,6 +2222,7 @@
         "topic write armor/solar/{name}/system",
         "topic read armor/solar/{name}/history/command",
         "topic write armor/solar/{name}/history/result",
+        "topic write armor/solar/{name}/settings/result",
         "topic write armor/health/{name}",
         "topic read armor/control/{name}/command",
         "topic read armor/control/all/command",

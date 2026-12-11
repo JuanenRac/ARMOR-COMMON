@@ -547,6 +547,35 @@ data class SolarBatteryResult(
     val received: Long? = null
 )
 
+data class SolarPortCellLimits(
+    val low_alarm_mv: Long,
+    val low_warn_mv: Long,
+    val high_warn_mv: Long,
+    val high_alarm_mv: Long
+)
+
+data class SolarPortSettingsCommand(
+    val kind: String = "solar_port_settings_command",
+    val node_id: String,
+    val timestamp_ms: Long,
+    val command_id: String,
+    val device: String,
+    val chemistry: String,
+    val nominal_v: Long,
+    val cell_limits: SolarPortCellLimits? = null
+)
+
+data class SolarPortSettingsResult(
+    val kind: String = "solar_port_settings_result",
+    val node_id: String,
+    val timestamp_ms: Long,
+    val command_id: String,
+    val device: String,
+    val accepted: Boolean,
+    val refusal: String,
+    val restart_needed: Boolean? = null
+)
+
 data class SolarHistoryCommand(
     val kind: String = "solar_history_command",
     val node_id: String,

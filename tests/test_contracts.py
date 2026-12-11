@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from armor_common import ContractError, validate_radar_event, validate_diagnostic_token_request, validate_diagnostic_token_created, validate_diagnostic_token_info, decode, encode, validate_arm_profile, validate_arming_modes, validate_node_health, validate_alarm_command, validate_alarm_message, validate_alarm_result, validate_alarm_zone_feed, validate_alarm_policy, zone_feed_signature, alarm_state_canonical, alarm_state_signature, validate_device_message, validate_network_orders, validate_server_alert, validate_electrical_command, validate_electrical_message, validate_electrical_result, validate_network_message, validate_node_control_command, validate_node_control_result, validate_node_maintenance, validate_solar_battery_command, validate_solar_battery_result, validate_solar_history_command, validate_solar_history_result, validate_solar_message, validate_topic_and_payload
+from armor_common import ContractError, validate_solar_port_settings_command, validate_solar_port_settings_result, validate_radar_event, validate_diagnostic_token_request, validate_diagnostic_token_created, validate_diagnostic_token_info, decode, encode, validate_arm_profile, validate_arming_modes, validate_node_health, validate_alarm_command, validate_alarm_message, validate_alarm_result, validate_alarm_zone_feed, validate_alarm_policy, zone_feed_signature, alarm_state_canonical, alarm_state_signature, validate_device_message, validate_network_orders, validate_server_alert, validate_electrical_command, validate_electrical_message, validate_electrical_result, validate_network_message, validate_node_control_command, validate_node_control_result, validate_node_maintenance, validate_solar_battery_command, validate_solar_battery_result, validate_solar_history_command, validate_solar_history_result, validate_solar_message, validate_topic_and_payload
 from armor_common.contracts import battery_catalog, battery_expert_line, parse_battery_topic, validate_battery_params
 from armor_common.contracts import parse_control_topic
 from armor_common.contracts import load_schema, parse_alarm_topic, parse_device_topic, parse_electrical_topic, parse_network_topic, parse_solar_topic, parse_topic, validate_payload
@@ -17,6 +17,8 @@ MESSAGE_RULES = {
     "electrical_result": lambda payload: validate_electrical_result(f"armor/electrical/{payload['node_id']}/result", payload),
     "solar_battery_command": lambda payload: validate_solar_battery_command(f"armor/solar/{payload['node_id']}/maintenance/command", payload),
     "solar_battery_result": lambda payload: validate_solar_battery_result(f"armor/solar/{payload['node_id']}/maintenance/result", payload),
+    "solar_port_settings_command": lambda payload: validate_solar_port_settings_command(f"armor/solar/{payload['node_id']}/settings/command", payload),
+    "solar_port_settings_result": lambda payload: validate_solar_port_settings_result(f"armor/solar/{payload['node_id']}/settings/result", payload),
     "solar_history_command": lambda payload: validate_solar_history_command(f"armor/solar/{payload['node_id']}/history/command", payload),
     "solar_history_result": lambda payload: validate_solar_history_result(f"armor/solar/{payload['node_id']}/history/result", payload),
     "node_control_command": lambda payload: validate_node_control_command(f"armor/control/{payload['node_id']}/command", payload),

@@ -55,7 +55,7 @@ NODE_HEALTH_TOPIC_PREFIX = "armor/health/"
 _EXTRA_SCHEMAS = ("alarm_zone_feed", "alarm_policy", "device_state", "server_alert", "network_orders", "node_health", "arm_profile", "arming_modes", "connection_event", "system_event", "connection_client", "daily_summary", "heatmap",
                   "solar_battery_command", "solar_battery_result", "node_control_command", "node_control_result", "node_maintenance", "radar_event",
                   "diagnostic_token_request", "diagnostic_token_created", "diagnostic_token_info", "voice_turn_meta", "voice_turn_result", "ai_observation", "vision_event", "solar_system",
-                  "solar_history_command", "solar_history_result")
+                  "solar_history_command", "solar_history_result", "solar_port_settings_command", "solar_port_settings_result")
 # The events of the perimeter engine of a radar node: armor/radar/{node_id}/events (node -> server, QoS 1, never retained).
 RADAR_EVENT_LEAF = "events"
 # Controlling a node (restart, pause, resume, standby, identify, diagnostics, maintenance): armor/control/{node_id}/command (server -> node), armor/control/all/command (server -> every node, an arm only)
@@ -71,6 +71,8 @@ BATTERY_LEAVES = ("command", "result")
 # The internal history a Pylontech battery keeps (its console's `datalist history`), read only on demand: armor/solar/{node_id}/history/command (server -> node) and .../result
 # (node -> server, in pieces). It only reads.
 HISTORY_LEAVES = ("command", "result")
+# A change of the node's own settings of a battery port (chemistry, nominal voltage, cell limits): armor/solar/{node_id}/settings/command (server -> node) and .../result. Nothing reaches the battery.
+PORT_SETTINGS_LEAVES = ("command", "result")
 _PRIVATE_RANGES = tuple(ipaddress.ip_network(text) for text in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
 _DEVICE_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789-_")
 _NODE_ID_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789-_")
@@ -368,6 +370,40 @@ def validate_solar_battery_command(topic: str, payload: Mapping[str, object]) ->
         raise ContractError(f"a {action} carries {sorted(allowed) or 'nothing more'} and needs {sorted(needs) or 'nothing more'}")
     if action in ("arm", "execute"):
         validate_battery_params(str(payload["op"]), payload.get("params", {}))
+
+
+def parse_port_settings_topic(topic: str, leaf: str) -> str:
+    """The node of armor/solar/{node_id}/settings/{leaf}."""
+    parts = topic.split("/") if isinstance(topic, str) else []
+    if len(parts) != 5 or parts[:2] != ["armor", "solar"] or parts[3] != "settings" or parts[4] != leaf or not parts[2] or not set(parts[2]) <= _DEVICE_CHARS:
+        raise ContractError(f"unsupported port settings topic: expected armor/solar/{{node_id}}/settings/{leaf}")
+    return parts[2]
+
+
+def validate_solar_port_settings_command(topic: str, payload: Mapping[str, object]) -> None:
+    """Validate a change of the settings of a battery port: the topic, the schema, that the node matches and that the cell limits keep their order."""
+    node_id = parse_port_settings_topic(topic, "command")
+    if not isinstance(payload, Mapping):
+        raise ContractError("payload must be an object")
+    if payload.get("node_id") != node_id:
+        raise ContractError("payload node_id must match the topic")
+    validate_payload("solar_port_settings_command", payload)
+    limits = payload.get("cell_limits")
+    if isinstance(limits, Mapping):
+        if not (int(limits["low_alarm_mv"]) <= int(limits["low_warn_mv"]) < int(limits["high_warn_mv"]) <= int(limits["high_alarm_mv"])):
+            raise ContractError("the cell limits are out of order")
+
+
+def validate_solar_port_settings_result(topic: str, payload: Mapping[str, object]) -> None:
+    """Validate a node's answer to a change of port settings: the topic, the schema, that the node matches and that the refusal is none exactly when accepted."""
+    node_id = parse_port_settings_topic(topic, "result")
+    if not isinstance(payload, Mapping):
+        raise ContractError("payload must be an object")
+    if payload.get("node_id") != node_id:
+        raise ContractError("payload node_id must match the topic")
+    validate_payload("solar_port_settings_result", payload)
+    if payload.get("accepted") != (payload.get("refusal") == "none"):
+        raise ContractError("the refusal is none exactly when the change was accepted")
 
 
 def validate_solar_battery_result(topic: str, payload: Mapping[str, object]) -> None:
@@ -1075,6 +1111,8 @@ def validate_message(topic: str, payload: Mapping[str, object]) -> None:
             (validate_solar_battery_command if leaf == "command" else validate_solar_battery_result)(topic, payload)
         elif len(parts) == 5 and parts[3] == "history" and leaf in HISTORY_LEAVES:   # a device named "history" keeps its state topic
             (validate_solar_history_command if leaf == "command" else validate_solar_history_result)(topic, payload)
+        elif len(parts) == 5 and parts[3] == "settings" and leaf in PORT_SETTINGS_LEAVES:
+            (validate_solar_port_settings_command if leaf == "command" else validate_solar_port_settings_result)(topic, payload)
         else:
             validate_solar_message(topic, payload)
     elif family == "electrical":

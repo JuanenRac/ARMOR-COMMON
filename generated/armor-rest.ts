@@ -2760,6 +2760,40 @@ export type PinRefusal = {
 /** Text for a person to read, as the log of a node is */
 export type PlainText = string;
 
+export type PortSettingsLimits = {
+  low_alarm_mv: number;
+  low_warn_mv: number;
+  high_warn_mv: number;
+  high_alarm_mv: number;
+};
+
+export type PortSettingsList = {
+  enabled: boolean;
+  orders: PortSettingsOrder[];
+};
+
+export type PortSettingsOrder = {
+  id: string;
+  node: string;
+  device: string;
+  chemistry: "lfp" | "lto" | "li-ion";
+  nominal_v: number;
+  cell_limits?: PortSettingsLimits;
+  state: "waiting" | "accepted" | "refused" | "no_answer";
+  refusal?: string;
+  restart_needed?: boolean;
+  at_ms: number;
+  by: string;
+};
+
+export type PortSettingsRequest = {
+  node: string;
+  device: string;
+  chemistry: "lfp" | "lto" | "li-ion";
+  nominal_v: 0 | 12 | 24 | 48;
+  cell_limits?: PortSettingsLimits;
+};
+
 export type PostAdminConsoleRunRequest = {
   command: string;
   cwd?: string;

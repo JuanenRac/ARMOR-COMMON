@@ -1,0 +1,91 @@
+{
+ "kind": "solar_port_settings_result",
+ "vectors": [
+  {
+   "name": "accepted",
+   "valid": true,
+   "payload": {
+    "kind": "solar_port_settings_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "accepted": true,
+    "refusal": "none",
+    "restart_needed": true
+   }
+  },
+  {
+   "name": "refused because it is off",
+   "valid": true,
+   "payload": {
+    "kind": "solar_port_settings_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "accepted": false,
+    "refusal": "disabled",
+    "restart_needed": true
+   }
+  },
+  {
+   "name": "accepted with a refusal",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "accepted": true,
+    "refusal": "invalid",
+    "restart_needed": true
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "refused with none",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "accepted": false,
+    "refusal": "none",
+    "restart_needed": true
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "an unknown refusal",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "accepted": false,
+    "refusal": "because",
+    "restart_needed": true
+   }
+  },
+  {
+   "name": "the kind of a command",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9100,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "accepted": true,
+    "refusal": "none",
+    "restart_needed": true
+   }
+  }
+ ]
+}

@@ -956,6 +956,27 @@ paths:
       responses:
         '200': { description: The read, content: { application/json: { schema: { $ref: '#/components/schemas/BatteryHistoryRead' } } } }
         '404': { description: 'unknown_read: no such read', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/solar/port-settings:
+    get:
+      summary: Whether changing the settings of a battery port of a solar node is turned on, and the latest changes asked for, newest first (an administrator)
+      security: [{ admin: [] }]
+      responses:
+        '200': { description: 'enabled and orders (id, node, device, chemistry, nominal_v, cell_limits, state waiting, accepted, refused or no_answer, refusal, restart_needed)', content: { application/json: { schema: { $ref: '#/components/schemas/PortSettingsList' } } } }
+    post:
+      summary: >-
+        Change the chemistry, the nominal voltage and the cell limits of a battery port in the settings of a solar node (an administrator who proved themselves again a moment ago; off unless
+        the security option solar.port_settings is on). The server publishes a `solar_port_settings_command` of the shared contract; the node changes only its own settings, never the battery,
+        and only while its own option allows it. Body: node, device, chemistry (lfp, lto, li-ion), nominal_v (0, 12, 24, 48) and optional cell_limits (low_alarm_mv, low_warn_mv, high_warn_mv, high_alarm_mv).
+      security: [{ admin: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PortSettingsRequest' } } } }
+      responses:
+        '202': { description: 'Sent; the order, waiting for the answer of the node', content: { application/json: { schema: { $ref: '#/components/schemas/PortSettingsOrder' } } } }
+        '400': { description: 'invalid_request: the node, port or values are not right', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '403': { description: 'Not an administrator, the option is off (code port_settings_disabled) or the proof of identity is old (code elevation_required)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '404': { description: 'unknown_device: no battery of that name is reporting', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '409': { description: 'busy: a change of that port is still waiting for its answer', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '429': { description: 'Too many orders', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '503': { description: 'mqtt_unavailable: the broker is not connected', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/solar/battery-ops:
     get:
       summary: The battery operations of the last weeks, newest first, with what was read before and after, the difference and the transcript (an administrator; the service password never appears in any of it)
@@ -4990,6 +5011,44 @@ components:
       properties:
         enabled: { type: boolean, description: 'False unless the server runs with ARMOR_BATTERY_WRITE=1' }
         catalog: { type: object, additionalProperties: true, description: 'The table of ARMOR-COMMON battery_ops.json: ops (id, risk, needs_idle, alarm_ok, atomic, group, params), models, limit_groups, protections, expert_blocked, limits, refusals' }
+    PortSettingsRequest:
+      type: object
+      required: [node, device, chemistry, nominal_v]
+      properties:
+        node: { type: string }
+        device: { type: string }
+        chemistry: { type: string, enum: [lfp, lto, li-ion] }
+        nominal_v: { type: integer, enum: [0, 12, 24, 48] }
+        cell_limits: { $ref: '#/components/schemas/PortSettingsLimits' }
+    PortSettingsLimits:
+      type: object
+      required: [low_alarm_mv, low_warn_mv, high_warn_mv, high_alarm_mv]
+      properties:
+        low_alarm_mv: { type: integer, minimum: 1500, maximum: 4500 }
+        low_warn_mv: { type: integer, minimum: 1500, maximum: 4500 }
+        high_warn_mv: { type: integer, minimum: 1500, maximum: 4500 }
+        high_alarm_mv: { type: integer, minimum: 1500, maximum: 4500 }
+    PortSettingsOrder:
+      type: object
+      required: [id, node, device, chemistry, nominal_v, state, at_ms, by]
+      properties:
+        id: { type: string }
+        node: { type: string }
+        device: { type: string }
+        chemistry: { type: string, enum: [lfp, lto, li-ion] }
+        nominal_v: { type: integer }
+        cell_limits: { $ref: '#/components/schemas/PortSettingsLimits' }
+        state: { type: string, enum: [waiting, accepted, refused, no_answer] }
+        refusal: { type: string }
+        restart_needed: { type: boolean }
+        at_ms: { type: integer }
+        by: { type: string }
+    PortSettingsList:
+      type: object
+      required: [enabled, orders]
+      properties:
+        enabled: { type: boolean }
+        orders: { type: array, items: { $ref: '#/components/schemas/PortSettingsOrder' } }
     BatteryArmRequest:
       type: object
       required: [node, port, op, serial]

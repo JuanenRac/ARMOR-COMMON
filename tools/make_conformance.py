@@ -42,6 +42,21 @@ def channel(**changes):
     return electrical(channels=[dict({"id": "ch1", "domain": "ac"}, **changes)])
 
 
+PORT_LIMITS = {"low_alarm_mv": 2800, "low_warn_mv": 3000, "high_warn_mv": 3550, "high_alarm_mv": 3650}
+
+
+def port_settings(**changes):
+    base = {"kind": "solar_port_settings_command", "node_id": "solar-1", "timestamp_ms": 9000, "command_id": "a1a1a1a112345678", "device": "battery-1", "chemistry": "lfp", "nominal_v": 48}
+    base.update(changes)
+    return base
+
+
+def port_settings_result(**changes):
+    base = {"kind": "solar_port_settings_result", "node_id": "solar-1", "timestamp_ms": 9100, "command_id": "a1a1a1a112345678", "device": "battery-1", "accepted": True, "refusal": "none", "restart_needed": True}
+    base.update(changes)
+    return base
+
+
 def switch(**changes):
     base = {"id": "transfer", "kind": "transfer", "label": "Grid or inverter", "source_a": "grid", "source_b": "inverter", "a_closed": True, "b_closed": False,
             "selected": "a", "wanted": "a", "closing": False, "armed": False, "fault": "none"}
@@ -1051,6 +1066,27 @@ cases: dict[str, list[Any]] = {
         ("an outcome in an armed answer", False, bat_result(outcome="ok"), True),
         ("a staged answer without the bytes", False, bat_without(bat_plain(action="stage", stage="staged"), "op"), True),
         ("more steps done than steps", False, bat_final(steps_done=10, steps_total=9), True),
+    ],
+    "solar_port_settings_command": [
+        ("a chemistry and a nominal voltage", True, port_settings()),
+        ("with its cell limits", True, port_settings(cell_limits=dict(PORT_LIMITS))),
+        ("not said nominal voltage", True, port_settings(chemistry="li-ion", nominal_v=0)),
+        ("an unknown chemistry", False, port_settings(chemistry="nimh")),
+        ("a nominal voltage of 36", False, port_settings(nominal_v=36)),
+        ("no chemistry", False, {k: v for k, v in port_settings().items() if k != "chemistry"}),
+        ("limits out of order", False, port_settings(cell_limits=dict(PORT_LIMITS, low_warn_mv=3600)), True),
+        ("a limit too low", False, port_settings(cell_limits=dict(PORT_LIMITS, low_alarm_mv=100))),
+        ("a limit missing", False, port_settings(cell_limits={"low_alarm_mv": 2800})),
+        ("a member of a battery write", False, port_settings(op="set_time")),
+        ("the kind of a result", False, port_settings(kind="solar_port_settings_result")),
+    ],
+    "solar_port_settings_result": [
+        ("accepted", True, port_settings_result()),
+        ("refused because it is off", True, port_settings_result(accepted=False, refusal="disabled")),
+        ("accepted with a refusal", False, port_settings_result(refusal="invalid"), True),
+        ("refused with none", False, port_settings_result(accepted=False), True),
+        ("an unknown refusal", False, port_settings_result(accepted=False, refusal="because")),
+        ("the kind of a command", False, port_settings_result(kind="solar_port_settings_command")),
     ],
     "solar_history_command": [
         ("the newest points", True, history_command()),

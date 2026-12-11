@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://armor.local/schemas/solar-port-settings-command-0.1.0.json",
+  "title": "A.R.M.O.R. change of the settings of a battery port of a solar node",
+  "description": "Changes the node's OWN settings of one battery port (the chemistry of its cells, the nominal voltage of the pack and the cell limits it judges them by), the same that its web panel edits. Published by the server to armor/solar/{node_id}/settings/command (never retained). Nothing is ever sent to the battery. The node takes it only while its setting security.remote_port_settings is on (off by default) and answers on armor/solar/{node_id}/settings/result.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "node_id",
+    "timestamp_ms",
+    "command_id",
+    "device",
+    "chemistry",
+    "nominal_v"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "solar_port_settings_command"
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "device": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "description": "The name of the battery port, as in the topic of its readings."
+    },
+    "chemistry": {
+      "type": "string",
+      "enum": [
+        "lfp",
+        "lto",
+        "li-ion"
+      ]
+    },
+    "nominal_v": {
+      "type": "integer",
+      "enum": [
+        0,
+        12,
+        24,
+        48
+      ],
+      "description": "The nominal voltage of the pack; 0: not said."
+    },
+    "cell_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "low_alarm_mv",
+        "low_warn_mv",
+        "high_warn_mv",
+        "high_alarm_mv"
+      ],
+      "properties": {
+        "low_alarm_mv": {
+          "type": "integer",
+          "minimum": 1500,
+          "maximum": 4500
+        },
+        "low_warn_mv": {
+          "type": "integer",
+          "minimum": 1500,
+          "maximum": 4500
+        },
+        "high_warn_mv": {
+          "type": "integer",
+          "minimum": 1500,
+          "maximum": 4500
+        },
+        "high_alarm_mv": {
+          "type": "integer",
+          "minimum": 1500,
+          "maximum": 4500
+        }
+      },
+      "description": "The cell limits in millivolts, in order: low alarm not above low warning, low warning below high warning, high warning not above high alarm. Left out: those the port has, or the usual ones of the new chemistry when the chemistry changes."
+    }
+  }
+}

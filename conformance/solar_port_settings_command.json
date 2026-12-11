@@ -1,0 +1,170 @@
+{
+ "kind": "solar_port_settings_command",
+ "vectors": [
+  {
+   "name": "a chemistry and a nominal voltage",
+   "valid": true,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "chemistry": "lfp",
+    "nominal_v": 48
+   }
+  },
+  {
+   "name": "with its cell limits",
+   "valid": true,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "chemistry": "lfp",
+    "nominal_v": 48,
+    "cell_limits": {
+     "low_alarm_mv": 2800,
+     "low_warn_mv": 3000,
+     "high_warn_mv": 3550,
+     "high_alarm_mv": 3650
+    }
+   }
+  },
+  {
+   "name": "not said nominal voltage",
+   "valid": true,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "chemistry": "li-ion",
+    "nominal_v": 0
+   }
+  },
+  {
+   "name": "an unknown chemistry",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "chemistry": "nimh",
+    "nominal_v": 48
+   }
+  },
+  {
+   "name": "a nominal voltage of 36",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "chemistry": "lfp",
+    "nominal_v": 36
+   }
+  },
+  {
+   "name": "no chemistry",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "nominal_v": 48
+   }
+  },
+  {
+   "name": "limits out of order",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "chemistry": "lfp",
+    "nominal_v": 48,
+    "cell_limits": {
+     "low_alarm_mv": 2800,
+     "low_warn_mv": 3600,
+     "high_warn_mv": 3550,
+     "high_alarm_mv": 3650
+    }
+   },
+   "schema_valid": true
+  },
+  {
+   "name": "a limit too low",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "chemistry": "lfp",
+    "nominal_v": 48,
+    "cell_limits": {
+     "low_alarm_mv": 100,
+     "low_warn_mv": 3000,
+     "high_warn_mv": 3550,
+     "high_alarm_mv": 3650
+    }
+   }
+  },
+  {
+   "name": "a limit missing",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "chemistry": "lfp",
+    "nominal_v": 48,
+    "cell_limits": {
+     "low_alarm_mv": 2800
+    }
+   }
+  },
+  {
+   "name": "a member of a battery write",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_command",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "chemistry": "lfp",
+    "nominal_v": 48,
+    "op": "set_time"
+   }
+  },
+  {
+   "name": "the kind of a result",
+   "valid": false,
+   "payload": {
+    "kind": "solar_port_settings_result",
+    "node_id": "solar-1",
+    "timestamp_ms": 9000,
+    "command_id": "a1a1a1a112345678",
+    "device": "battery-1",
+    "chemistry": "lfp",
+    "nominal_v": 48
+   }
+  }
+ ]
+}
