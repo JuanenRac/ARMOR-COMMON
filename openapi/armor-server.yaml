@@ -1966,6 +1966,16 @@ paths:
         '200': { description: The version restored and the ones archived, content: { application/json: { schema: { $ref: '#/components/schemas/FirmwareStoreMoved' } } } }
         '404': { description: Unknown package, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '409': { description: 'It is older than all the ones held and the places are full (older_than_retained)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/admin/firmware/store/{id}/download:
+    get:
+      summary: Download the image of a version held, with X-Armor-Sha256, X-Armor-Signature and X-Armor-Version (an administrator, with the login of the person; each download is written in the audit trail); the server reads the package again and checks its SHA-256 and its signature before giving it out, so that a client can send it to a node or to the solar screen from the store and not only from files kept by hand
+      security: [{ admin: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, description: 'type:board:version' } }]
+      responses:
+        '200': { description: The image (application/octet-stream), content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+        '403': { description: 'The store is off (firmware_store_disabled)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '404': { description: Unknown package, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '500': { description: 'The package is unreadable, does not match its SHA-256 or its signature any more (package_unreadable, package_corrupt, package_bad_signature): nothing is sent', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/firmware/store/check:
     get:
       summary: 'A node or the solar screen asks, only when it is told to, whether there is a version newer than the one it runs for its type and board; it only says so, it installs nothing. The node speaks with its own token (never the shared one) and says its id in node_id'
