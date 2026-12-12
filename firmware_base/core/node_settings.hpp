@@ -19,6 +19,7 @@
 #include "mqtt_tls.hpp"
 #include "net_text.hpp"
 #include "node_id.hpp"
+#include "store_check.hpp"
 
 namespace armor::config {
 
@@ -154,6 +155,8 @@ struct NodeSettings {
   // How long the node waits before it tries a lost Wi-Fi network or a lost broker again (core/backoff.hpp): the wait doubles from the first value to the ceiling, scattered by up to the percent given.
   // The defaults are the waits the firmware has always used (1 s growing to 30 s for the Wi-Fi, to 60 s for the broker, 20 % scatter).
   int retry_wifi_first_ms = 1000, retry_wifi_max_ms = 30000, retry_mqtt_first_ms = 1000, retry_mqtt_max_ms = 60000, retry_scatter_percent = 20;
+  // The question to the server's store of firmware packages ("firmware_store": the switch, off by default, the address of the server and the node's token; see core/store_check.hpp).
+  store_check::Setup firmware_store;
 };
 
 inline const char* to_text(WifiSecurity v) {
@@ -379,6 +382,7 @@ inline void node_read(const json::Value& document, NodeSettings& s, Problems& pr
     read_int(*retry, "mqtt_max_ms", s.retry_mqtt_max_ms, 200, 600000, "retry.mqtt_max_ms", problems);
     read_int(*retry, "scatter_percent", s.retry_scatter_percent, 0, 90, "retry.scatter_percent", problems);
   }
+  store_check::read_setup(document, s.firmware_store, [&](const std::string& path, const char* code) { bad(problems, path, code); });
 }
 
 // ---- checking -------------------------------------------------------------------------------------------------------------------
@@ -449,7 +453,7 @@ inline void node_validate(const NodeSettings& s, Problems& problems) {
       if (s.mqtt.backup[i].enabled && !broker_uri_is_valid(s.mqtt.backup[i].uri)) bad(problems, base + "uri", s.mqtt.backup[i].uri.empty() ? "required" : "invalid");
     }
   }
-
+  store_check::check_setup(s.firmware_store, [&](const std::string& path, const char* code) { bad(problems, path, code); });
 }
 
 // ---- writing --------------------------------------------------------------------------------------------------------------------
@@ -502,6 +506,7 @@ inline void node_write_tail(json::Writer& w, const NodeSettings& s, bool secrets
   w.key("security").begin_object().field("seal_secrets", s.seal_secrets).field("ota_check_board", s.ota_check_board).field("ota_require_board_mark", s.ota_require_board_mark).field("ota_require_sig", s.ota_require_sig).field("sensitive_lock", s.sensitive_lock).field("control_require_sig", s.control_require_sig).field("ota_invalidate_rejected", s.ota_invalidate_rejected).end_object();
   w.key("improv").begin_object().field("mode", to_text(s.improv)).end_object();
   w.key("retry").begin_object().field("wifi_first_ms", s.retry_wifi_first_ms).field("wifi_max_ms", s.retry_wifi_max_ms).field("mqtt_first_ms", s.retry_mqtt_first_ms).field("mqtt_max_ms", s.retry_mqtt_max_ms).field("scatter_percent", s.retry_scatter_percent).end_object();
+  store_check::write_setup(w, s.firmware_store, secrets);
 }
 
 }  // namespace armor::config
