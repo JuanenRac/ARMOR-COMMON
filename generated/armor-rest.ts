@@ -2731,6 +2731,32 @@ export type PanelBatteryOperation = {
   armed_until?: string;
 };
 
+/** The `solar_service_command` a wall screen built (kind, timestamp_ms and by are read and left out; the account that signed in is the one written in the audit trail) */
+export type PanelServiceCommand = {
+  kind?: "solar_service_command";
+  node_id: string;
+  timestamp_ms?: number;
+  /** The screen makes one for each order; one that was taken before is not sent again */
+  command_id?: string;
+  by?: string;
+  device: string;
+  op: "start" | "step" | "answer" | "extend" | "close" | "cancel";
+  session_id?: string;
+  case?: "short" | "long" | "swap" | "add" | "move_out" | "move_in";
+  link_session_id?: string;
+  expected_minutes?: number;
+  battery?: ServiceBattery;
+  position?: number;
+  bridge?: boolean;
+  origin?: "screen";
+  to?: "group_off" | "removed" | "rewired" | "group_on" | "verifying";
+  answer?: "keep_waiting" | "leave_retired" | "new_battery" | "missing_battery" | "accept_voltage" | "check_cable";
+  serial?: string;
+  serial_source?: "qr";
+  add_minutes?: number;
+  reason?: string;
+};
+
 export type PanelSolar = {
   devices: PanelSolarDevice[];
   /** Devices beyond the first 32 */
@@ -3674,6 +3700,8 @@ export type SecuritySettings = {
   "solar.battery_write"?: boolean;
   /** An administrator may upload one signed file that updates the programs of this machine without GitHub; it is checked first, nothing is installed until asked, and a service that is not well afterwards takes everything back. Off, the default: the routes answer 403 update_bundle_disabled. ARMOR_UPDATE_BUNDLE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
   "admin.update_bundle"?: boolean;
+  /** BENCH MODE: a firmware file uploaded to the server may go to the nodes without the signature of a release (an image of a release, or an upload with its .sig2 file, is taken whatever this says). Off, the default: an upload without the signature is refused (upload_no_signature). ARMOR_FIRMWARE_UNSIGNED_UPLOADS=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
+  "admin.firmware_unsigned_bench"?: boolean;
   /** This machine offers the Android apps it holds to the apps on the local network, and an administrator may upload an APK. Off, the default: no app is offered and the upload, download and removal routes answer 403 app_updates_disabled. ARMOR_APP_UPDATES=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
   "admin.app_updates"?: boolean;
   /** Studio and the phone may ask the maintenance agent to update the programs of this machine (a preview first, then the project typed again and a signed release). Off, the default: the routes answer 403 machine_update_disabled. ARMOR_CM5_UPDATE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
