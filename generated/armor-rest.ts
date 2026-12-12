@@ -3567,6 +3567,53 @@ export type Rules = {
   }[];
 };
 
+export type ScreenPushJob = {
+  id: string;
+  panel_id: string;
+  store_id: string;
+  /** The version being sent */
+  version: string;
+  state: "checking" | "signing_in" | "uploading" | "restarting" | "done" | "failed";
+  /** Milliseconds since 1970 */
+  started: number;
+  finished?: number;
+  version_before?: string;
+  version_after?: string;
+  error?: string;
+  /** The screen came back with the version it had; it went back to its previous slot by itself */
+  rolled_back?: boolean;
+  /** Bytes handed to the screen so far */
+  sent?: number;
+  /** Bytes of the image */
+  total: number;
+  progress: number;
+};
+
+export type ScreenPushRequest = {
+  /** The id of a registered node panel over https whose certificate an administrator trusted (the screen) */
+  panel_id: string;
+  /** The id of a package of the store of type solar-hmi (type:board:version) */
+  store_id: string;
+  /** The account of the screen's own web access */
+  panel_user: string;
+  /** Its password: printable ASCII, sent once to the screen and never kept */
+  panel_password: string;
+};
+
+export type ScreenPushScreen = {
+  id: string;
+  address: string;
+  label?: string;
+};
+
+export type ScreenPushState = {
+  enabled: boolean;
+  store_enabled?: boolean;
+  busy?: boolean;
+  screens?: ScreenPushScreen[];
+  latest?: ScreenPushJob;
+};
+
 /** The security options an administrator sets in Studio. The default of each is the way the server always behaved. nodes.nvs_encryption secrets = the alarm nodes keep the secrets they store (passwords, token, keys) encrypted in their flash (told in the policy message; off by default; no eFuse is burned). alarm.disarm_pin never = no PIN is asked to disarm or silence a siren (the duress PIN is untouched), if_set = asked of a user who has one, always = asked of everybody and a user without one cannot disarm (ARMOR_DISARM_PIN=required fixes it to always and wins over the setting). voice.silence_confirmation is sent to the voice service with every turn (header X-Armor-Policy). alarm.config_hash, server.zone_feed, server.zone_feed_signature and alarm.disarm_pin (left out of the message while it is if_set) reach the panels as the policy message (armor/alarm/{node_id}/policy). server.alarm_state_signature on makes the server publish a signed copy of every alarm state it hears (seq and sig of alarm.schema.json) for readers that must know who sent a state, such as the safety zones of a HYDRA-UMC cell; the key is a file of the server, never shown or stored here. media.rtsp_proxy off puts the camera login in the command line of FFmpeg, visible to every user of the machine. voice.multipart_turn on lets the wall panel send a spoken turn as multipart/form-data with the audio as raw bytes (off: only the older raw request is taken and a multipart one is answered 415). network.login_secure_only on keeps the login stored for a device of the network from a node whose request did not come over TLS or from the machine of the server (off by default: any request of the node). panel.live_events on lets the wall panel listen to the WebSocket /api/v1/panel/events instead of asking the summary every few seconds (off: the panels on it are closed with 4403 and ask as before). client.device_lock is what the phone app asks of its user with the lock of the phone (fingerprint, face or the phone PIN): user = the switches of the app decide, sensitive = also before arming, disarming and unlocking, always = also to open the app; it can only raise what the person chose, and a phone without any lock is never shut out. client.trusted_devices on lets a phone register a key pair that stays in it (POST /api/v1/devices/trust) and renew its session by signing a challenge, for client.trusted_session_h hours (1 to 720, default 72), instead of typing the password and the code again; off (the default) answers 404 on those routes. voice.turn_max_bytes and voice.reply_audio_max_bytes are the most audio of a spoken turn and the most spoken answer handed back in the binary form, in bytes (the environment of the server is where they start) */
 export type SecuritySettings = {
   "alarm.disarm_pin"?: "never" | "if_set" | "always";
@@ -3700,6 +3747,8 @@ export type SecuritySettings = {
   "solar.battery_write"?: boolean;
   /** An administrator may upload one signed file that updates the programs of this machine without GitHub; it is checked first, nothing is installed until asked, and a service that is not well afterwards takes everything back. Off, the default: the routes answer 403 update_bundle_disabled. ARMOR_UPDATE_BUNDLE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
   "admin.update_bundle"?: boolean;
+  /** An administrator may order this server to send a package of the firmware store to the solar screen over HTTPS pinned to the certificate trusted for its panel (POST /api/v1/admin/firmware/screen-push); the screen has to allow it too and the store has to be on. Off, the default: the route answers 403 firmware_screen_push_disabled. ARMOR_FIRMWARE_SCREEN_PUSH=1 is only where it starts. */
+  "admin.firmware_screen_push"?: boolean;
   /** BENCH MODE: a firmware file uploaded to the server may go to the nodes without the signature of a release (an image of a release, or an upload with its .sig2 file, is taken whatever this says). Off, the default: an upload without the signature is refused (upload_no_signature). ARMOR_FIRMWARE_UNSIGNED_UPLOADS=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
   "admin.firmware_unsigned_bench"?: boolean;
   /** This machine offers the Android apps it holds to the apps on the local network, and an administrator may upload an APK. Off, the default: no app is offered and the upload, download and removal routes answer 403 app_updates_disabled. ARMOR_APP_UPDATES=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */

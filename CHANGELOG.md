@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The HTTP contract has the order to send a package of the firmware store to the solar screen from the server:** `GET` and `POST /api/v1/admin/firmware/screen-push` and `GET /api/v1/admin/firmware/screen-push/{id}` (an administrator; the server signs in to the screen with the account and password of the job, hands it the image over HTTPS pinned to the certificate trusted for its panel and waits for the new version, so the browser makes no call to the screen), with the schemas `ScreenPushRequest`, `ScreenPushJob`, `ScreenPushScreen` and `ScreenPushState`, and the security option `admin.firmware_screen_push` (off by default). The generated types are updated.
+
 ## [0.8.2.6] - Firmware store, battery service mode and wall screen contracts
 
 - **The HTTP contract has the download of a package of the firmware store for an administrator:** `GET /api/v1/admin/firmware/store/{id}/download` gives the image with `X-Armor-Sha256`, `X-Armor-Signature` and `X-Armor-Version`; only an administrator may ask, each download is audited, and the server checks the SHA-256 and the signature again before giving the bytes out (`package_corrupt` and `package_bad_signature` answer 500 and nothing is sent). A client can push a version from the store and not only from files kept by hand.

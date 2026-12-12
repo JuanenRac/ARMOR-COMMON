@@ -1976,6 +1976,33 @@ paths:
         '403': { description: 'The store is off (firmware_store_disabled)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '404': { description: Unknown package, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '500': { description: 'The package is unreadable, does not match its SHA-256 or its signature any more (package_unreadable, package_corrupt, package_bad_signature): nothing is sent', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/admin/firmware/screen-push:
+    get:
+      summary: Whether the order to send a package of the store to the solar screen is on, which screens it can reach (registered panels over https whose certificate was trusted) and the last job (an administrator)
+      security: [{ admin: [] }]
+      responses:
+        '200': { description: '{ enabled: false } while the option admin.firmware_screen_push is off', content: { application/json: { schema: { $ref: '#/components/schemas/ScreenPushState' } } } }
+    post:
+      summary: Send a package of the store of the solar screen to the screen, from this server, over HTTPS pinned to the certificate trusted for its panel (no call from the browser, so no CORS). An administrator who has just proved themselves again from outside the house. The login of the screen is used for the job only, never kept or written in the audit trail. Starts a job
+      security: [{ admin: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ScreenPushRequest' } } }
+      responses:
+        '202': { description: 'The job started: { id }', content: { application/json: { schema: { type: object, required: [id], properties: { id: { type: string } } } } } }
+        '403': { description: 'The option is off (firmware_screen_push_disabled), the store is off (firmware_store_disabled) or the proof of identity is needed (elevation_required)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '404': { description: Unknown package (unknown_package), content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '409': { description: 'A job is running (job_running) or the panel is not over https with its certificate trusted (panel_not_pinned)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '422': { description: 'Not a package of the screen (wrong_image_kind), a size the screen does not take (bad_size), no login (no_panel_login), a password a header cannot carry (password_not_sendable) or an unknown panel (unknown_panel)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '500': { description: 'The package is unreadable, corrupt or no longer matches its signature: nothing is sent', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/admin/firmware/screen-push/{id}:
+    get:
+      summary: How a job of sending firmware to the solar screen is going (checking, signing_in, uploading, restarting, done or failed; the error is the code the screen gave or screen_unreachable, screen_certificate_changed, not_newer, not_a_screen, screen_went_back, screen_not_back) (an administrator)
+      security: [{ admin: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: The job, content: { application/json: { schema: { $ref: '#/components/schemas/ScreenPushJob' } } } }
+        '404': { description: Unknown job (unknown_job), content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/firmware/store/check:
     get:
       summary: 'A node or the solar screen asks, only when it is told to, whether there is a version newer than the one it runs for its type and board; it only says so, it installs nothing. The node speaks with its own token (never the shared one) and says its id in node_id'
@@ -4281,6 +4308,7 @@ components:
         nodes.ingest_strict: { type: boolean, default: false, description: 'The shared ingest token is no longer accepted by the routes the nodes speak to: each node has to hold its own token (derived from the shared one). Off, the default, so boards already in the field keep working; ingest_shared_token_nodes lists the nodes that still used the shared token. ARMOR_INGEST_STRICT=1 is where it starts. Turning it off again lowers security and asks for a new proof of identity.' }
         solar.battery_write: { type: boolean, default: false, description: 'This server may order a gateway node to write to a Pylontech battery (clock, counters, limits, outputs, serial number, firmware). Off, the default: the battery-ops routes answer 403 battery_write_disabled. ARMOR_BATTERY_WRITE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity.' }
         admin.update_bundle: { type: boolean, default: false, description: 'An administrator may upload one signed file that updates the programs of this machine without GitHub; it is checked first, nothing is installed until asked, and a service that is not well afterwards takes everything back. Off, the default: the routes answer 403 update_bundle_disabled. ARMOR_UPDATE_BUNDLE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity.' }
+        admin.firmware_screen_push: { type: boolean, default: false, description: 'An administrator may order this server to send a package of the firmware store to the solar screen over HTTPS pinned to the certificate trusted for its panel (POST /api/v1/admin/firmware/screen-push); the screen has to allow it too and the store has to be on. Off, the default: the route answers 403 firmware_screen_push_disabled. ARMOR_FIRMWARE_SCREEN_PUSH=1 is only where it starts.' }
         admin.firmware_unsigned_bench: { type: boolean, default: false, description: 'BENCH MODE: a firmware file uploaded to the server may go to the nodes without the signature of a release (an image of a release, or an upload with its .sig2 file, is taken whatever this says). Off, the default: an upload without the signature is refused (upload_no_signature). ARMOR_FIRMWARE_UNSIGNED_UPLOADS=1 is where it starts. Turning it on lowers security and asks for a new proof of identity.' }
         admin.app_updates: { type: boolean, default: false, description: 'This machine offers the Android apps it holds to the apps on the local network, and an administrator may upload an APK. Off, the default: no app is offered and the upload, download and removal routes answer 403 app_updates_disabled. ARMOR_APP_UPDATES=1 is where it starts. Turning it on lowers security and asks for a new proof of identity.' }
         admin.cm5_update: { type: boolean, default: false, description: 'Studio and the phone may ask the maintenance agent to update the programs of this machine (a preview first, then the project typed again and a signed release). Off, the default: the routes answer 403 machine_update_disabled. ARMOR_CM5_UPDATE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity.' }
@@ -6672,6 +6700,48 @@ components:
         signed: { type: boolean, enum: [true] }
         uploaded_at: { type: string }
         signature: { type: string }
+    ScreenPushRequest:
+      type: object
+      required: [panel_id, store_id, panel_user, panel_password]
+      properties:
+        panel_id: { type: string, description: 'The id of a registered node panel over https whose certificate an administrator trusted (the screen)' }
+        store_id: { type: string, description: 'The id of a package of the store of type solar-hmi (type:board:version)' }
+        panel_user: { type: string, maxLength: 64, description: The account of the screen's own web access }
+        panel_password: { type: string, maxLength: 128, description: 'Its password: printable ASCII, sent once to the screen and never kept' }
+    ScreenPushJob:
+      type: object
+      required: [id, panel_id, store_id, version, state, started, total, progress]
+      properties:
+        id: { type: string }
+        panel_id: { type: string }
+        store_id: { type: string }
+        version: { type: string, description: The version being sent }
+        state: { type: string, enum: [checking, signing_in, uploading, restarting, done, failed] }
+        started: { type: integer, description: 'Milliseconds since 1970' }
+        finished: { type: integer }
+        version_before: { type: string }
+        version_after: { type: string }
+        error: { type: string }
+        rolled_back: { type: boolean, description: 'The screen came back with the version it had; it went back to its previous slot by itself' }
+        sent: { type: integer, description: Bytes handed to the screen so far }
+        total: { type: integer, description: Bytes of the image }
+        progress: { type: integer, minimum: 0, maximum: 100 }
+    ScreenPushScreen:
+      type: object
+      required: [id, address]
+      properties:
+        id: { type: string }
+        address: { type: string }
+        label: { type: string }
+    ScreenPushState:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+        store_enabled: { type: boolean }
+        busy: { type: boolean }
+        screens: { type: array, items: { $ref: '#/components/schemas/ScreenPushScreen' } }
+        latest: { $ref: '#/components/schemas/ScreenPushJob' }
     FirmwareStoreCheck:
       type: object
       required: [enabled, update_available]
