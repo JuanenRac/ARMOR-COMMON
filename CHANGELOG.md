@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Four battery protocols over Modbus RTU in the shared catalogue:** `pace-modbus`, `daly-modbus`, `jk-modbus` (each selected with the port variant `modbus`) and `seplos-v3` (variant `v3`), reading only, verified with the simulator only. No message changes.
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
 
 - **The HTTP contract has the firmware a solar screen takes from the server:** `GET /api/v1/panel/firmware` and `GET /api/v1/panel/firmware/image`, read only, for the account of a wall panel while the security option `panel.firmware` (off by default) and the firmware store are on.
