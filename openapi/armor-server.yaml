@@ -1314,6 +1314,35 @@ paths:
       responses:
         '200': { description: The links as kept, content: { application/json: { schema: { $ref: '#/components/schemas/ZoneLinks' } } } }
         '400': { description: 'A link is malformed, repeated or has an unknown field', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/notices:
+    get:
+      summary: The notice settings of the server (the minimum level that is told, the grouping of repeated alarms, the level of each kind) with the default level of every kind and the minimum of the caller
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: The settings, content: { application/json: { schema: { $ref: '#/components/schemas/NoticeSettings' } } } }
+    put:
+      summary: Change the notice settings (an administrator; audited). Only the fields given change; `levels` replaces the whole list of changed levels
+      security: [{ admin: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PutNoticesRequest' } } } }
+      responses:
+        '200': { description: The settings as they stand now, content: { application/json: { schema: { $ref: '#/components/schemas/NoticeSettings' } } } }
+        '400': { description: 'A value is out of range or a field is unknown', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '403': { description: Not an administrator, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/notices/me:
+    get:
+      summary: Your own minimum level for the notices of your phones, the one of the server and the one that applies
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: The minimum, content: { application/json: { schema: { $ref: '#/components/schemas/NoticeMine' } } } }
+        '403': { description: A service token has no person, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+    put:
+      summary: Raise or lower the minimum level of your own phones, or go back to the one of the server (null)
+      security: [{ studio: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PutNoticesMeRequest' } } } }
+      responses:
+        '200': { description: The minimum as it stands now, content: { application/json: { schema: { $ref: '#/components/schemas/NoticeMine' } } } }
+        '400': { description: Not a level from 1 to 10 nor null, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '401': { description: Not signed in, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
   /api/v1/push/status:
     get:
       summary: Whether push to the phones through Firebase is on (it is only when the installation has its own service account) and how many phones are registered ({ enabled, devices })
@@ -2014,7 +2043,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/ScreenPushRequest' } } }
       responses:
-        '202': { description: 'The job started: { id }', content: { application/json: { schema: { type: object, required: [id], properties: { id: { type: string } } } } } }
+        '202': { description: 'The job started: { id }', content: { application/json: { schema: { $ref: '#/components/schemas/ScreenPushStarted' } } } }
         '403': { description: 'The option is off (firmware_screen_push_disabled), the store is off (firmware_store_disabled) or the proof of identity is needed (elevation_required)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '404': { description: Unknown package (unknown_package), content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '409': { description: 'A job is running (job_running) or the panel is not over https with its certificate trusted (panel_not_pinned)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
@@ -3995,6 +4024,7 @@ components:
         detail: { type: object, additionalProperties: { type: [string, number, boolean] }, description: Plain facts a person needs to act on it }
         silent: { type: boolean, enum: [true], description: A duress disarm; only an administrator sees it }
         acknowledged_unverified: { type: boolean, enum: [true] }
+        level: { type: integer, minimum: 1, maximum: 10, description: 'The notice level when the alarm was raised, 10 the most serious; absent on alarms kept from before there were levels' }
         false_alarm: { type: boolean, description: 'A person said it was a false alarm (true) or that it was not (false); absent: nobody said, and the summary of a day infers it from the disarm that ended an intrusion alarm' }
         false_alarm_by: { type: string, maxLength: 60, description: 'Who said so (an account name)' }
         quiet: { type: string, enum: [new, known, silenced], description: 'Battery alarms only. The alarm must not call for attention (no sound, voice, pop-up, blinking or red), only a discreet mark: new (a problem not told before, or one that got worse), known (the same problem again) or silenced (the battery was silenced). Absent: announced as any alarm' }
@@ -6837,6 +6867,42 @@ components:
       properties:
         id: { type: string }
         state: { type: string }
+    NoticeSettings:
+      type: object
+      required: [min_level, group_window_s, group_max_level, levels, defaults, mine]
+      properties:
+        min_level: { type: integer, minimum: 1, maximum: 10, description: 'Notices under this level are not sent to the phones or the other places (critical alarms, duress, panic and escalations always are)' }
+        group_window_s: { type: integer, minimum: 0, maximum: 3600, description: 'Repeated alarms of this many seconds are told as one summary (0: each on its own)' }
+        group_max_level: { type: integer, minimum: 0, maximum: 10, description: 'Only alarms up to this level are grouped' }
+        levels: { type: object, additionalProperties: { type: integer, minimum: 1, maximum: 10 }, description: 'The levels an administrator changed, by alarm code, by message kind (alert.raised) or network_port_opened.high for a risky port' }
+        defaults: { type: object, additionalProperties: { type: integer, minimum: 1, maximum: 10 }, description: The level of each of those without any change }
+        mine: { $ref: '#/components/schemas/NoticeMine' }
+    NoticeMine:
+      type: object
+      required: [min_level, server_min_level, effective_min_level]
+      properties:
+        min_level: { type: [integer, 'null'], minimum: 1, maximum: 10, description: 'Your own minimum, null when you follow the server' }
+        server_min_level: { type: integer, minimum: 1, maximum: 10 }
+        effective_min_level: { type: integer, minimum: 1, maximum: 10 }
+    PutNoticesRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        min_level: { type: integer, minimum: 1, maximum: 10 }
+        group_window_s: { type: integer, minimum: 0, maximum: 3600 }
+        group_max_level: { type: integer, minimum: 0, maximum: 10 }
+        levels: { type: object, additionalProperties: { type: integer, minimum: 1, maximum: 10 } }
+    PutNoticesMeRequest:
+      type: object
+      required: [min_level]
+      additionalProperties: false
+      properties:
+        min_level: { type: [integer, 'null'], minimum: 1, maximum: 10 }
+    ScreenPushStarted:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
     NotificationChannels:
       type: object
       required: [webhook, mqtt, telegram, homeassistant, language]
@@ -7362,7 +7428,11 @@ components:
         severity: { type: string, enum: [critical, high, warning] }
         source_type: { type: string }
         field: { type: string }
-        quiet: { type: string, enum: [known, silenced], description: 'A raised battery alarm that must not be announced (no notification): the same problem again, or a silenced battery. Absent: announced as any alarm. A fault of the battery management system never carries it' }
+        quiet: { type: string, enum: [known, silenced], description: 'A raised battery alarm that must not be announced (no notification): the same problem again, or a silenced battery. Absent: announced as any alarm. A fault of the battery management system never carries it. An event held back by the notice settings carries silenced too, so that a client that does not know the levels stays quiet' }
+        level: { type: integer, minimum: 1, maximum: 10, description: 'The notice level of an alarm, alert, node or camera event that would be told, 10 the most serious' }
+        held: { type: string, enum: [level, muted, grouped], description: 'Why the server did not tell this event at once: level (under the minimum of the server; a client with a lower minimum of its own may still say it), muted (the device was silenced; no client says it) or grouped (it is part of a summary that follows; no client says it)' }
+        count: { type: integer, minimum: 1, description: 'A summary event only: how many alarms it stands for' }
+        devices: { type: integer, minimum: 1, description: 'A summary event only: how many devices they came from' }
     ConnectionEvent: { $ref: '../src/armor_common/schemas/connection_event.schema.json' }
     SystemEvent: { $ref: '../src/armor_common/schemas/system_event.schema.json' }
     ConnectionClient: { $ref: '../src/armor_common/schemas/connection_client.schema.json' }
@@ -7446,7 +7516,7 @@ components:
     PostPushUnregisterRequest: { type: object, properties: { token: { type: string } } }
     PutAlarmProfilesRequest: { type: object, required: [profiles], properties: { revision: { type: integer }, profiles: { type: array, maxItems: 8, items: { $ref: '../src/armor_common/schemas/arm_profile.schema.json' } } } }
     PostAlarmCommandRequest: { type: object, required: [node, action], properties: { pin: { type: string }, node: { type: string }, action: { type: string, enum: [arm, disarm, silence] }, mode: { type: string, enum: [away, stay] }, force: { type: boolean }, profile: { type: string, description: 'The id of an arming profile (GET /api/v1/alarm/profiles); only on an arm. Its base is the mode, which may then be left out. The server puts the whole profile inside the command to the node, and only a node whose state says arm_profiles: true is sent one.' } } }
-    PutNetworkDevicesIdRequest: { type: object, properties: { name: { type: string, maxLength: 48 }, notes: { type: string, maxLength: 300 }, trusted: { type: boolean }, kind: { type: string } } }
+    PutNetworkDevicesIdRequest: { type: object, properties: { name: { type: string, maxLength: 48 }, notes: { type: string, maxLength: 300 }, trusted: { type: boolean }, kind: { type: string }, mute_ports: { type: boolean, description: 'No notice for the ports this device opens (an administrator; only a device marked as known, and unmarking it ends the mute)' } } }
     PutNetworkDevicesIdLoginRequest: { type: object, required: [user, password], properties: { user: { type: string, maxLength: 64 }, password: { type: string, maxLength: 128 } } }
     PutNetworkDesignRequest: { type: object, required: [revision, network], properties: { revision: { type: integer }, network: { type: object } } }
     PutAlarmDesignRequest: { type: object, required: [revision, alarm_design], properties: { revision: { type: integer }, alarm_design: { type: object } } }

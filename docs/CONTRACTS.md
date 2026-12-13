@@ -271,6 +271,20 @@ Two reads for administrators and operators, each behind its own security option,
 
 An alarm (`alarm.raised`, `alarm.escalated`) carries a stable `code`; what a person reads for it is one table, `src/armor_common/alarm_codes.json`, with the sentence of every code in the eight languages (`en`, `es`, `de`, `fr`, `it`, `ja`, `zh`, `pt`). The server uses it for the messages it sends out (chat, push, Home Assistant) and a test compares its copy with this file; a console may keep its own text, but a code that is not in the table is a code nobody has described, and `tests/test_alarm_codes.py` keeps the table whole (every language, no empty sentence). A new code is added here first.
 
+## Notice levels
+
+Everything that is told to people has a **level from 1 to 10** (10 the most serious), in the table `src/armor_common/notice_levels.json`. A notice under the minimum level (5 as delivered) is still raised, kept and shown in the history and on the screens; it is only not sent to the phones and to the other places the alarms go. Critical alarms, the duress PIN, the panic button and escalations are told whatever the minimum.
+
+| Level | What it is | Examples |
+|---|---|---|
+| 9-10 | Somebody inside, fire or gas | intrusion, a door opened while armed, smoke, carbon monoxide, the siren sounding |
+| 7-8 | A part of the protection is lost, or a battery is in danger | a node or camera not answering, tamper, a battery fault, two machines for one address |
+| 5-6 | Something to look at today | a new device on the network, a risky port opened (6), the internet down |
+| 3-4 | Worth knowing, usually routine | a normal port opened (3), a slow line, a worn battery |
+| 1-2 | Housekeeping | a weak Wi-Fi signal |
+
+The server keeps the minimum, the grouping of repeated alarms (by default 60 seconds, for levels up to 7, told as one `alarm.summary` message) and the levels an administrator changed (`PUT /api/v1/notices`); each person may raise or lower the minimum of their own phones (`PUT /api/v1/notices/me`); a device of the network marked as known can be silenced for the ports it opens (`mute_ports`). A history event held back carries `held` (`level`, `muted` or `grouped`) and `quiet: silenced`, so a client that does not know the levels stays quiet.
+
 ### The labels of the facts of an alarm
 
 An alarm carries `detail`, a flat object of plain facts (`device`, `ip`, `port`, `arming_mode`, `panel_answers`...). The label of every fact a person reads is one table, `src/armor_common/alarm_facts.json`, in the eight languages, keyed by the fact without a prefix. A console shows the label in the language of the person; a fact that is not in the table is shown with its key and its value as they come, and an alarm is never hidden because a fact is unknown. `tests/test_alarm_facts.py` keeps the table whole. The same file holds, under `help`, what an alarm code means and what to check (keyed by the code, in the eight languages) for the codes that have such a text: a console shows it in the detail of the alarm, and a code without one shows nothing. A new fact or help text is added here first.

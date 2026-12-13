@@ -28,7 +28,8 @@
         "alarm.escalated",
         "automation.notify",
         "login.remote",
-        "alert.test"
+        "alert.test",
+        "alarm.summary"
       ]
     },
     "at": {
@@ -104,6 +105,22 @@
     "silent": {
       "type": "boolean",
       "const": true
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "The notice level of the message, 10 the most serious (notice_levels.json)"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "alarm.summary only: how many alarms this one message stands for"
+    },
+    "devices": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "alarm.summary only: how many different devices or sources they came from"
     },
     "automation": {
       "type": "string",

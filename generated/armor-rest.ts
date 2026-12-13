@@ -223,6 +223,8 @@ export type Alarm = {
   /** A duress disarm; only an administrator sees it */
   silent?: true;
   acknowledged_unverified?: true;
+  /** The notice level when the alarm was raised, 10 the most serious; absent on alarms kept from before there were levels */
+  level?: number;
   /** A person said it was a false alarm (true) or that it was not (false); absent: nobody said, and the summary of a day infers it from the disarm that ended an intrusion alarm */
   false_alarm?: boolean;
   /** Who said so (an account name) */
@@ -421,8 +423,16 @@ export type ArmorEvent = {
   severity?: "critical" | "high" | "warning";
   source_type?: string;
   field?: string;
-  /** A raised battery alarm that must not be announced (no notification): the same problem again, or a silenced battery. Absent: announced as any alarm. A fault of the battery management system never carries it */
+  /** A raised battery alarm that must not be announced (no notification): the same problem again, or a silenced battery. Absent: announced as any alarm. A fault of the battery management system never carries it. An event held back by the notice settings carries silenced too, so that a client that does not know the levels stays quiet */
   quiet?: "known" | "silenced";
+  /** The notice level of an alarm, alert, node or camera event that would be told, 10 the most serious */
+  level?: number;
+  /** Why the server did not tell this event at once: level (under the minimum of the server; a client with a lower minimum of its own may still say it), muted (the device was silenced; no client says it) or grouped (it is part of a summary that follows; no client says it) */
+  held?: "level" | "muted" | "grouped";
+  /** A summary event only: how many alarms it stands for */
+  count?: number;
+  /** A summary event only: how many devices they came from */
+  devices?: number;
   [key: string]: unknown;
 };
 
@@ -2654,6 +2664,31 @@ export type NodeToken = {
   command_key?: string;
 };
 
+export type NoticeMine = {
+  /** Your own minimum, null when you follow the server */
+  min_level: number | null;
+  server_min_level: number;
+  effective_min_level: number;
+};
+
+export type NoticeSettings = {
+  /** Notices under this level are not sent to the phones or the other places (critical alarms, duress, panic and escalations always are) */
+  min_level: number;
+  /** Repeated alarms of this many seconds are told as one summary (0: each on its own) */
+  group_window_s: number;
+  /** Only alarms up to this level are grouped */
+  group_max_level: number;
+  /** The levels an administrator changed, by alarm code, by message kind (alert.raised) or network_port_opened.high for a risky port */
+  levels: {
+    [key: string]: number;
+  };
+  /** The level of each of those without any change */
+  defaults: {
+    [key: string]: number;
+  };
+  mine: NoticeMine;
+};
+
 export type NotificationChannels = {
   /** Whether the signed webhook is set up */
   webhook: boolean;
@@ -3449,6 +3484,21 @@ export type PutNetworkDevicesIdRequest = {
   notes?: string;
   trusted?: boolean;
   kind?: string;
+  /** No notice for the ports this device opens (an administrator; only a device marked as known, and unmarking it ends the mute) */
+  mute_ports?: boolean;
+};
+
+export type PutNoticesMeRequest = {
+  min_level: number | null;
+};
+
+export type PutNoticesRequest = {
+  min_level?: number;
+  group_window_s?: number;
+  group_max_level?: number;
+  levels?: {
+    [key: string]: number;
+  };
 };
 
 export type PutPreferencesRequest = {
@@ -3616,6 +3666,10 @@ export type ScreenPushScreen = {
   id: string;
   address: string;
   label?: string;
+};
+
+export type ScreenPushStarted = {
+  id: string;
 };
 
 export type ScreenPushState = {

@@ -39,6 +39,83 @@
    }
   },
   {
+   "name": "an alarm with its level",
+   "valid": true,
+   "payload": {
+    "service": "armor-server",
+    "event": "alarm.raised",
+    "at": "1970-01-01T00:00:00.000Z",
+    "mode": "armed",
+    "alarm_id": "a1",
+    "severity": "critical",
+    "code": "smoke",
+    "device_id": "smoke-1",
+    "level": 10
+   }
+  },
+  {
+   "name": "a summary of repeated alarms",
+   "valid": true,
+   "payload": {
+    "service": "armor-server",
+    "event": "alarm.summary",
+    "at": "1970-01-01T00:00:00.000Z",
+    "mode": "armed",
+    "alarm_id": "a5",
+    "severity": "high",
+    "code": "network_port_opened",
+    "network_id": "net-1/aa:bb:cc:dd:ee:ff",
+    "level": 6,
+    "count": 8,
+    "devices": 5
+   }
+  },
+  {
+   "name": "a level over ten",
+   "valid": false,
+   "payload": {
+    "service": "armor-server",
+    "event": "alarm.raised",
+    "at": "1970-01-01T00:00:00.000Z",
+    "mode": "armed",
+    "alarm_id": "a1",
+    "severity": "critical",
+    "code": "smoke",
+    "device_id": "smoke-1",
+    "level": 11
+   }
+  },
+  {
+   "name": "a level of zero",
+   "valid": false,
+   "payload": {
+    "service": "armor-server",
+    "event": "alarm.raised",
+    "at": "1970-01-01T00:00:00.000Z",
+    "mode": "armed",
+    "alarm_id": "a1",
+    "severity": "critical",
+    "code": "smoke",
+    "device_id": "smoke-1",
+    "level": 0
+   }
+  },
+  {
+   "name": "a summary of nothing",
+   "valid": false,
+   "payload": {
+    "service": "armor-server",
+    "event": "alarm.summary",
+    "at": "1970-01-01T00:00:00.000Z",
+    "mode": "armed",
+    "alarm_id": "a1",
+    "severity": "critical",
+    "code": "smoke",
+    "device_id": "smoke-1",
+    "count": 0
+   }
+  },
+  {
    "name": "a test",
    "valid": true,
    "payload": {
