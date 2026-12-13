@@ -2731,6 +2731,18 @@ export type PanelBatteryOperation = {
   armed_until?: string;
 };
 
+export type PanelFirmware = {
+  enabled: boolean;
+  update_available: boolean;
+  latest?: {
+    version: string;
+    size: number;
+    sha256: string;
+    /** Of the manifest armor-fw/1|project|board|version|sha256 with the key of the releases */
+    signature: string;
+  };
+};
+
 /** The `solar_service_command` a wall screen built (kind, timestamp_ms and by are read and left out; the account that signed in is the one written in the audit trail) */
 export type PanelServiceCommand = {
   kind?: "solar_service_command";
@@ -3721,6 +3733,8 @@ export type SecuritySettings = {
   "panel.preflight"?: boolean;
   /** The account of a wall panel may read a still picture of a camera (GET /api/v1/cameras/{id}/snapshot), at most one every two seconds for each camera. Off: it answers 403. */
   "panel.camera_view"?: boolean;
+  /** The account of a wall panel may ask the firmware store for a newer version of the solar screen and download it, read only (GET /api/v1/panel/firmware and /image; the store has to be on too). Off: it answers 403. Turning it on lowers security and asks for a new proof of identity. */
+  "panel.firmware"?: boolean;
   /** The account of a wall panel may read the solar equipment cut down for a small screen (GET /api/v1/panel/solar and below). Off: it answers 403. */
   "panel.solar"?: boolean;
   /** The account of a wall panel may reset the statistics counters of a battery or clear its errors (fault_clear, after it has read the battery again several times), and nothing else, with its PIN at every step, while solar.battery_write is on too. Firmware and battery settings stay in Studio. Off: it answers 403. */
