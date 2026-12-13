@@ -283,7 +283,7 @@ Everything that is told to people has a **level from 1 to 10** (10 the most seri
 | 3-4 | Worth knowing, usually routine | a normal port opened (3), a slow line, a worn battery |
 | 1-2 | Housekeeping | a weak Wi-Fi signal |
 
-The server keeps the minimum, the grouping of repeated alarms (by default 60 seconds, for levels up to 7, told as one `alarm.summary` message) and the levels an administrator changed (`PUT /api/v1/notices`); each person may raise or lower the minimum of their own phones (`PUT /api/v1/notices/me`); a device of the network marked as known can be silenced for the ports it opens (`mute_ports`). A history event held back carries `held` (`level`, `muted` or `grouped`) and `quiet: silenced`, so a client that does not know the levels stays quiet.
+The server keeps the minimum, the grouping of repeated alarms (by default 60 seconds, for levels up to 6, told as one `alarm.summary` message) and the levels an administrator changed (`PUT /api/v1/notices`); each person may raise or lower the minimum of their own phones (`PUT /api/v1/notices/me`); a device of the network marked as known can be silenced for the ports it opens (`mute_ports`). A history event held back carries `held` (`level`, `muted` or `grouped`) and `quiet: silenced`, so a client that does not know the levels stays quiet.
 
 ### The labels of the facts of an alarm
 

@@ -3,7 +3,7 @@
   "_doc": "The notice level (1 to 10, 10 the most serious) of everything A.R.M.O.R. tells people. A notice under the minimum level is still raised, kept and shown in the history and on the screens; it is only not sent to the phones and to the other places the alarms go. Levels by band: 9-10 somebody inside, fire or gas; 7-8 a part of the protection is lost or a battery is in danger; 5-6 something to look at today; 3-4 worth knowing, usually routine; 1-2 housekeeping. Critical alarms, the duress PIN, the panic button and escalations are told whatever the minimum.",
   "default_min_level": 5,
   "default_group_window_s": 60,
-  "default_group_max_level": 7,
+  "default_group_max_level": 6,
   "always_codes": ["duress_disarm", "panic"],
   "groups": {
     "ports": ["network_port_opened", "network_risky_port"]
