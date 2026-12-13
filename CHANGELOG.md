@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.2.7] - Notice levels, Modbus battery protocols and the solar screen firmware routes
+
 - **Notices have a level from 1 to 10 and a minimum that is told:** the table `notice_levels.json` gives a level to every alarm code and message (10 the most serious; a normal open port 3, a risky one 6, an intruder or smoke 9 to 10) with the default minimum 5 and the grouping of repeated alarms. The HTTP contract has `GET`/`PUT /api/v1/notices` (an administrator) and `GET`/`PUT /api/v1/notices/me` (each person's own phones), the `level` of an alarm, the `level`, `held`, `count` and `devices` of a history event and `mute_ports` of a network device; the message of the server has `level`, and the new message `alarm.summary` (`count`, `devices`) stands for a burst of repeated alarms. The generated files follow.
 - The README files were regenerated: the figures and the descriptions follow the code.
 - **Four battery protocols over Modbus RTU in the shared catalogue:** `pace-modbus`, `daly-modbus`, `jk-modbus` (each selected with the port variant `modbus`) and `seplos-v3` (variant `v3`), reading only, verified with the simulator only. No message changes.
