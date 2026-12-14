@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Figures of the repository structure refreshed.
+
 - **The shared firmware base can install an image that does not come from GitHub:** `github_update` takes the image from the ARMOR server or from the microSD card, with the same checks as every update. Only the panel uses it.
 
 ## [0.8.2.7] - Notice levels, Modbus battery protocols and the solar screen firmware routes
