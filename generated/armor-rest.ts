@@ -3771,6 +3771,8 @@ export type SecuritySettings = {
   /** The wall panel may send short chunks of audio to the voice gateway to hear its wake word (on this machine; off - the route answers 403 and nothing is passed on) */
   "voice.wake_word"?: boolean;
   "voice.panic_phrase"?: boolean;
+  /** Disarming by voice asks for a PIN. Off: a spoken disarm with its spoken yes is enough (wall panel, phone, Studio). On: the panel says to use the screen and a written or spoken command needs the PIN of the signed-in user. alarm.disarm_pin always keeps asking whatever this says */
+  "voice.disarm_pin_required"?: boolean;
   /** The hidden gesture of the apps (POST /api/v1/alarm/panic-gesture) raises the silent duress alarm. Off: the route answers 404 and the apps do not offer the gesture. */
   "client.panic_gesture"?: boolean;
   "voice.panic_cooldown_s"?: number;

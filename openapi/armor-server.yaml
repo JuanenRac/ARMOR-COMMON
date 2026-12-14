@@ -4341,6 +4341,7 @@ components:
         voice.mobile_turn: { type: boolean, default: false, description: 'A phone of a signed-in operator or administrator may speak to the voice gateway through POST /api/v1/voice/mobile-turn. Turning it on lowers the security.' }
         voice.wake_word: { type: boolean, default: false, description: The wall panel may send short chunks of audio to the voice gateway to hear its wake word (on this machine; off - the route answers 403 and nothing is passed on) }
         voice.panic_phrase: { type: boolean, default: false }
+        voice.disarm_pin_required: { type: boolean, default: false, description: 'Disarming by voice asks for a PIN. Off: a spoken disarm with its spoken yes is enough (wall panel, phone, Studio). On: the panel says to use the screen and a written or spoken command needs the PIN of the signed-in user. alarm.disarm_pin always keeps asking whatever this says' }
         client.panic_gesture: { type: boolean, default: false, description: 'The hidden gesture of the apps (POST /api/v1/alarm/panic-gesture) raises the silent duress alarm. Off: the route answers 404 and the apps do not offer the gesture.' }
         voice.panic_cooldown_s: { type: integer, minimum: 10, maximum: 3600, default: 60 }
         admin.acl_relays: { type: boolean, default: false, description: Studio may ask the admin agent to open or close the two switches of the broker rules that no install turns on (off - the routes answer 403 - each change also needs two confirmations and the one-time code of the authenticator) }

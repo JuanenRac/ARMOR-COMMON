@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The contract has the switch that asks for a PIN to disarm by voice:** the security option `voice.disarm_pin_required` (off by default) and the field `panel_disarm` of the policy a spoken turn carries to the voice gateway.
 - Figures of the repository structure refreshed.
 
 - **The shared firmware base can install an image that does not come from GitHub:** `github_update` takes the image from the ARMOR server or from the microSD card, with the same checks as every update. Only the panel uses it.
