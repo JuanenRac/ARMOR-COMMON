@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The lint step passes again:** the Pylontech hardware generator no longer nests a quote inside an f-string (a syntax error before Python 3.12) and a test pairs its list with `strict=False`.
+- **The partition table of the nodes has two application slots of 5 MB (were 3 MB) and room to grow:** `firmware_base/partitions.csv` is now settings store 128 KB at 0x9000, `otadata` 0x29000, `phy_init` 0x2b000, `nvs_keys` 0x2c000, core dump 256 KB at 0x30000, `ota_0` 0x70000 and `ota_1` 0x570000 (5 MB each, on a 0x10000 boundary), and a data reserve `storage` (0xa70000, 5.5 MB, not mounted) that fills the 16 MB flash. ARMOR-NODE-RADAR is now a target of the file like the other three nodes. The offsets move, so the first installation of this table is by cable with the whole image (boot loader, table and application) on an erased flash, after saving the settings with `config/export` and importing them again afterwards; a node that keeps the old table still takes an update over the air as long as the image fits its smaller slot.
+- **The largest firmware image is the size of the slot, read at run time:** `github_update` no longer carries the slot size as a constant (only a safety cap of 8 MB for what a server may announce) and answers `image_too_big_for_slot` when the image is bigger than the slot it would be written to, before the slot is erased; the panel upload of each node does the same. The guard `check_save_paths.py` fails on a fixed limit, on a missing `image_too_big_for_slot` and on a partition table that overlaps, leaves the flash, misaligns an application or has a slot under 5 MB (`tests/test_task_safety_check.py` covers each case). The core dump served to an administrator may be as large as its 256 KB partition.
+
 - **The contract has the switch that asks for a PIN to disarm by voice:** the security option `voice.disarm_pin_required` (off by default) and the field `panel_disarm` of the policy a spoken turn carries to the voice gateway.
 - Figures of the repository structure refreshed.
 

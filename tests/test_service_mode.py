@@ -38,7 +38,7 @@ class ServicePhasesTest(unittest.TestCase):
             path = case["path"]
             self.assertLess(path.index("group_off"), path.index("group_on"), name)
             self.assertEqual(path[-1], "closed", name)
-            for old, new in zip(path, path[1:]):
+            for old, new in zip(path, path[1:], strict=False):
                 self.assertTrue(service_transition_allowed(old, new), f"{name}: {old} -> {new}")
 
     def test_cases_end_only_as_the_contract_says(self):

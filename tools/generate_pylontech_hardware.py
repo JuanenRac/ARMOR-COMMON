@@ -117,8 +117,9 @@ def render(data: dict) -> str:
     for model in data["models"]:
         revisions = " ".join(model["revisions"])
         by_revision = "".join(f"{rev}={board};" for rev, board in model["boards"].items() if rev)
+        by_part = "".join(f"{rev}={part};" for rev, part in model.get("parts", {}).items())
         for name in model["names"]:
-            lines.append(f"  {{{cpp_text(name)}, {family_index[model['family']]}, {cpp_text(model['boards'][''])}, {cpp_text(revisions)}, {cpp_text(by_revision)}, {cpp_text(model.get('chip', ''))}, {cpp_text(''.join(f"{rev}={part};" for rev, part in model.get('parts', {}).items()))}}},")
+            lines.append(f"  {{{cpp_text(name)}, {family_index[model['family']]}, {cpp_text(model['boards'][''])}, {cpp_text(revisions)}, {cpp_text(by_revision)}, {cpp_text(model.get('chip', ''))}, {cpp_text(by_part)}}},")
     lines += ["};", ""]
     lines += LOGIC.splitlines()
     lines += ["", "}  // namespace armor::solar::hardware", ""]
