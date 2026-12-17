@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The coverage floor also runs when the HTTP contract or the manifest changes:** the tests compare `openapi/armor-server.yaml` with the version of `armor.project.json`, but the workflow only started on a change of `src/`, `tools/` or `tests/`, so a stale contract left it red until an unrelated push. Both files are now in its path filter. The floor itself is unchanged.
+
 - **The HTTP contract carries the version of this repository again:** `info.version` of `openapi/armor-server.yaml` was left at the previous version, which the contract test refuses.
 
 - **The HTTP contract has the battery alarms of a solar screen:** `GET /api/v1/panel/solar/notices` (read only, the same guard as `GET /api/v1/panel/solar`, so the account of a wall panel reads it only while `panel.solar` is on) answers the schemas `PanelSolarNotices` and `PanelSolarNotice`: at most 32 notices with their code, severity, level, source, module, whether they were acknowledged and whether they are new, known or silenced, plus how many are open and how many are not listed.
