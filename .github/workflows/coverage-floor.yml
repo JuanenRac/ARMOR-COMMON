@@ -13,6 +13,8 @@ on:
       - "src/**"
       - "tools/**"
       - "tests/**"
+      - "openapi/**"
+      - "armor.project.json"
       - "docs/coverage_threshold.json"
       - ".github/workflows/coverage-floor.yml"
   workflow_dispatch:
