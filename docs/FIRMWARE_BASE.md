@@ -103,3 +103,23 @@ The page of the panel is shared by the five nodes. In the Overview cards (Hardwa
 ## The rescue network of a wrong fixed address
 
 `core/gateway_rescue.hpp` (the rule, no hardware: when to open, when to close, who the panel lets in), `main/gateway_rescue.hpp` and `main/gateway_rescue.cpp` are shared by the five nodes. A node with a fixed address that gets no answer from its gateway (a ping, the gateway's answer to an address request, or its connection to the broker) for `system.gateway_rescue_after_s` seconds (120 to 3600, 300 by default) opens its set-up Wi-Fi network (with its password, never an open one) beside what it has, so the address can be corrected; nothing is erased. It closes after a few answered rounds in a row, and never under a firmware upload. The switch `system.gateway_rescue` is on by default and is a setting of each node (its own configuration file and panel); the node hands the shared code a `gatewayrescue::Config` (its set-up network and four plain functions: has an address, another access point is up, the broker is connected, an upload is running). The rules are tested in `tests/test_base.cpp`. It has not run on a board.
+
+## The partition table
+
+`partitions.csv` is shared by the four ESP32-S3 nodes (alarm, electrical, radar and solar; the touch screens have their own). It fills the 16 MB flash and nothing overlaps:
+
+| Name | Type | Offset | Size | Use |
+| --- | --- | --- | --- | --- |
+| boot loader, table | | 0x0, 0x8000 | | written by the build |
+| `nvs` | data | 0x9000 | 0x20000 (128 KB) | the settings of the node |
+| `otadata` | data | 0x29000 | 0x2000 | which slot starts, and whether it is confirmed |
+| `phy_init` | data | 0x2b000 | 0x1000 | radio calibration |
+| `nvs_keys` | data | 0x2c000 | 0x1000 | the key that seals the secrets (empty on a new flash: the node makes one when it first needs it) |
+| `coredump` | data | 0x30000 | 0x40000 (256 KB) | the last crash |
+| `ota_0` | app | 0x70000 | 0x500000 (5 MB) | slot A |
+| `ota_1` | app | 0x570000 | 0x500000 (5 MB) | slot B |
+| `storage` | data (spiffs) | 0xa70000 | 0x590000 (5.5 MB) | reserve, not mounted by any code |
+
+The applications sit on a 0x10000 boundary. The code never assumes the size of a slot: `github_update` and the upload of the panel read it from `esp_ota_get_next_update_partition()->size` (with a safety cap of 8 MB for what a server announces) and answer `image_too_big_for_slot` before the slot is erased. `tests/check_save_paths.py` checks the table (overlap, boundary, flash end, two slots of at least 5 MB) and that no fixed limit comes back.
+
+The offsets of the first table (3 MB slots) are not the same, so a node changes to this table only by cable: save the settings (`config/export` of the panel), erase the flash, write the complete image (boot loader, table and application: `armor-<kind>-<version>-<board>-complete.bin` at address 0) and import the settings again. An update over the air cannot move the table; a node that still has the old one keeps working and refuses, with `image_too_big_for_slot`, an image that does not fit its 3 MB slots.

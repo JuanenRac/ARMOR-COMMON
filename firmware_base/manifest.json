@@ -440,6 +440,7 @@
       "targets": {
         "ARMOR-NODE-SOLAR": "partitions.csv",
         "ARMOR-NODE-ELECTRICAL": "partitions.csv",
+        "ARMOR-NODE-RADAR": "partitions.csv",
         "ARMOR-NODE-ALARM": "partitions.csv"
       }
     },

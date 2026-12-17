@@ -171,13 +171,24 @@ bool needs_restart(const config::Settings& before, const config::Settings& after
 }
 """
 GOOD_CLOCK = "void start(const config::Settings& settings) {\n  set_zone(settings.time.zone);\n}\nvoid set_zone(const std::string& zone) {}\n"
+GOOD_TABLE = (
+    "# Name, Type, SubType, Offset, Size, Flags\n"
+    "nvs,        data, nvs,      0x9000,   0x20000,\n"
+    "otadata,    data, ota,      0x29000,  0x2000,\n"
+    "phy_init,   data, phy,      0x2b000,  0x1000,\n"
+    "nvs_keys,   data, nvs_keys, 0x2c000,  0x1000,\n"
+    "coredump,   data, coredump, 0x30000,  0x40000,\n"
+    "ota_0,      app,  ota_0,    0x70000,  0x500000,\n"
+    "ota_1,      app,  ota_1,    0x570000, 0x500000,\n"
+    "storage,    data, spiffs,   0xa70000, 0x590000,\n"
+)
 GOOD_FILES = {
     "main/api_shared.cpp": GOOD_API, "main/clock_sync.cpp": GOOD_CLOCK, "main/web_server.cpp": "send_ok(r, restart_required);\nint restart_required;\n",
     "panel/text.js": '  savedRestart: ["a", "b", "c", "d", "e", "f", "g", "h"],\n', "panel/app.js": "restart_required savedRestart reboot()",
     "main/node_store.cpp": "bool ok = config::load_stored(text, first, loaded, dropped);\n",
     "main/improv_serial.cpp": 'const std::string document = "{\\"uplink\\":\\"wifi\\"}"; bool joined = network::status().sta_connected;\n',
-    "main/github_update.cpp": 'constexpr std::size_t kMaxFirmware = 0x300000;\nif (newer && url.empty()) { result.error = "no_asset_for_board"; }\n',
-    "partitions.csv": "ota_0,      app,  ota_0,    0x20000,  0x300000,\nota_1,      app,  ota_1,    0x320000, 0x300000,\n",
+    "main/github_update.cpp": 'constexpr std::size_t kFirmwareSafetyCap = 0x800000;\nif (total > target->size) { result.error = "image_too_big_for_slot"; }\nif (newer && url.empty()) { result.error = "no_asset_for_board"; }\n',
+    "partitions.csv": GOOD_TABLE,
 }
 
 
@@ -210,12 +221,25 @@ class SavePathsTest(unittest.TestCase):
         cases = {
             "main/node_store.cpp": ("bool ok = config::load(text, first, loaded);\n", "load_stored"),
             "main/improv_serial.cpp": ('const std::string document = "{\\"sta\\":{}}"; bool joined = network::status().sta_connected;\n', "uplink wifi"),
-            "main/github_update.cpp": ("constexpr std::size_t kMaxFirmware = 0x300000;\n", "no_asset_for_board"),
+            "main/github_update.cpp": ("constexpr std::size_t kFirmwareSafetyCap = 0x800000;\n", "no_asset_for_board"),
         }
         for name, (text, word) in cases.items():
             self.assertTrue(any(word in problem for problem in self.check(dict(GOOD_FILES, **{name: text}))), name)
-        too_big = dict(GOOD_FILES, **{"main/github_update.cpp": GOOD_FILES["main/github_update.cpp"].replace("0x300000", "0x400000")})
-        self.assertTrue(any("kMaxFirmware" in problem for problem in self.check(too_big)))
+        fixed = dict(GOOD_FILES, **{"main/github_update.cpp": GOOD_FILES["main/github_update.cpp"] + "constexpr std::size_t kMaxFirmware = 0x500000;\n"})
+        self.assertTrue(any("kMaxFirmware" in problem for problem in self.check(fixed)))
+        no_answer = dict(GOOD_FILES, **{"main/github_update.cpp": GOOD_FILES["main/github_update.cpp"].replace("image_too_big_for_slot", "bad_size")})
+        self.assertTrue(any("image_too_big_for_slot" in problem for problem in self.check(no_answer)))
+        upload = "esp_err_t post_ota(httpd_req_t* r) {}\n"
+        self.assertTrue(any("main/web_server.cpp" in problem for problem in self.check(dict(GOOD_FILES, **{"main/web_server.cpp": GOOD_FILES["main/web_server.cpp"] + upload}))))
+        self.assertEqual(self.check(dict(GOOD_FILES, **{"main/web_server.cpp": GOOD_FILES["main/web_server.cpp"] + upload + 'if (total > target->size) send_error(r, 413, "image_too_big_for_slot");\n'})), [])
+
+        def with_table(table: str) -> list[str]:
+            return self.check(dict(GOOD_FILES, **{"partitions.csv": table}))
+        self.assertTrue(any("overlaps" in p for p in with_table(GOOD_TABLE.replace("0x570000", "0x560000"))))
+        self.assertTrue(any("0x10000 boundary" in p for p in with_table(GOOD_TABLE.replace("0x70000,  0x500000", "0x78000,  0x500000").replace("0x570000", "0x578000"))))
+        self.assertTrue(any("outside the flash" in p for p in with_table(GOOD_TABLE.replace("0x590000", "0x600000"))))
+        self.assertTrue(any("5 MB" in p for p in with_table(GOOD_TABLE.replace("ota_1,      app,  ota_1,    0x570000, 0x500000,\n", ""))))
+        self.assertTrue(any("5 MB" in p for p in with_table(GOOD_TABLE.replace("0x570000, 0x500000", "0x570000, 0x300000"))))
         never_joined = dict(GOOD_FILES, **{"main/improv_serial.cpp": GOOD_FILES["main/improv_serial.cpp"].replace("sta_connected", "has_ip")})
         self.assertTrue(any("provisioned" in problem for problem in self.check(never_joined)))
 
