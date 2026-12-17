@@ -1705,11 +1705,11 @@ paths:
   /api/v1/panel/solar/notices:
     get:
       summary: >-
-        The open battery alarms for a small screen, read only (a list and how many there are; nothing here acknowledges, silences or changes a notice). The account of a wall panel reads it only while the option
+        The battery alarms whose cause has not ended, for a small screen, read only (a list and how many there are; nothing here acknowledges, silences or changes a notice). The account of a wall panel reads it only while the option
         panel.solar is on. Each notice says whether it is new, known or silenced, as the battery notice settings decide, so that a screen can keep a known or silenced one discreet
       security: [{ operator: [] }]
       responses:
-        '200': { description: 'The open battery alarms, the most serious first, at most 32', content: { application/json: { schema: { $ref: '#/components/schemas/PanelSolarNotices' } } } }
+        '200': { description: 'The battery alarms whose cause has not ended, the most serious first, at most 32', content: { application/json: { schema: { $ref: '#/components/schemas/PanelSolarNotices' } } } }
         '403': { description: 'The option panel.solar is off for the account of a wall panel', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/panel/solar/battery-ops:
     post:
@@ -6362,7 +6362,7 @@ components:
       required: [notices, count, omitted]
       properties:
         notices: { type: array, maxItems: 32, items: { $ref: '#/components/schemas/PanelSolarNotice' } }
-        count: { type: integer, description: 'How many battery alarms are open (the ones listed and the omitted)' }
+        count: { type: integer, description: 'How many battery alarms have a cause that has not ended (the ones listed and the omitted)' }
         omitted: { type: integer, description: 'Open notices beyond the first 32' }
     PanelBatteryArmRequest:
       type: object

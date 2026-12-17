@@ -2878,7 +2878,7 @@ export type PanelSolarNotice = {
 
 export type PanelSolarNotices = {
   notices: PanelSolarNotice[];
-  /** How many battery alarms are open (the ones listed and the omitted) */
+  /** How many battery alarms have a cause that has not ended (the ones listed and the omitted) */
   count: number;
   /** Open notices beyond the first 32 */
   omitted: number;
