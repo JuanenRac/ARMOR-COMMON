@@ -2861,6 +2861,29 @@ export type PanelSolarHistory = {
   }[];
 };
 
+export type PanelSolarNotice = {
+  id: string;
+  /** A stable code the screen translates (solar_battery_low, solar_cells_unbalanced, solar_battery_hot ...) */
+  code: string;
+  severity: "critical" | "high" | "warning";
+  level?: number;
+  source: AlarmSource;
+  /** The battery module it is about, when it is about one */
+  module?: number;
+  raised_at: string;
+  acknowledged: boolean;
+  /** new: not told before or worse; known: the same problem again; silenced: the battery was silenced or its group is in service. In the mode classic every notice is new */
+  quiet: "new" | "known" | "silenced";
+};
+
+export type PanelSolarNotices = {
+  notices: PanelSolarNotice[];
+  /** How many battery alarms have a cause that has not ended (the ones listed and the omitted) */
+  count: number;
+  /** Open notices beyond the first 32 */
+  omitted: number;
+};
+
 export type PanelSolarTotals = {
   inverters: number;
   batteries: number;

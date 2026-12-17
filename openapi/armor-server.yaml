@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: A.R.M.O.R. Server API
-  version: 0.8.2.6
+  version: 0.8.2.7
   description: >-
     The HTTP surface of ARMOR-SERVER. Message bodies reference the JSON Schemas
     published in src/armor_common/schemas, which are the single source of truth.
@@ -1702,6 +1702,15 @@ paths:
         '200': { description: 'The points', content: { application/json: { schema: { $ref: '#/components/schemas/PanelSolarHistory' } } } }
         '400': { description: 'invalid_request', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '404': { description: 'unknown_device', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/panel/solar/notices:
+    get:
+      summary: >-
+        The battery alarms whose cause has not ended, for a small screen, read only (a list and how many there are; nothing here acknowledges, silences or changes a notice). The account of a wall panel reads it only while the option
+        panel.solar is on. Each notice says whether it is new, known or silenced, as the battery notice settings decide, so that a screen can keep a known or silenced one discreet
+      security: [{ operator: [] }]
+      responses:
+        '200': { description: 'The battery alarms whose cause has not ended, the most serious first, at most 32', content: { application/json: { schema: { $ref: '#/components/schemas/PanelSolarNotices' } } } }
+        '403': { description: 'The option panel.solar is off for the account of a wall panel', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/panel/solar/battery-ops:
     post:
       summary: >-
@@ -6335,6 +6344,26 @@ components:
         retention_days: { type: integer }
         step_s: { type: integer, description: 'When present, every sample is the mean of the numbers recorded in a step of this many seconds (t is the start of the step); a step with nothing recorded is left out' }
         samples: { type: array, maxItems: 192, items: { type: object, required: [t], additionalProperties: true, properties: { t: { type: integer } } } }
+    PanelSolarNotice:
+      type: object
+      required: [id, code, severity, source, raised_at, acknowledged, quiet]
+      properties:
+        id: { type: string }
+        code: { type: string, description: 'A stable code the screen translates (solar_battery_low, solar_cells_unbalanced, solar_battery_hot ...)' }
+        severity: { type: string, enum: [critical, high, warning] }
+        level: { type: integer, minimum: 1, maximum: 10 }
+        source: { $ref: '#/components/schemas/AlarmSource' }
+        module: { type: integer, minimum: 1, maximum: 32, description: 'The battery module it is about, when it is about one' }
+        raised_at: { type: string, format: date-time }
+        acknowledged: { type: boolean }
+        quiet: { type: string, enum: [new, known, silenced], description: 'new: not told before or worse; known: the same problem again; silenced: the battery was silenced or its group is in service. In the mode classic every notice is new' }
+    PanelSolarNotices:
+      type: object
+      required: [notices, count, omitted]
+      properties:
+        notices: { type: array, maxItems: 32, items: { $ref: '#/components/schemas/PanelSolarNotice' } }
+        count: { type: integer, description: 'How many battery alarms have a cause that has not ended (the ones listed and the omitted)' }
+        omitted: { type: integer, description: 'Open notices beyond the first 32' }
     PanelBatteryArmRequest:
       type: object
       required: [node, port, serial, pin]
