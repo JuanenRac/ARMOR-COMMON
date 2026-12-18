@@ -1,0 +1,78 @@
+# =============================================================================
+# A.R.M.O.R. - the copies of the solar protocol catalogue
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
+# The solar protocol catalogue of this repository (src/armor_common/solar_protocols.json) is copied into ARMOR-SERVER, ARMOR-STUDIO and ARMOR-NODE-SOLAR. This workflow checks out the
+# three next to this one and fails when a copy lacks an entry, adds one, or says another value for the fields it carries (tools/solar_protocols_parity.py). A change of the catalogue is
+# merged here first and the three copies follow in the same batch; until they do, this workflow is the one that is red.
+name: Solar protocol copies
+
+on:
+  push:
+    paths:
+      - "src/armor_common/solar_protocols.json"
+      - "tools/solar_protocols_parity.py"
+      - "tests/test_solar_protocols_parity.py"
+      - ".github/workflows/solar-protocols.yml"
+  pull_request:
+    paths:
+      - "src/armor_common/solar_protocols.json"
+      - "tools/solar_protocols_parity.py"
+      - "tests/test_solar_protocols_parity.py"
+      - ".github/workflows/solar-protocols.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  parity:
+    name: The three copies are the catalogue
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the catalogue
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ARMOR-COMMON
+          persist-credentials: false
+
+      - name: Check out ARMOR-SERVER
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/ARMOR-SERVER
+          path: ARMOR-SERVER
+          persist-credentials: false
+
+      - name: Check out ARMOR-STUDIO
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/ARMOR-STUDIO
+          path: ARMOR-STUDIO
+          persist-credentials: false
+
+      - name: Check out ARMOR-NODE-SOLAR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/ARMOR-NODE-SOLAR
+          path: ARMOR-NODE-SOLAR
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Compare the copies with the catalogue
+        working-directory: ARMOR-COMMON
+        env:
+          ARMOR_REQUIRE_SIBLINGS: "1"
+          ARMOR_REQUIRE_CONSUMERS: "1"
+        run: |
+          python tools/solar_protocols_parity.py check
+          python -m unittest discover -s tests -p test_solar_protocols_parity.py
