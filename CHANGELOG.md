@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The solar protocol catalogue has the `growatt-bms` dialect of Pylontech:** a Dyness B4850 or Turbo Energy battery set to its Growatt mode, over RS485 at a fixed 9600 baud, battery addresses 1 to 16, read only (function 03 only; no write function is built). It reports the battery message (voltage, current, state of charge, capacities, cycles, health, the charge and discharge limits, the temperature and the status flags). Status `partial`, simulator evidence only.
+- **The solar node's board file leaves the shared firmware base:** `core/board_s3.hpp` of ARMOR-NODE-SOLAR now has the RS-485 port of the board itself (port 12) and one more serial slot than the copy of the electrical and alarm nodes, so it is a file of its own in that node; the base copy stays the one of the other two nodes and the base check passes again.
+
 ## [0.8.2.8] - Solar screen contracts, larger firmware slots and other image sources
 
 - **The coverage floor also runs when the HTTP contract or the manifest changes:** the tests compare `openapi/armor-server.yaml` with the version of `armor.project.json`, but the workflow only started on a change of `src/`, `tools/` or `tests/`, so a stale contract left it red until an unrelated push. Both files are now in its path filter. The floor itself is unchanged.

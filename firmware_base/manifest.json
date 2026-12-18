@@ -304,7 +304,6 @@
     },
     "core/board_s3.hpp": {
       "targets": {
-        "ARMOR-NODE-SOLAR": "core/board_s3.hpp",
         "ARMOR-NODE-ELECTRICAL": "core/board_s3.hpp",
         "ARMOR-NODE-ALARM": "core/board_s3.hpp"
       }
