@@ -7,8 +7,8 @@
   "original": "silence the alarm",
   "paths": [
     {
-      "name": "off: the order goes straight to the server",
-      "mode": "off", "panel": "p1", "proof": null, "first_answer": "accepted",
+      "name": "off: the panel reads the order back, a spoken yes sends it to the server once",
+      "mode": "off", "panel": "p1", "proof": "yes", "first_answer": "accepted",
       "asks": [{"text": "original", "confirmation": "none"}]
     },
     {
