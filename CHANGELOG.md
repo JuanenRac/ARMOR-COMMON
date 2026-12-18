@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The generated README files (eight languages) are regenerated from the current sources, so the figures they state (test counts and the like) match the repository again.
 - **The shared path of a spoken silence with the policy off now includes the spoken yes:** in `conformance/voice/silence_path.json` the `off` path reads the order back and sends it to the server once, after a yes from the same panel, instead of sending it at once; the other modes are unchanged and the server needs nothing.
 
 - **A guard keeps the three copies of the solar protocol catalogue the same as the original:** `tools/solar_protocols_parity.py check` compares `src/armor_common/solar_protocols.json` with ARMOR-SERVER (`src/solar_protocols.ts`, the whole document), ARMOR-STUDIO (`src/solarProtocols.ts`: id, port kind, dialect, baud, message and evidence level) and ARMOR-NODE-SOLAR (`core/solar_protocols.hpp`: id, port kind, dialect, baud and message), and names every entry a copy lacks or adds and every value that differs. A copy that is not next to this repository is skipped with a note; with `ARMOR_REQUIRE_SIBLINGS=1` it is a failure. The unit tests (`tests/test_solar_protocols_parity.py`, with the case of a copy that lacks an entry) run it in the build, and the new workflow `solar-protocols.yml` checks out the three repositories and requires all of them.
