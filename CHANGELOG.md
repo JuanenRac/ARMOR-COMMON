@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.2.9] - Growatt-mode battery catalogue entry, catalogue parity guard and spoken silence confirmation
+
 - The generated README files (eight languages) are regenerated from the current sources, so the figures they state (test counts and the like) match the repository again.
 - **The shared path of a spoken silence with the policy off now includes the spoken yes:** in `conformance/voice/silence_path.json` the `off` path reads the order back and sends it to the server once, after a yes from the same panel, instead of sending it at once; the other modes are unchanged and the server needs nothing.
 
