@@ -15,6 +15,9 @@ class SilencePath(unittest.TestCase):
 
     def test_every_mode_has_a_path_and_every_path_is_well_formed(self):
         self.assertEqual({path["mode"] for path in self.vector["paths"]}, MODES)
+        off = next(path for path in self.vector["paths"] if path["mode"] == "off")
+        self.assertEqual(off["proof"], "yes", "with the policy off the panel still asks for a spoken yes before the server is asked")
+        self.assertEqual(len(off["asks"]), 1, "and the server is asked once")
         for path in self.vector["paths"]:
             with self.subTest(path["name"]):
                 self.assertIn(path["first_answer"], ANSWERS)
