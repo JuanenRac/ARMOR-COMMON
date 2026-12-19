@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.3.0] - Long balancing alarm, wall screen permissions and notice silencing routes in the HTTP contract
+
 - **The security settings of the HTTP contract have `devices.refuse_local_command_url`** (on by default on the server: a new or changed device command URL aimed at the server itself is refused).
 
 - **A cell balancing for too long is its own alarm:** the new code `solar_cells_balancing_long` (name, help text and notice level, in the eight languages) and `balancing_minutes` in the solar alarm levels of the HTTP contract (0: never).
