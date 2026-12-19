@@ -1546,7 +1546,7 @@ export type EnergyAlarmSettings = {
   battery_temp_low_c: number;
   heatsink_high_c: number;
   health_low_percent: number;
-  /** Minutes a cell may be balanced by the BMS before solar_cells_balancing_long is raised (0 - never, the default). A server that does not know it leaves it out */
+  /** Minutes a cell may be balanced by the BMS before solar_cells_balancing_long is raised (120 by default, 0 - never). A server that does not know it leaves it out */
   balancing_minutes?: number;
 };
 
