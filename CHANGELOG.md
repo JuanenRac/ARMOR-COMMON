@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The security settings of the HTTP contract have `devices.refuse_local_command_url`** (on by default on the server: a new or changed device command URL aimed at the server itself is refused).
+
+- **A cell balancing for too long is its own alarm:** the new code `solar_cells_balancing_long` (name, help text and notice level, in the eight languages) and `balancing_minutes` in the solar alarm levels of the HTTP contract (0: never).
+
+- **The HTTP contract no longer has the security setting `panel.solar_serials`:** the serial numbers of the equipment are always given to the solar wall screen.
+
 - **The security settings of the HTTP contract have `panel.voice` and `panel.silence`:** the two permissions of the solar wall screen (spoken orders, silencing a battery notice), off by default, and the two routes say they depend on them.
 
 - The generated README files (eight languages) are regenerated from the current sources, so the figures they state (tests, routes) match the code.

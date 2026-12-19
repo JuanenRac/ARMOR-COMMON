@@ -1546,6 +1546,8 @@ export type EnergyAlarmSettings = {
   battery_temp_low_c: number;
   heatsink_high_c: number;
   health_low_percent: number;
+  /** Minutes a cell may be balanced by the BMS before solar_cells_balancing_long is raised (0 - never, the default). A server that does not know it leaves it out */
+  balancing_minutes?: number;
 };
 
 export type EnergyBalance = {
@@ -3835,8 +3837,8 @@ export type SecuritySettings = {
   "panel.solar"?: boolean;
   /** The account of a wall panel may reset the statistics counters of a battery or clear its errors (fault_clear, after it has read the battery again several times), and nothing else, with its PIN at every step, while solar.battery_write is on too. Firmware and battery settings stay in Studio. Off: it answers 403. */
   "solar.panel_battery_ops"?: boolean;
-  /** GET /api/v1/panel/solar/devices/{node}/{device} also gives the serial numbers of the equipment (of each battery module, of an inverter and of its parallel units) to whoever may read it. Off: no serial number reaches a small screen. */
-  "panel.solar_serials"?: boolean;
+  /** A device command URL that points at the machine of the server itself (localhost, 127.x) is refused with 400 local_command_url when a device is made or its commands change; URLs already saved are kept. */
+  "devices.refuse_local_command_url"?: boolean;
   /** The solar wall screen may have the voice gateway write down an order said to it (POST /api/v1/panel/solar/voice), while panel.solar is on too; the server carries nothing out. ARMOR_PANEL_VOICE, when set on the server, fixes it. Off: it answers 403. */
   "panel.voice"?: boolean;
   /** The solar wall screen may silence a battery notice, or make it alert again, with the PIN of its account typed each time (POST /api/v1/panel/solar/notices/silence), while panel.solar is on too. ARMOR_PANEL_SILENCE, when set on the server, fixes it. Off: it answers 403. */
