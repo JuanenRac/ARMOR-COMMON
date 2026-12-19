@@ -2804,6 +2804,19 @@ export type PanelServiceCommand = {
   reason?: string;
 };
 
+export type PanelSilenceReply = {
+  id: string;
+  silenced: boolean;
+};
+
+export type PanelSilenceRequest = {
+  /** node/device, or node/device/module */
+  id: string;
+  silenced: boolean;
+  /** The PIN of the account of the screen */
+  pin: string;
+};
+
 export type PanelSolar = {
   devices: PanelSolarDevice[];
   /** Devices beyond the first 32 */
@@ -2959,6 +2972,10 @@ export type PanelSync = {
     command_id?: string;
     reason?: string;
   }[];
+};
+
+export type PanelVoiceReply = {
+  heard: string;
 };
 
 /** The refusals that are about the PIN of the person at a panel (a subset of ApiErrorCode). 403 for a wrong PIN or a user with no PIN, 429 while the PIN is locked after too many tries. */
