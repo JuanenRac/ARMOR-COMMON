@@ -1711,6 +1711,19 @@ paths:
       responses:
         '200': { description: 'The battery alarms whose cause has not ended, the most serious first, at most 32', content: { application/json: { schema: { $ref: '#/components/schemas/PanelSolarNotices' } } } }
         '403': { description: 'The option panel.solar is off for the account of a wall panel', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/panel/solar/notices/silence:
+    post:
+      summary: >-
+        Silence one battery stack or one module of it, or take the silence off, from a wall screen: the same act as POST /api/v1/solar/battery-notices/silence, for the account of a wall panel,
+        from the house or the VPN, with ARMOR_PANEL_SILENCE=1 on the server, the option panel.solar on and the PIN of the account typed each time (the lockout of disarming; the duress PIN
+        raises the silent alarm). The alarm is still raised and kept. Every attempt is audited
+      security: [{ operator: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PanelSilenceRequest' } } } }
+      responses:
+        '200': { description: 'What was done', content: { application/json: { schema: { $ref: '#/components/schemas/PanelSilenceReply' } } } }
+        '400': { description: 'pin_required or invalid_request', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '403': { description: 'panel_account_only, panel_local_only, panel_silence_disabled, pin_not_set or wrong_pin', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '429': { description: 'pin_locked or rate_limited', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/panel/solar/battery-ops:
     post:
       summary: >-
@@ -1768,6 +1781,27 @@ paths:
         '409': { description: 'busy, wrong_phase, link_open, link_mismatch or serial_conflict, as in POST /api/v1/solar/service', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '429': { description: 'Too many orders', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '503': { description: 'mqtt_unavailable: the broker is not connected', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/panel/solar/voice:
+    post:
+      summary: >-
+        Have a spoken order of a solar wall screen written down: a few seconds of audio and the closed list of phrases the screen understands, answered with which of them the voice gateway heard.
+        The server carries nothing out and keeps neither the audio nor the words. The account of a wall panel, from the house or the VPN, with ARMOR_PANEL_VOICE=1 on the server, the option
+        panel.solar on and a voice gateway
+      security: [{ operator: [] }]
+      parameters:
+        - { name: X-Armor-Language, in: header, required: false, schema: { type: string, enum: [en, es, de, fr, it, ja, zh, pt], default: en } }
+        - { name: X-Armor-Grammar, in: header, required: true, description: 'The closed list of phrases, a JSON array in base64', schema: { type: string, pattern: '^[A-Za-z0-9+/]{4,8192}={0,2}$' } }
+      requestBody: { required: true, description: 'Raw 16 kHz 16-bit mono PCM, at most ten seconds', content: { 'audio/L16;rate=16000': { schema: { type: string, format: binary, maxLength: 320000 } } } }
+      responses:
+        '200': { description: 'What was heard out of the list', content: { application/json: { schema: { $ref: '#/components/schemas/PanelVoiceReply' } } } }
+        '400': { description: 'audio_too_large: the body could not be read', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '403': { description: 'panel_account_only, panel_local_only or panel_voice_disabled', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '411': { description: 'bad_audio: no audio', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '413': { description: 'audio_too_large', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '422': { description: 'invalid_language or invalid_grammar', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '429': { description: 'rate_limited', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '502': { description: 'voice_bad_reply', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '503': { description: 'voice_unavailable or voice_not_answering', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/system/connection:
     get:
       summary: Where the server listens and where Studio is served - the active address and ports, the saved ones and whether a restart is needed, and whether the link to the broker is encrypted with the fingerprint of the pinned authority (mqtt_tls) (an administrator)
@@ -6364,6 +6398,24 @@ components:
         notices: { type: array, maxItems: 32, items: { $ref: '#/components/schemas/PanelSolarNotice' } }
         count: { type: integer, description: 'How many battery alarms have a cause that has not ended (the ones listed and the omitted)' }
         omitted: { type: integer, description: 'Open notices beyond the first 32' }
+    PanelSilenceRequest:
+      type: object
+      required: [id, silenced, pin]
+      properties:
+        id: { type: string, maxLength: 140, description: 'node/device, or node/device/module' }
+        silenced: { type: boolean }
+        pin: { type: string, description: 'The PIN of the account of the screen' }
+    PanelSilenceReply:
+      type: object
+      required: [id, silenced]
+      properties:
+        id: { type: string }
+        silenced: { type: boolean }
+    PanelVoiceReply:
+      type: object
+      required: [heard]
+      properties:
+        heard: { type: string, maxLength: 200 }
     PanelBatteryArmRequest:
       type: object
       required: [node, port, serial, pin]
