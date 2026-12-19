@@ -1715,7 +1715,7 @@ paths:
     post:
       summary: >-
         Silence one battery stack or one module of it, or take the silence off, from a wall screen: the same act as POST /api/v1/solar/battery-notices/silence, for the account of a wall panel,
-        from the house or the VPN, with ARMOR_PANEL_SILENCE=1 on the server, the option panel.solar on and the PIN of the account typed each time (the lockout of disarming; the duress PIN
+        from the house or the VPN, with the options panel.silence and panel.solar on and the PIN of the account typed each time (the lockout of disarming; the duress PIN
         raises the silent alarm). The alarm is still raised and kept. Every attempt is audited
       security: [{ operator: [] }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PanelSilenceRequest' } } } }
@@ -1785,7 +1785,7 @@ paths:
     post:
       summary: >-
         Have a spoken order of a solar wall screen written down: a few seconds of audio and the closed list of phrases the screen understands, answered with which of them the voice gateway heard.
-        The server carries nothing out and keeps neither the audio nor the words. The account of a wall panel, from the house or the VPN, with ARMOR_PANEL_VOICE=1 on the server, the option
+        The server carries nothing out and keeps neither the audio nor the words. The account of a wall panel, from the house or the VPN, with the options panel.voice and
         panel.solar on and a voice gateway
       security: [{ operator: [] }]
       parameters:
@@ -4398,6 +4398,8 @@ components:
         panel.solar: { type: boolean, default: false, description: 'The account of a wall panel may read the solar equipment cut down for a small screen (GET /api/v1/panel/solar and below). Off: it answers 403.' }
         solar.panel_battery_ops: { type: boolean, default: false, description: 'The account of a wall panel may reset the statistics counters of a battery or clear its errors (fault_clear, after it has read the battery again several times), and nothing else, with its PIN at every step, while solar.battery_write is on too. Firmware and battery settings stay in Studio. Off: it answers 403.' }
         panel.solar_serials: { type: boolean, default: false, description: 'GET /api/v1/panel/solar/devices/{node}/{device} also gives the serial numbers of the equipment (of each battery module, of an inverter and of its parallel units) to whoever may read it. Off: no serial number reaches a small screen.' }
+        panel.voice: { type: boolean, default: false, description: 'The solar wall screen may have the voice gateway write down an order said to it (POST /api/v1/panel/solar/voice), while panel.solar is on too; the server carries nothing out. ARMOR_PANEL_VOICE, when set on the server, fixes it. Off: it answers 403.' }
+        panel.silence: { type: boolean, default: false, description: 'The solar wall screen may silence a battery notice, or make it alert again, with the PIN of its account typed each time (POST /api/v1/panel/solar/notices/silence), while panel.solar is on too. ARMOR_PANEL_SILENCE, when set on the server, fixes it. Off: it answers 403.' }
         solar.wifi_dongle: { type: boolean, default: false, description: 'The server listens for the Wi-Fi dongle of an inverter and reads it, only the addresses listed in solar-wifi-dongle.json of its data directory. The dongle protocol has no authentication; the server only reads. Off: no port is open. Turning it on lowers security.' }
         capture.on_alarm: { type: boolean, default: false, description: 'When a node or an alarm panel raises a high or critical alarm (or a node alert level goes to high), the cameras that the site design says cover it take the photo and video of the capture settings. Off: only the vision service starts a capture.' }
         capture.on_alarm_per_min: { type: integer, minimum: 1, maximum: 60, default: 6, description: 'The most captures one minute of alarms may start in all.' }
