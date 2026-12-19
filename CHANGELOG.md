@@ -8,6 +8,8 @@ All notable changes to this project are documented here.
 
 - **A cell balancing for too long is its own alarm:** the new code `solar_cells_balancing_long` (name, help text and notice level, in the eight languages) and `balancing_minutes` in the solar alarm levels of the HTTP contract (0: never).
 
+- **The HTTP contract states that the long balancing alarm starts at 120 minutes** (0: never). The generated REST types are regenerated; copies of `generated/armor-rest.ts` must be taken again.
+
 - **The HTTP contract no longer has the security setting `panel.solar_serials`:** the serial numbers of the equipment are always given to the solar wall screen.
 
 - **The security settings of the HTTP contract have `panel.voice` and `panel.silence`:** the two permissions of the solar wall screen (spoken orders, silencing a battery notice), off by default, and the two routes say they depend on them.

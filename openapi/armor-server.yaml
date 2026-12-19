@@ -4977,7 +4977,7 @@ components:
         battery_temp_low_c: { type: number, minimum: -20, maximum: 15 }
         heatsink_high_c: { type: number, minimum: 50, maximum: 120 }
         health_low_percent: { type: number, minimum: 10, maximum: 95 }
-        balancing_minutes: { type: number, minimum: 0, maximum: 10080, description: 'Minutes a cell may be balanced by the BMS before solar_cells_balancing_long is raised (0 - never, the default). A server that does not know it leaves it out' }
+        balancing_minutes: { type: number, minimum: 0, maximum: 10080, description: 'Minutes a cell may be balanced by the BMS before solar_cells_balancing_long is raised (120 by default, 0 - never). A server that does not know it leaves it out' }
     SolarHistory:
       type: object
       required: [node_id, device, kind, minutes, samples]
