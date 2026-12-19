@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The security settings of the HTTP contract have `panel.voice` and `panel.silence`:** the two permissions of the solar wall screen (spoken orders, silencing a battery notice), off by default, and the two routes say they depend on them.
+
 - The generated README files (eight languages) are regenerated from the current sources, so the figures they state (tests, routes) match the code.
 
 - **The HTTP contract has the two routes a solar wall screen uses to silence a battery notice and to have a spoken order written down:** `POST /api/v1/panel/solar/notices/silence` (the account of a wall panel, from the house or the VPN, with the PIN typed each time) and `POST /api/v1/panel/solar/voice` (audio and the closed list of phrases in, what was heard out; nothing is carried out). Both are off by default on the server. The generated REST types are regenerated; copies of `generated/armor-rest.ts` must be taken again.

@@ -3837,6 +3837,10 @@ export type SecuritySettings = {
   "solar.panel_battery_ops"?: boolean;
   /** GET /api/v1/panel/solar/devices/{node}/{device} also gives the serial numbers of the equipment (of each battery module, of an inverter and of its parallel units) to whoever may read it. Off: no serial number reaches a small screen. */
   "panel.solar_serials"?: boolean;
+  /** The solar wall screen may have the voice gateway write down an order said to it (POST /api/v1/panel/solar/voice), while panel.solar is on too; the server carries nothing out. ARMOR_PANEL_VOICE, when set on the server, fixes it. Off: it answers 403. */
+  "panel.voice"?: boolean;
+  /** The solar wall screen may silence a battery notice, or make it alert again, with the PIN of its account typed each time (POST /api/v1/panel/solar/notices/silence), while panel.solar is on too. ARMOR_PANEL_SILENCE, when set on the server, fixes it. Off: it answers 403. */
+  "panel.silence"?: boolean;
   /** The server listens for the Wi-Fi dongle of an inverter and reads it, only the addresses listed in solar-wifi-dongle.json of its data directory. The dongle protocol has no authentication; the server only reads. Off: no port is open. Turning it on lowers security. */
   "solar.wifi_dongle"?: boolean;
   /** When a node or an alarm panel raises a high or critical alarm (or a node alert level goes to high), the cameras that the site design says cover it take the photo and video of the capture settings. Off: only the vision service starts a capture. */
