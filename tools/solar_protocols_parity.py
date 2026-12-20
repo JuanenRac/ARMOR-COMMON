@@ -4,7 +4,7 @@
 * A.R.M.O.R. - solar_protocols_parity.py
 * Keeps the three copies of the solar protocol catalogue the same as the
 * original (src/armor_common/solar_protocols.json).
-* Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+* Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 * GPL-3.0-or-later - see LICENSE
 *****************************************************************************
 

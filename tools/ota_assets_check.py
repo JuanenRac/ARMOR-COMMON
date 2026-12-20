@@ -5,7 +5,7 @@
 * Checks the files of a firmware release the way a node does before it installs
 * an update: the image, its SHA-256 and the signature of its manifest, found by
 * their names, read by their public address, with the hash matching the image.
-* Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+* Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 * GPL-3.0-or-later - see LICENSE
 *****************************************************************************
 

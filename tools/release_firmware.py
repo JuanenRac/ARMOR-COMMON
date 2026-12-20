@@ -5,7 +5,7 @@
 * Turns the images a node project has built into the files of a GitHub
 * release: the application image of each board with its SHA-256 and its two
 * signatures, and the complete image for flashing by cable.
-* Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+* Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 * GPL-3.0-or-later - see LICENSE
 *****************************************************************************
 

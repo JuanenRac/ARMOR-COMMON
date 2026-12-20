@@ -1,5 +1,5 @@
 // The C++ readers of the messages against the oracle: every case of conformance/wire_cases.tsv has the verdict of the Python validator, and the generated validator must say the same.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 //   test_wire_oracle <wire_cases.tsv> [rewrites.tsv]
 //

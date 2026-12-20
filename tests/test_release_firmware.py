@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """tools/release_firmware.py: what a release is made of, and what stops one from being published."""
 from __future__ import annotations
 

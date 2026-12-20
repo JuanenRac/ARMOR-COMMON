@@ -1,5 +1,5 @@
 // libFuzzer target: the Bluetooth set-up channel. Bytes are fed in arbitrary slices to the message assembler, and every message it gives is read as a request.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>

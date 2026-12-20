@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The name and e-mail of the author are now in the file headers and at the start of the README.
+
 ## [0.8.3.0] - Long balancing alarm, wall screen permissions and notice silencing routes in the HTTP contract
 
 - **The security settings of the HTTP contract have `devices.refuse_local_command_url`** (on by default on the server: a new or changed device command URL aimed at the server itself is refused).

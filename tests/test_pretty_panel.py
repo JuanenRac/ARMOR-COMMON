@@ -1,7 +1,7 @@
 """The live panel of the build and test scripts (tools/pretty_run.py), run in this process so that its lines are measured: one line per step with its time, the output folded away until a step
 fails, the tests counted, a script drawn as steps (by the markers [n/m] or by lines that start with + or $) and the summary with its exit code. The drawing is checked in the plain form (a pipe)
 and in the one of a terminal.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 from __future__ import annotations
 
 import contextlib

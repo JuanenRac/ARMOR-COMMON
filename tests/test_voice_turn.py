@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The binary voice turn: the reader and the writer of armor_common.voice agree with the shared cases (conformance/voice/turn_multipart.json) and with each other."""
 import base64
 import json

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Write the shared conformance vectors.
 
 Every implementation of the contracts (Python here, TypeScript in ARMOR-SERVER,

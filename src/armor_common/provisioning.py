@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The text of the provisioning QR code: the id of a node and the address of the server, nothing else.
 
 The code carries no password, no token and no certificate: a phone or the Studio that reads it learns which node is being added and where its server is, and the

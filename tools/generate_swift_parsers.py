@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the Swift readers and writers of the messages from the published JSON Schemas.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 ``generated/ArmorContract.swift`` holds, inside the namespace ``Contract``, a struct for every message (the same names and members as ``ArmorContracts.kt``), the schemas as text, one
 small interpreter that applies them the way ``armor_common.schema`` does (the same keywords, the same ASCII meaning of the patterns and the same order of checks), and for each

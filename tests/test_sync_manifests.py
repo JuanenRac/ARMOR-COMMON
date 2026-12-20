@@ -1,6 +1,6 @@
 """The check of the manifests of the family (tools/sync_manifests.py): version comparison, the facts read from a repository (shipped versions, components, changelog, tests, simulation), the findings
 they raise, the GitHub facts with a budget and a cache, the files --apply writes and the command line. Each runs on a copy of a small repository in a temporary folder.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 from __future__ import annotations
 
 import contextlib

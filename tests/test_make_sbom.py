@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The bill of materials of a Node.js project: what it lists, that it is the same twice, and that a published one is compared with the lock file."""
 import base64
 import hashlib

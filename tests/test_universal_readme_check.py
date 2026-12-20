@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """tools/universal_readme_check.py: the 22-section layout of the README, in the eight languages."""
 from __future__ import annotations
 

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """tools/*.py: the shared tools are copied into every repository, so a style finding there would be copied too. Two rules are held without the linter."""
 from __future__ import annotations
 

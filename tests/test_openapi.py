@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The HTTP contract of ARMOR-SERVER (openapi/armor-server.yaml) is a document a machine can read, and it says what the server answers.
 
 These checks need PyYAML and openapi-spec-validator (``pip install -e .[contract-tests]``); CI installs them, and a machine without them skips the file instead of failing it.

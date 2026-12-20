@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The validators meet damaged messages: whatever is done to a valid message, the answer is "accepted" or a ContractError, never another kind of exception.
 
 A message from the broker is written by a device (or by whoever reached it), so a validator that fails with a TypeError or a KeyError on an odd value is a way to crash the

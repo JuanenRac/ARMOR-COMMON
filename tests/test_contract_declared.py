@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The version of the contracts a repository says it was checked against (in its information message and, for the server, in /api/v1/info) is the pin of the reverse-dependency run.
 
 The repositories that declare it hold one constant: ARMOR-SERVER in src/contract_version.ts and every field node in main/contract_version.hpp. This test reads the constant of each

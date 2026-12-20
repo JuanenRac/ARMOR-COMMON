@@ -1,5 +1,5 @@
 // libFuzzer target: the JSON parser every node uses. Any input must either be refused or give a document that survives being written and read again with the same shape.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>

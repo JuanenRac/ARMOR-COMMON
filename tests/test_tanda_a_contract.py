@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The live notices, the capture on alarm, the vacation schedule, the signed commands, the backups, the load shedding and the energy balance, as the server contract describes them (all additive, all off by default except the notices)."""
 from __future__ import annotations
 

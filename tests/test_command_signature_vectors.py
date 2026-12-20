@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The signed critical commands, as the shared vectors fix them: the key of a node, the bytes that are signed and the signature, checked here with the standard library so that a node (or the server) that computes them differently is told apart."""
 from __future__ import annotations
 

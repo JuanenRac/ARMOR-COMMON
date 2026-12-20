@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The check that plays a node's MQTT client against a real Mosquitto (firmware_base/tests/check_mosquitto.py), tried against a small stand-in broker so that it is exercised even where
 Mosquitto is not installed: the codec, the order of events, the skip when there is no broker and the failure when one is required."""
 from __future__ import annotations

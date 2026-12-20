@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The catalogue of the solar equipment protocols: every entry is whole, the ids are unique and the line settings are ones a gateway node accepts."""
 import json
 import unittest

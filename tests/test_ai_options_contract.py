@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The two options of the observation service (both off by default), the options it follows in the context and the proposals of areas to ignore, as the server contract describes them."""
 from __future__ import annotations
 

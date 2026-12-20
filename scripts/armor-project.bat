@@ -2,7 +2,7 @@
 REM *****************************************************************************
 REM A.R.M.O.R. - armor-project.bat
 REM Standard Windows project workflow launcher.
-REM Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+REM Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 REM GPL-3.0-or-later - see LICENSE
 REM *****************************************************************************
 setlocal

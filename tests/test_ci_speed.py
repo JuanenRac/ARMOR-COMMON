@@ -1,6 +1,6 @@
 # =============================================================================
 # A.R.M.O.R. - tests/test_ci_speed.py
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """The workflow template keeps the CI quick without taking a check away (the text of the files is read, nothing runs).

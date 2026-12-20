@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare what the C++ writers wrote back with the documents they read.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 ``host_tests/test_wire_oracle`` reads each valid case into its struct and writes it again (``rewrites.tsv``). A reader keeps only the members the schema names, so the text it writes
 must equal the original document without the members the schema does not name, value by value.

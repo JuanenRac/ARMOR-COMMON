@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """tools/ota_assets_check.py: the files of a firmware release as a node reads them (the image, its hash, the signature of its manifest, by their names)."""
 from __future__ import annotations
 

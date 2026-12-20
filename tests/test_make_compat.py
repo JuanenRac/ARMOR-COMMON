@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The compatibility feed (registry/compat.json) is what the registry and the pins give, is the same every time and holds nothing that changes when a version is cut."""
 from __future__ import annotations
 

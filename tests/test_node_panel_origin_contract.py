@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The second origin of the node panels, as the server contract describes it (additive, off by default)."""
 from __future__ import annotations
 

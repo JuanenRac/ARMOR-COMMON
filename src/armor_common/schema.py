@@ -1,6 +1,6 @@
 """A small, dependency-free JSON Schema validator for the A.R.M.O.R. contracts.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The published schemas are the single source of truth for every message. This
 module interprets them directly, so the Python validators can never drift from

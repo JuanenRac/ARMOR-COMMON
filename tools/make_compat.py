@@ -7,7 +7,7 @@ file; it is not copied here so that cutting a version never makes this file out 
 
   python tools/make_compat.py            write registry/compat.json
   python tools/make_compat.py --check    fail when the file is not what the registry and the pins give today
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 from __future__ import annotations
 

@@ -9,7 +9,7 @@ The file is the same for the same lock file and manifest: it holds no time and n
 the maintenance agent) can build it again and compare it with the one published with a release. It lists what the lock file names, each package with its version, its hash and its licence;
 it is not a signature and proves nothing by itself about where a build came from.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 // A.R.M.O.R. - what every node's settings file needs and none of them decides: a problem found in a document, and the small readers that fill a field from JSON and say what was wrong.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // Pure: no hardware. The settings of each node (core/<kind>_config.hpp) and the base board's own (core/io_config.hpp) are written with these.
 #pragma once

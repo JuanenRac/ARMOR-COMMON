@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The generated TypeScript and Kotlin types: fixed values are literals, no object is left as an anonymous map, and Kotlin does not meet a reserved word."""
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the C++ readers and writers of the messages from the published JSON Schemas.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 ``generated/armor_wire.hpp`` holds, for every schema: the C++ struct of the message, ``validate_<schema>`` (the schema itself as a table that a few lines of C++ interpret, so the node
 refuses exactly what the Python and TypeScript validators refuse), ``parse_<schema>`` (validate, then fill the struct) and ``write_<schema>`` (the struct as JSON, member by member in

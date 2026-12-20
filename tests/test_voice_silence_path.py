@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The shared path of a spoken order to silence the alarm (conformance/voice/silence_path.json) is well formed and says what the two ends rely on."""
 import json
 import unittest

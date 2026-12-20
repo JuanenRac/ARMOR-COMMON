@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 # Builds the libFuzzer targets of the shared firmware code with clang (AddressSanitizer + UndefinedBehaviorSanitizer) and runs each one for a while.
 #   bash fuzz/run_fuzz.sh [seconds per target, default 20]
 # Needs clang with libFuzzer (Linux). The seed inputs are in fuzz/corpus/<target>/; new findings are written to fuzz/artifacts/ and are not kept in the repository.

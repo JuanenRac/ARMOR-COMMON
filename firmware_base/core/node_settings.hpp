@@ -1,6 +1,6 @@
 // A.R.M.O.R. - the settings every field node has, whatever it measures or guards: its identity, the way in (Ethernet or Wi-Fi), the access point, the broker, the clock, the panel's mode, Bluetooth,
 // the language and the periodic restart. Read, checked and written here, once, for the electrical node and the alarm node (and for any other that adopts it).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // One document (JSON) holds everything that differs from node to node, so the same firmware image serves every node and nothing secret has to be compiled in. This file only reads, checks and
 // writes that document; it touches no hardware, so all of it is tested on a computer. Passwords are never written back to the panel: a section sent without a password (or with an empty one)

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The text of the provisioning QR code holds a node id and a server address and can never hold a secret."""
 import json
 import unittest

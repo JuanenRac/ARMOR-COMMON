@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The fuzz targets of the firmware parsers exist, have seeds and a workflow, and (where clang with libFuzzer is installed) survive a few seconds of fuzzing."""
 import os
 import shutil

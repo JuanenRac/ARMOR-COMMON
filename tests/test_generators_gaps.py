@@ -1,6 +1,6 @@
 """The generators of the types and of the AsyncAPI document, and the check of the shared motion core, tried on small fixed inputs and in a throwaway folder: the type of each kind of field in
 TypeScript and Kotlin, the three ways the command of each generator can end, and every way the copies of the motion core can differ. Nothing in the repository is written.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 import contextlib
 import io
 import sys
