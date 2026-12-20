@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The guards the node projects run on their firmware sources (firmware_base/tests/check_task_safety.py and check_save_paths.py), tried on small stand-in projects:
 the failures they exist for (a task that copies the whole settings onto a small stack, a stack below what the task needs, a short HTTP header buffer, a time zone that
 needs a restart) must be caught, and the safe versions must pass."""

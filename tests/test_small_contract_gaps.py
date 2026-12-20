@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Small refusals of the shared package that no other test reached: a name that is not an identity, a channel that does not exist, a port 0, a frame of the wrong size."""
 from __future__ import annotations
 

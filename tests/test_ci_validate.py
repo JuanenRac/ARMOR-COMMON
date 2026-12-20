@@ -1,7 +1,7 @@
 """The baseline check every repository of the family runs (tools/armor_ci_validate.py): the manifest, the changelog order, the version stated in the README prose, the local Markdown links and the
 files that mirror the version. Each case builds a small repository in a temporary folder and points the tool at it; the checks of the README layout and of the lights, which have their own tests,
 are replaced by empty ones.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 from __future__ import annotations
 

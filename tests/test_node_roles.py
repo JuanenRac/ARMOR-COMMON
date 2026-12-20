@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The table of broker identities: sound, and a node never gets a line that lets it command another."""
 from __future__ import annotations
 

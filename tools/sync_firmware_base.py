@@ -5,7 +5,7 @@
 * Keeps the part of the field-node firmware that the node projects share (the
 * network, the settings store, the panel's server, the Bluetooth channel, the
 * log, the certificate, the JSON reader...) identical in every one of them.
-* Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+* Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 * GPL-3.0-or-later - see LICENSE
 *****************************************************************************
 

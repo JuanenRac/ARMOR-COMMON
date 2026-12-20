@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The list of the MQTT topics, the access lines of the roles and the AsyncAPI file made from both say the same."""
 from __future__ import annotations
 

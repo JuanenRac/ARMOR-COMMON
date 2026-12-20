@@ -1,6 +1,6 @@
 """The shared build, test and version workflow (tools/armor_project_tool.py): the odometer of the versions, the bump of a manifest and of the files that mirror it, the plan of the lint step, the
 check of the Markdown links, the local development secrets and the steps each kind of repository runs (the commands are recorded, never executed). Each runs on copies in a temporary folder.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 from __future__ import annotations
 
 import contextlib

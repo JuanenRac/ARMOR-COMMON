@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The one list of the MQTT topics (mqtt_topics.json) and what the access lines of each role (node_roles.json) allow on them."""
 from __future__ import annotations
 

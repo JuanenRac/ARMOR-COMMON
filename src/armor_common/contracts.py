@@ -1,6 +1,6 @@
 """Strict validators for the A.R.M.O.R. message families.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Every payload is checked against the published JSON Schema in ``schemas/`` (the
 single source of truth) and then against the rules a schema cannot express:

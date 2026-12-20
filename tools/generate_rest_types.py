@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the TypeScript types of the HTTP contract (the components of openapi/armor-server.yaml).
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The OpenAPI document is the single source of truth for what ARMOR-SERVER answers and accepts; the types written here are what a client (ARMOR-STUDIO) compares its own with, so
 that a field renamed in the contract is a failure to compile and not a surprise at run time. The messages of the nodes are not repeated: a schema that points at one of the JSON

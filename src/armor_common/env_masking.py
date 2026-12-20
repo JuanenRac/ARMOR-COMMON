@@ -1,7 +1,7 @@
 """Hiding the secrets of an environment file, and giving them back when the file is saved (the rules and the vectors are in ``env_masking.json``).
 
 The reference of the program that holds the file (the maintenance agent), of the server that shows it and of the editor that saves it.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 from __future__ import annotations
 

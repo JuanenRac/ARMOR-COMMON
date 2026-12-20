@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The one numbering of the ports: the registry is sound, the generated constants say what it says, and no file of the family still uses the old numbers of the Docker stack."""
 from __future__ import annotations
 

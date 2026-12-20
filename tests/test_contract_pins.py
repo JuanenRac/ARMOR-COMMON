@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The pin of each consumer repository: complete, well formed, and never ahead of the contracts."""
 from __future__ import annotations
 

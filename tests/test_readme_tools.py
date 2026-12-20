@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Tests of the shared README pictures: tools/make_architecture.py, tools/make_structure.py and the kit they share.
 
 They use the fixture under tests/fixtures/readme_tools/voice_ai (a copy of the specifications of a small repository),

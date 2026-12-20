@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The copies of the solar protocol catalogue in ARMOR-SERVER, ARMOR-STUDIO and ARMOR-NODE-SOLAR are the shared one (src/armor_common/solar_protocols.json)."""
 from __future__ import annotations
 

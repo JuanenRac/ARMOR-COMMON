@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The one list of the repositories of the family (registry/repositories.json) and the lists that other tools still keep for themselves: a repository named in one and forgotten in another is found here."""
 from __future__ import annotations
 

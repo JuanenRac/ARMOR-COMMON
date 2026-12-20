@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the TypeScript and Kotlin types from the published JSON Schemas.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The schemas are the single source of truth; the generated files must never be
 edited by hand. ``--check`` fails when a generated file is out of date, which

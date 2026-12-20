@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The build scripts of the nodes never produce a public image that holds the secret of a fleet: the universal image is built without it unless it is asked for, and then it is named *-local."""
 from __future__ import annotations
 

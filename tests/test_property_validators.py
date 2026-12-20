@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Property-based tests of the critical validators: topic and node id, the command rules, the ranges and enums every schema states, and the decoder of untrusted lines.
 
 The cases come from a small generator with a FIXED seed (``random.Random``), so a run is the same everywhere and no test dependency is needed; the number of cases per

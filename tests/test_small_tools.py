@@ -1,6 +1,6 @@
 """The small tools of ARMOR-COMMON that no other test ran: the generator of the port constants, the check of the pins of the consumers (its commands, not only its verdict) and
 the comparison of what a node writes back with what the contract keeps. Each runs on copies, in a temporary folder.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 from __future__ import annotations
 
 import contextlib

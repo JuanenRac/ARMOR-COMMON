@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The labels of the facts an alarm carries: every fact has its label in the eight languages, and the facts the alarm codes name are all there."""
 import json
 import unittest

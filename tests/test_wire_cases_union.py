@@ -1,7 +1,7 @@
 """The seeded wire cases (conformance/wire_cases.tsv) carry, for every message that has several valid vectors, one document that holds the optional members of all of them, so that the readers of
 the nested parts of a message (the boot report of a node's health, a package of diagnostics, the stages of a battery) are tried by the host tests of the nodes and not only the ones the
 vectors happen to give one by one.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 from __future__ import annotations
 
 import json

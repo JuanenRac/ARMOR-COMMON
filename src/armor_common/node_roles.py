@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The one table of the broker access of each kind of identity (node_roles.json)."""
 from __future__ import annotations
 

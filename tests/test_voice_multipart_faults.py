@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The reader of the binary voice turn with bodies that are wrong in every way a multipart body can be: the boundary, the headers of a part, the names of the parts, their sizes, what follows
 the last one, the type and the length of the audio and the meta. Each one is refused with the status and the word of the contract; nothing else may be raised."""
 import unittest

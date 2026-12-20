@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The binary voice turn: a ``multipart/form-data`` request with the audio as raw bytes, and the ``multipart/mixed`` answer, as the contract describes them (docs/CONTRACTS.md, *Voice turn*).
 
 The older request (the audio as the whole body, ``Content-Type: audio/L16;rate=16000``) keeps working; this is the way to send the audio without the 33 percent of base64 in the answer and with

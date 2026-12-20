@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The cases of the binary voice turn that every reader (Python here, TypeScript in ARMOR-SERVER) must agree on: the bytes of a request or an answer and what the reader makes of them.
 
 Written to ``conformance/voice/turn_multipart.json`` by ``tools/make_conformance.py``. A case is ``{name, direction, content_type, body (base64), max_audio_bytes?, expect}``; ``expect`` is

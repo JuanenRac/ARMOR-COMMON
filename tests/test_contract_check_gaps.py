@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """armor-contract-check, the cases a normal run never reaches: a vector without its fields, a conformance folder with a broken file, a matrix that is out of date, a folder with no vectors."""
 from __future__ import annotations
 

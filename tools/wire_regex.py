@@ -1,6 +1,6 @@
 """A tiny regular-expression compiler for the patterns of the contracts: it turns each pattern into a table of states that a few lines of C++ can run.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 A pattern of a schema is anchored (``^`` ... ``$``) and uses a small subset: literals, ``.``, ``\\S``, ``\\d`` and escaped punctuation, character classes with ranges, groups (also
 ``(?: ...)``), alternation, and the quantifiers ``?``, ``*``, ``+``, ``{m}`` and ``{m,n}``. Anything else is refused, so a pattern that the firmware could not honour never passes silently.

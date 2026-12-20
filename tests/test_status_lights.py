@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """tools/status_lights.py: the ceiling of every light of the Project status table, from the manifest and the files of the repository."""
 from __future__ import annotations
 

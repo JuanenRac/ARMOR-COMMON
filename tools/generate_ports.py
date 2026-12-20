@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the port constants of the other languages from the one registry of ports.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 src/armor_common/ports.json is the single source of truth; the generated files must never be
 edited by hand. ``--check`` fails when a generated file is out of date, which is how CI keeps

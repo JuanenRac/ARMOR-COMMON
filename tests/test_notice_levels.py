@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The table of notice levels: every alarm code has a level from 1 to 10 and the defaults keep a normal open port quiet and an intruder or smoke loud."""
 import json
 import unittest

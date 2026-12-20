@@ -1,6 +1,6 @@
 # =============================================================================
 # ARMOR-COMMON - tests/test_process_encoding.py
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """The shared tools read what a child process writes as UTF-8: text mode without an encoding reads with the code page of Windows."""

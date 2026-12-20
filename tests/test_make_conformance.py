@@ -1,7 +1,7 @@
 """The generator of the conformance vectors (tools/make_conformance.py) run in its --check mode inside the test process: every file it writes (the vectors of each message kind, the multipart
 voice turns and the signed alarm states) must be what is committed, and the run must say so. Before this, only the workflow of the repository ran the check, so the unit tests (and their measure of
 coverage) never reached the generator.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 from __future__ import annotations
 
 import contextlib

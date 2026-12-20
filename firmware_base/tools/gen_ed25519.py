@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Writes ARMOR-COMMON/firmware_base/core/ed25519_verify.hpp: SHA-512 and the verification of an Ed25519 signature, with the constants worked out here (not typed from memory)."""
 from pathlib import Path
 

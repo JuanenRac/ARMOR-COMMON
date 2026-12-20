@@ -1,6 +1,6 @@
 // @PROJECT@ - host tests of what the electrical and the alarm node share: the settings every node has (read, checked and written), the readers they are made with, the pins of the base board,
 // the relays and the Zigbee radio's bridge.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 // Nothing here touches hardware or a network: the pins are numbers, the clock is a number the test moves and the documents are text.
 #include <cstdint>
 #include <cstdio>

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The parsers of topics and the check of the values of a battery operation with input that is wrong in every way: a topic is cut into the id of a node, and that id is what the rest of the
 system trusts, so whatever comes in must either be refused with ContractError or give back an id that has no separator and no wildcard. Nothing else may be raised."""
 import unittest

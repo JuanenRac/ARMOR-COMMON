@@ -1,5 +1,5 @@
 // @PROJECT@ - the Zigbee radio of the base board: UART2 to one TCP client, byte for byte. Nothing here has run on a board.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The node does not read what goes through: it is a cable. One client at a time, and only the addresses the settings name: the primary (the server) and, if set, a fallback (an alarm
 // panel) that may take the radio over only while the primary has been away for a while (core/zigbee_bridge.hpp, Arbiter). A second connection from the client that holds the radio

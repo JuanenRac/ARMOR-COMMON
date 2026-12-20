@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the TypeScript parsers of the messages from the published JSON Schemas.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 ``generated/armor-parsers.ts`` holds the schemas as data (without their prose), one small interpreter that applies them the way ``armor_common.schema`` does (same keywords, same ASCII
 meaning of the patterns, the same order of the checks), and ``parseMessage(name, value)``, which returns the value typed as the message of ``armor-contracts.ts`` or throws a

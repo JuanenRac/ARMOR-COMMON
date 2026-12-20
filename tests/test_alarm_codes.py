@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The table of alarm codes: every code has its words in the eight languages, and the codes the contract names are all there."""
 import json
 import unittest

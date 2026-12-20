@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the AsyncAPI description of the MQTT topics of A.R.M.O.R.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 ``asyncapi/armor-mqtt.asyncapi.json`` (AsyncAPI 3.0, written as JSON, which is YAML too) is made from ``mqtt_topics.json`` (who publishes each topic, who reads it, which schema, the QoS and
 whether it is retained) and ``node_roles.json`` (the access lines of each role of the broker): one channel per topic, one operation per role and channel (``send`` for what the role

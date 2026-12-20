@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The review timeline of the vision service and the photo in the notification, as the server contract describes them (additive, both off by default)."""
 from __future__ import annotations
 

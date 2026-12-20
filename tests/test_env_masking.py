@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The rules that hide the secrets of an environment file: every vector holds, and what is hidden is never given away."""
 from __future__ import annotations
 

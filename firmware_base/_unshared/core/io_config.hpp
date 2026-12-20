@@ -1,5 +1,5 @@
 // A.R.M.O.R. - the settings of the base board that carries the ESP32-S3 module: the Zigbee radio, the relay outputs and whether the broker may move the relays.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The electrical node and the alarm node use the same board with different parts populated, so these sections of their settings documents are the same: they are read, checked and written
 // here, once. Pure: no hardware. `io_validate` is given the caller's own `claim(gpio, who, path)`, which knows the pins the board reserves and the ones already taken.

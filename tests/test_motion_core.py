@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The movement model shared by the observation services (src/armor_common/motion_core.py), and that the copies in ARMOR-SERVER-AI and ARMOR-VISION are the original."""
 from __future__ import annotations
 

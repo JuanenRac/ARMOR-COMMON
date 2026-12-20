@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The validator can say all the faults of a message at once, and its first fault is the one it has always raised."""
 from __future__ import annotations
 

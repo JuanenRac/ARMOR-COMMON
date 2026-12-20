@@ -4,7 +4,7 @@
   python tools/contract_pins.py --check                 fail when a pin is malformed, unknown or above the version of this repository
   python tools/contract_pins.py --set ARMOR-SERVER ...  pin the named repositories to the current version (after a green reverse-dependency run)
   python tools/contract_pins.py --behind                list the consumers pinned below the current version
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 from __future__ import annotations
 

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The generated readers of the messages (C++ and TypeScript) are current, the pattern automaton agrees with Python's ``re``, and the seeded cases cover every schema with both verdicts."""
 from __future__ import annotations
 

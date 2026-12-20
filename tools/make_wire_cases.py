@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the seeded cases that the C++ readers of the messages are tested with, each with the verdict of the Python validator (the oracle).
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 ``conformance/wire_cases.tsv`` has one case per line: ``schema <TAB> 1 or 0 <TAB> the document as compact JSON``. The documents are the valid vectors of ``conformance/`` and, for each of
 them, mutations that a seeded random generator makes: a member taken away, an unknown member added, a value of another type, a number on and just beyond its limits, a text of the longest

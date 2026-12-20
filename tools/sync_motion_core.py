@@ -4,7 +4,7 @@
 * A.R.M.O.R. - sync_motion_core.py
 * Keeps the movement model of the observation services (src/armor_common/
 * motion_core.py) identical in ARMOR-SERVER-AI and ARMOR-VISION.
-* Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+* Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 * GPL-3.0-or-later - see LICENSE
 *****************************************************************************
 
