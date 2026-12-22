@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- New tests of the limits and faults of the firmware release tool (`tests/test_release_firmware_limits.py`): a damaged key header, an image one byte too short, of another kind or without its description, names that fill their field, a signer that fails or gives something that is not a signature, a missing folder, a build made with the secret of a fleet next to a public one, the order of the boards and the command line (exit codes 0, 1 and 2).
+
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 
 ## [0.8.3.0] - Long balancing alarm, wall screen permissions and notice silencing routes in the HTTP contract
