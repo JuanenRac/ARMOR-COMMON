@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The code files carry the header of authorship:** the name of the repository and the path of the file, the author with the mail and the licence, in the comment style of each language (comments only, no change of behaviour).
+
 - **The shared workflow and the end-to-end template use `actions/setup-node` 7.2.0:** the pin in `tools/ci.yml.template`, `tools/e2e.yml.template` and ARMOR-COMMON's own `.github/workflows/ci.yml` moves from 7.1.0 to 7.2.0 (the same commit ARMOR-DEVOPS already runs), so the repositories that sync the template stop differing from it. No other pinned action differs.
 
 - New tests of the limits and faults of the firmware release tool (`tests/test_release_firmware_limits.py`): a damaged key header, an image one byte too short, of another kind or without its description, names that fill their field, a signer that fails or gives something that is not a signature, a missing folder, a build made with the secret of a fleet next to a public one, the order of the boards and the command line (exit codes 0, 1 and 2).

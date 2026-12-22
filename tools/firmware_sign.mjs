@@ -1,3 +1,8 @@
+// =============================================================================
+// ARMOR-COMMON - tools/firmware_sign.mjs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // A.R.M.O.R. - signs what a release publishes, with the Ed25519 key of the releases. The key is NEVER in a repository: it is read from ARMOR_FIRMWARE_KEY or ~/.armor/firmware_ed25519.pem.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 //
