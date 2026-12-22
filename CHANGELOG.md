@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The code files carry the header of authorship:** the name of the repository and the path of the file, the author with the mail and the licence, in the comment style of each language (comments only, no change of behaviour).
+
 - The READMEs, the repository structure figures and the Project status state the current number of tests (819).
 - **The shared workflow and the end-to-end template use `actions/setup-node` 7.2.0:** the pin in `tools/ci.yml.template`, `tools/e2e.yml.template` and ARMOR-COMMON's own `.github/workflows/ci.yml` moves from 7.1.0 to 7.2.0 (the same commit ARMOR-DEVOPS already runs), so the repositories that sync the template stop differing from it. No other pinned action differs.
 

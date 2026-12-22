@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# =============================================================================
+# ARMOR-COMMON - tools/generate_kotlin_parsers.py
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
 """Generate the Kotlin readers of the messages from the published JSON Schemas.
 
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
