@@ -28,14 +28,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Lenguaje">
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
   <img src="https://img.shields.io/badge/Vectors-1718-00E5FF.svg" alt="Vectors">
-  <img src="https://img.shields.io/badge/Tests-792%20passing-2ea44f.svg" alt="Pruebas">
+  <img src="https://img.shields.io/badge/Tests-819%20passing-2ea44f.svg" alt="Pruebas">
   <img src="https://img.shields.io/badge/Version-0.8.3.0-0f6cbd.svg" alt="Versión">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Madurez">
 </p>
 
 ---
 
-**Comprobación de honestidad - qué funciona hoy:** Los esquemas (telemetría, salud, comando, información del nodo, inversor y batería solares, eléctrico, alarma con su comando y resultado, y red), el validador de Python, los 1718 vectores de conformidad, los tipos generados de TypeScript y Kotlin, el fichero OpenAPI del servidor (305 rutas), la base de firmware compartida por los cinco nodos y el lanzador de proyectos compartido son reales y están probados (792 tests). El fichero de Kotlin está generado pero **todavía no lo consume** ARMOR-ANDROID-CONTROL (que conserva su propia lectura), y el comando `set_thresholds` lleva un único campo `sensitivity` porque los parámetros reales del radar no se definen hasta que exista el firmware.
+**Comprobación de honestidad - qué funciona hoy:** Los esquemas (telemetría, salud, comando, información del nodo, inversor y batería solares, eléctrico, alarma con su comando y resultado, y red), el validador de Python, los 1718 vectores de conformidad, los tipos generados de TypeScript y Kotlin, el fichero OpenAPI del servidor (305 rutas), la base de firmware compartida por los cinco nodos y el lanzador de proyectos compartido son reales y están probados (819 tests). El fichero de Kotlin está generado pero **todavía no lo consume** ARMOR-ANDROID-CONTROL (que conserva su propia lectura), y el comando `set_thresholds` lleva un único campo `sensitivity` porque los parámetros reales del radar no se definen hasta que exista el firmware.
 
 ---
 
@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Madurez | Establecido |
 | Función | Contratos compartidos, validador y base de firmware de la familia |
 | Tecnología | Python 3.11+, JSON Schema, OpenAPI; base de firmware en C++ (ESP-IDF) |
-| Pruebas | 792 (`python -m unittest discover -s tests`), 1718 vectores de conformidad |
+| Pruebas | 819 (`python -m unittest discover -s tests`), 1718 vectores de conformidad |
 | Contrato | 47 JSON Schema, 305 rutas HTTP (390 operaciones) |
 | Funciona en | Cualquier ordenador (biblioteca y herramientas); la base de firmware funciona dentro de los cinco nodos |
 | En hardware real | Los nodos radar y solar han ejecutado el firmware compartido en una placa; los otros tres no |
@@ -64,7 +64,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Software | 🟢 | Los esquemas, el validador de Python, los tipos generados de TypeScript y Kotlin, el archivo OpenAPI del servidor y la base de firmware compartida por los cinco nodos están hechos. |
-| Pruebas | 🟢 | Pasan 792 pruebas y 1718 vectores de conformidad; los analizadores de JSON, Bluetooth e Improv del firmware se prueban además con libFuzzer. |
+| Pruebas | 🟢 | Pasan 819 pruebas y 1718 vectores de conformidad; los analizadores de JSON, Bluetooth e Improv del firmware se prueban además con libFuzzer. |
 | Protocolos y datos | 🟡 | Solo los mensajes del nodo radar se usan a diario con una placa real y el servidor; los de los demás nodos se comprueban contra simulaciones. |
 | Integración | 🟠 | Se comprueba que la base de firmware sea idéntica en cada nodo; los tipos de Kotlin están generados pero la app de Android aún no los usa, porque conserva su propio análisis. |
 | Hardware | 🟠 | Los nodos radar y solar han ejecutado este firmware compartido en una placa; los otros tres nodos no. |
@@ -217,7 +217,7 @@ El enlace TLS del nodo con el broker es un ajuste del nodo (no de la compilació
 
 ```powershell
 python -m pip install -e .                   # instala la biblioteca
-python -m unittest discover -s tests         # 792 pruebas, 1718 vectores
+python -m unittest discover -s tests         # 819 pruebas, 1718 vectores
 python tools/generate_types.py --check       # los tipos generados están al día
 python tools/generate_rest_types.py --check  # los tipos del contrato HTTP están al día
 python tools/make_conformance.py             # regenera los vectores tras editar la lista de casos (--check: están al día)
@@ -227,7 +227,7 @@ python tools/sync_firmware_base.py check     # el firmware compartido no se ha d
 ## 🧪 Pruebas
 
 ```powershell
-python -m unittest discover -s tests  # 792 pruebas
+python -m unittest discover -s tests  # 819 pruebas
 python -I tools/armor_ci_validate.py
 ```
 
@@ -291,7 +291,7 @@ ARMOR-COMMON/
 ├── host_tests/                    lectores C++ frente al oráculo
 ├── scripts/                       lanzador armor-project
 ├── tools/                         generadores, sincronía y publicación del firmware, lanzador, comprobaciones de CI
-├── tests/                         792 pruebas
+├── tests/                         819 pruebas
 ├── docs/                          contratos, firmware, fuzzing
 ├── images/                        banner, icono y las imágenes del README
 ├── .github/                       flujo de CI, aviso al panel, plantillas de incidencias y pull requests
