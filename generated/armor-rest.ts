@@ -3839,6 +3839,8 @@ export type SecuritySettings = {
   "solar.panel_battery_ops"?: boolean;
   /** A device command URL that points at the machine of the server itself (localhost, 127.x) is refused with 400 local_command_url when a device is made or its commands change; URLs already saved are kept. */
   "devices.refuse_local_command_url"?: boolean;
+  /** A camera or a device may be made or changed with an address of the server itself (localhost, 127.x, ::1 and their other forms), for simulators and tests on the same machine. Off: a camera is refused with 422 camera_host_loopback and a device command URL with 400 local_command_url; what is already saved is kept. Turning it on is a loss of protection. */
+  "devices.allow_loopback"?: boolean;
   /** The solar wall screen may have the voice gateway write down an order said to it (POST /api/v1/panel/solar/voice), while panel.solar is on too; the server carries nothing out. ARMOR_PANEL_VOICE, when set on the server, fixes it. Off: it answers 403. */
   "panel.voice"?: boolean;
   /** The solar wall screen may silence a battery notice, or make it alert again, with the PIN of its account typed each time (POST /api/v1/panel/solar/notices/silence), while panel.solar is on too. ARMOR_PANEL_SILENCE, when set on the server, fixes it. Off: it answers 403. */
