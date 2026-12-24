@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **The security settings of the HTTP contract have `devices.allow_loopback`** (off by default on the server: a camera or a device cannot be made or changed with an address of the server itself unless it is on).
+
 ## [0.8.3.1] - Firmware release limit tests, the author header on every code file and workflows that retry a failed clone
 
 ### Changed
