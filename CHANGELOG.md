@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **Tried on the bench:** the firmware base page says that flashing from a browser with Improv has been tried on a board.
 - **What has been proven on real hardware:** the manifest says bench evidence and the README says that the five nodes have run the shared firmware on a board.
 
 ### Added
