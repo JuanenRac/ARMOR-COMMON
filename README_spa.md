@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Pruebas | 819 (`python -m unittest discover -s tests`), 1718 vectores de conformidad |
 | Contrato | 47 JSON Schema, 305 rutas HTTP (390 operaciones) |
 | Funciona en | Cualquier ordenador (biblioteca y herramientas); la base de firmware funciona dentro de los cinco nodos |
-| En hardware real | Los nodos radar y solar han ejecutado el firmware compartido en una placa; los otros tres no |
+| En hardware real | Los cinco nodos han ejecutado el firmware compartido en una placa |
 | Licencia | GPL-3.0-or-later |
 
 **Ir a:** [Resumen](#-resumen) · [Arquitectura](#-arquitectura) · [Funciones](#-funciones) · [Seguridad](#-seguridad-y-protección) · [Interfaces](#-interfaces) · [Configuración](#-configuración) · [Inicio rápido](#-inicio-rápido) · [Pruebas](#-pruebas) · [Problemas](#-resolución-de-problemas) · [Estructura](#-estructura-del-repositorio) · [Relacionados](#-proyectos-relacionados)
@@ -65,9 +65,9 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 |---|---|---|
 | Software | 🟢 | Los esquemas, el validador de Python, los tipos generados de TypeScript y Kotlin, el archivo OpenAPI del servidor y la base de firmware compartida por los cinco nodos están hechos. |
 | Pruebas | 🟢 | Pasan 819 pruebas y 1718 vectores de conformidad; los analizadores de JSON, Bluetooth e Improv del firmware se prueban además con libFuzzer. |
-| Protocolos y datos | 🟡 | Solo los mensajes del nodo radar se usan a diario con una placa real y el servidor; los de los demás nodos se comprueban contra simulaciones. |
+| Protocolos y datos | 🟡 | Los mensajes del nodo radar se usan con una placa real y el servidor, y el nodo solar se ha probado en una placa; los de los demás nodos se comprueban contra sustitutos. |
 | Integración | 🟠 | Se comprueba que la base de firmware sea idéntica en cada nodo; los tipos de Kotlin están generados pero la app de Android aún no los usa, porque conserva su propio análisis. |
-| Hardware | 🟠 | Los nodos radar y solar han ejecutado este firmware compartido en una placa; los otros tres nodos no. |
+| Hardware | 🟡 | Los cinco nodos han ejecutado este firmware compartido en una placa. |
 | Seguridad | 🟠 | La comprobación de la firma del firmware y la derivación del PIN Bluetooth están probadas en el host; no ha habido una revisión independiente. |
 | Documentación | 🟢 | Ocho idiomas, el archivo OpenAPI, la guía de conformidad y el historial de cambios están al día. |
 
@@ -313,7 +313,7 @@ ARMOR-COMMON/
 
 * Los tipos Kotlin se generan pero **aún no se usan** en ARMOR-ANDROID-CONTROL, que mantiene su propio análisis.
 * La orden `set_thresholds` lleva un único campo `sensitivity`: los parámetros reales del radar no se definen hasta que exista el firmware.
-* Los nodos radar y solar han ejecutado el firmware compartido en una placa; los otros tres no.
+* Los cinco nodos han ejecutado el firmware compartido en una placa.
 * Sin revisión de seguridad independiente.
 
 **Lo siguiente**
@@ -336,7 +336,7 @@ El README y los textos existen en inglés, español, francés, italiano, alemán
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Nodo eléctrico: medidores, el mensaje de las lecturas de la red y las reglas de maniobra
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Nodo y panel de alarma: zonas, armado, retardos, sirena y PIN, con el servidor o sin él
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Panel táctil: el estado del sistema en una pantalla de pared, armar y reconocer, y el hogar del asistente de voz
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Pantalla táctil solar: las baterías y los inversores tal como los conoce ARMOR-SERVER (funciona en su placa real; la actualización por red no se ha probado en ella)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Pantalla táctil solar: las baterías y los inversores tal como los conoce ARMOR-SERVER (funciona en su placa real)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - La red local: sus dispositivos, internet y lo que cambia
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Coordinador central: telemetría, alarmas, dispositivos, lecturas solares y cámaras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Consola web: cámaras, radar, alarmas, energía solar y el diseñador 2D/3D del emplazamiento
