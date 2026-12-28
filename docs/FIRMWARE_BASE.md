@@ -70,7 +70,7 @@ of this repository tries the script against a stand-in broker.
 
 ## The waits and Improv
 
-The waits before a lost Wi-Fi network or broker is tried again are the node's `retry` settings (`core/node_settings.hpp`, read by `main/network.cpp` and `main/mqtt_link.cpp` into `core/backoff.hpp`): a first wait, a ceiling and a scatter, with the waits the firmware always used as defaults. Improv Wi-Fi over the USB cable (`main/improv_serial.cpp`) listens according to `improv.mode`: `setup` (the default, only while no Wi-Fi network is stored), `always` or `off`; `improv::should_listen` in `core/improv.hpp` decides and is tested on a computer. Nothing here has run on a board.
+The waits before a lost Wi-Fi network or broker is tried again are the node's `retry` settings (`core/node_settings.hpp`, read by `main/network.cpp` and `main/mqtt_link.cpp` into `core/backoff.hpp`): a first wait, a ceiling and a scatter, with the waits the firmware always used as defaults. Improv Wi-Fi over the USB cable (`main/improv_serial.cpp`) listens according to `improv.mode`: `setup` (the default, only while no Wi-Fi network is stored), `always` or `off`; `improv::should_listen` in `core/improv.hpp` decides and is tested on a computer. Flashing from the browser with Improv has been tried on a board; the retry waits have not been recorded on one.
 
 ## The health report
 

@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **Tried on the bench:** the firmware base page says that flashing from a browser with Improv has been tried on a board.
+- **What has been proven on real hardware:** the manifest says bench evidence and the README says that the five nodes have run the shared firmware on a board.
+
 ### Added
 
 - **The security settings of the HTTP contract have `devices.allow_loopback`** (off by default on the server: a camera or a device cannot be made or changed with an address of the server itself unless it is on).
