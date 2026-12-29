@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+
+- Erasing the key of the orders, switching off the board checks of a firmware, offering the panel with less HTTPS and changing the networks that may use it now need HTTPS and the password again, like the other protections (firmware base shared by the five nodes).
+
 ### Changed
 
 - **Sample data:** the tests and examples use invented names and addresses.
@@ -13,6 +18,7 @@ All notable changes to this project are documented here.
 ### Added
 
 - **The security settings of the HTTP contract have `devices.allow_loopback`** (off by default on the server: a camera or a device cannot be made or changed with an address of the server itself unless it is on).
+
 
 ## [0.8.3.1] - Firmware release limit tests, the author header on every code file and workflows that retry a failed clone
 
