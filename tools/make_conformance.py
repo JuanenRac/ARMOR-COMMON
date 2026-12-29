@@ -356,7 +356,7 @@ def alarm_profile_command(**changes):
 
 
 def net_device(**changes):
-    base = {"id": "14:2e:5e:86:d9:62", "ip": "192.168.0.1", "mac": "14:2e:5e:86:d9:62", "vendor": "Sagemcom Broadband SAS", "hostname": "router", "kind": "router", "os": "network gear",
+    base = {"id": "14:2e:5e:00:00:01", "ip": "192.168.0.1", "mac": "14:2e:5e:00:00:01", "vendor": "Sagemcom Broadband SAS", "hostname": "router", "kind": "router", "os": "network gear",
             "online": True, "first_seen_ms": 1790000000000, "last_seen_ms": 1790000060000, "latency_ms": 1.4,
             "ports": [{"port": 80, "proto": "tcp", "service": "http", "banner": "Router login"}, {"port": 443, "proto": "tcp", "service": "https"}], "services": ["_http._tcp"]}
     base.update(changes)
@@ -364,7 +364,7 @@ def net_device(**changes):
 
 
 def net_event(**changes):
-    base = {"id": "e1", "kind": "new_device", "at_ms": 1790000030000, "device_id": "96:b3:ed:0b:1c:18", "detail": "A device that was never seen has joined the network"}
+    base = {"id": "e1", "kind": "new_device", "at_ms": 1790000030000, "device_id": "96:00:00:00:00:12", "detail": "A device that was never seen has joined the network"}
     base.update(changes)
     return base
 
@@ -411,13 +411,13 @@ def server_alert(**changes):
 
 
 def orders(**changes):
-    base = {"accepted": True, "commands": [{"id": "c0123456789", "type": "ping", "device_id": "14:2e:5e:86:d9:62", "ip": "192.168.0.1"}]}
+    base = {"accepted": True, "commands": [{"id": "c0123456789", "type": "ping", "device_id": "14:2e:5e:00:00:01", "ip": "192.168.0.1"}]}
     base.update(changes)
     return base
 
 
 def order(**changes):
-    return orders(commands=[dict({"id": "c0123456789", "type": "ping", "device_id": "14:2e:5e:86:d9:62", "ip": "192.168.0.1"}, **changes)])
+    return orders(commands=[dict({"id": "c0123456789", "type": "ping", "device_id": "14:2e:5e:00:00:01", "ip": "192.168.0.1"}, **changes)])
 
 
 def internet(**changes):
@@ -1423,10 +1423,10 @@ cases: dict[str, list[Any]] = {
         ("a public address that is not an address of text", False, network(public={"ip": 12, "checked_ms": 5})),
         ("a public address with no time", False, network(public={"ip": "203.0.113.9"})),
         ("an unknown field in the public block", False, network(public={"ip": "203.0.113.9", "checked_ms": 5, "isp_login": "x"})),
-        ("the result of a ping", True, network(results=[{"id": "c1a2b3", "type": "ping", "ok": True, "finished_ms": 5, "device_id": "14:2e:5e:86:d9:62", "latency_ms": 1.3, "output": "1 packet, 1 received"}])),
+        ("the result of a ping", True, network(results=[{"id": "c1a2b3", "type": "ping", "ok": True, "finished_ms": 5, "device_id": "14:2e:5e:00:00:01", "latency_ms": 1.3, "output": "1 packet, 1 received"}])),
         ("the result of a traceroute", True, network(results=[{"id": "c1a2b4", "type": "traceroute", "ok": True, "finished_ms": 5, "output": " 1  192.168.0.1  1.2 ms\n 2  10.10.0.1  5.1 ms"}])),
-        ("the result of a look at a web administration", True, network(results=[{"id": "c1a2b5", "type": "inspect", "ok": True, "finished_ms": 5, "device_id": "14:2e:5e:86:d9:62", "output": "http://192.168.0.1:80/ -> HTTP 200\nlogin: accepted (Digest)\ntitle: Home Router\nmodel: HR-5000"}])),
-        ("the result of a look at the ports", True, network(results=[{"id": "c1a2b5", "type": "ports", "ok": True, "finished_ms": 5, "device_id": "14:2e:5e:86:d9:62", "ports": [{"port": 80, "proto": "tcp", "service": "http", "banner": "Router login"}]}])),
+        ("the result of a look at a web administration", True, network(results=[{"id": "c1a2b5", "type": "inspect", "ok": True, "finished_ms": 5, "device_id": "14:2e:5e:00:00:01", "output": "http://192.168.0.1:80/ -> HTTP 200\nlogin: accepted (Digest)\ntitle: Home Router\nmodel: HR-5000"}])),
+        ("the result of a look at the ports", True, network(results=[{"id": "c1a2b5", "type": "ports", "ok": True, "finished_ms": 5, "device_id": "14:2e:5e:00:00:01", "ports": [{"port": 80, "proto": "tcp", "service": "http", "banner": "Router login"}]}])),
         ("a result that failed", True, network(results=[{"id": "c1a2b6", "type": "wake", "ok": False, "finished_ms": 5, "output": "the device has no MAC address"}])),
         ("a result of a kind that is not one", False, network(results=[{"id": "c1a2b7", "type": "reboot", "ok": True, "finished_ms": 5}])),
         ("a result with no id", False, network(results=[{"type": "ping", "ok": True, "finished_ms": 5}])),
@@ -1439,7 +1439,7 @@ cases: dict[str, list[Any]] = {
         ("the local network is down", True, internet(state="lan_down", gateway_ok=False)),
         ("degraded internet", True, internet(state="degraded", latency_ms=480.0, loss_percent=35.5)),
         ("a device known only by its address", True, network(devices=[{"id": "ip-192-168-0-77", "ip": "192.168.0.77", "online": True, "first_seen_ms": 5, "last_seen_ms": 5}])),
-        ("a phone with a randomised MAC", True, dev(id="96:b3:ed:0b:1c:18", mac="96:b3:ed:0b:1c:18", ip="192.168.0.12", randomized_mac=True, kind="phone")),
+        ("a phone with a randomised MAC", True, dev(id="96:00:00:00:00:12", mac="96:00:00:00:00:12", ip="192.168.0.12", randomized_mac=True, kind="phone")),
         ("a device that went offline", True, dev(online=False)),
         ("an internet outage that ended", True, network(events=[{"id": "e2", "kind": "internet_up", "at_ms": 5, "outage_s": 420}])),
         ("an internet outage that began", True, network(events=[{"id": "e3", "kind": "internet_down", "at_ms": 5}])),
@@ -1458,8 +1458,8 @@ cases: dict[str, list[Any]] = {
         ("an address with an octet of 256", False, network(interface={"name": "eth0", "ip": "192.168.0.256", "cidr": "192.168.0.0/24"})),
         ("a prefix of 33", False, network(interface={"name": "eth0", "ip": "192.168.0.10", "cidr": "192.168.0.0/33"})),
         ("an address with a leading zero", False, dev(ip="192.168.000.1")),
-        ("a MAC in capitals", False, dev(mac="14:2E:5E:86:D9:62")),
-        ("a MAC with dashes", False, dev(mac="14-2e-5e-86-d9-62")),
+        ("a MAC in capitals", False, dev(mac="14:2E:5E:00:00:01")),
+        ("a MAC with dashes", False, dev(mac="14-2e-5e-00-00-01")),
         ("a device id with a space", False, dev(id="my device")),
         ("a device with no address", False, network(devices=[{k: v for k, v in net_device().items() if k != "ip"}])),
         ("a device with no online flag", False, network(devices=[{k: v for k, v in net_device().items() if k != "online"}])),
@@ -1491,7 +1491,7 @@ cases: dict[str, list[Any]] = {
         ("a MAC that is not the id", False, dev(id="aa:bb:cc:dd:ee:ff"), True),
         ("first seen after last seen", False, dev(first_seen_ms=10, last_seen_ms=5), True),
         ("an event named twice", False, network(events=[net_event(), net_event()]), True),
-        ("an internet event about a device", False, network(events=[{"id": "e6", "kind": "internet_down", "at_ms": 1, "device_id": "14:2e:5e:86:d9:62"}]), True),
+        ("an internet event about a device", False, network(events=[{"id": "e6", "kind": "internet_down", "at_ms": 1, "device_id": "14:2e:5e:00:00:01"}]), True),
         ("an internet event about a port", False, network(events=[{"id": "e7", "kind": "gateway_down", "at_ms": 1, "port": 80}]), True),
         ("a device event that names no device", False, network(events=[{"id": "e8", "kind": "new_device", "at_ms": 1}]), True),
         ("a duration on an event that is not an end", False, network(events=[net_event(id="e9", outage_s=5)]), True),
@@ -1500,7 +1500,7 @@ cases: dict[str, list[Any]] = {
         ("a risky port event that names no port", False, network(events=[net_event(id="e12", kind="risky_port")]), True),
         ("a rogue DHCP server event", True, network(events=[{"id": "e13", "kind": "rogue_dhcp", "at_ms": 1, "server": "192.168.0.77", "recommendation": "find_the_dhcp_server"}])),
         ("a rogue DHCP server event that names no server", False, network(events=[{"id": "e14", "kind": "rogue_dhcp", "at_ms": 1}]), True),
-        ("a rogue DHCP server event about a device", False, network(events=[{"id": "e15", "kind": "rogue_dhcp", "at_ms": 1, "server": "192.168.0.77", "device_id": "14:2e:5e:86:d9:62"}]), True),
+        ("a rogue DHCP server event about a device", False, network(events=[{"id": "e15", "kind": "rogue_dhcp", "at_ms": 1, "server": "192.168.0.77", "device_id": "14:2e:5e:00:00:01"}]), True),
         ("a server on an event that is not a rogue DHCP server", False, network(events=[net_event(id="e16", server="192.168.0.77")]), True),
         ("a recommendation on a plain device event", False, network(events=[net_event(id="e17", recommendation="close_telnet")]), True),
         ("a network that is not a private range", False, network(interface=dict(network()["interface"], cidr="8.8.8.0/24")), True),
@@ -1767,7 +1767,7 @@ cases: dict[str, list[Any]] = {
         ("no order waiting", True, orders(commands=[])),
         ("a sweep", True, orders(commands=[{"id": "c1", "type": "scan_now"}])),
         ("an inspection with a sealed login", True, order(type="inspect", port=80, auth_sealed="A" * 64)),
-        ("a wake-up with the MAC", True, order(type="wake", mac="14:2e:5e:86:d9:62")),
+        ("a wake-up with the MAC", True, order(type="wake", mac="14:2e:5e:00:00:01")),
         ("four orders, the most at once", True, orders(commands=[{"id": f"c{i}", "type": "scan_now"} for i in range(4)])),
         ("five orders", False, orders(commands=[{"id": f"c{i}", "type": "scan_now"} for i in range(5)])),
         ("not accepted", False, orders(accepted=False)),

@@ -10,7 +10,7 @@
      {
       "id": "c0123456789",
       "type": "ping",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1"
      }
     ]
@@ -46,7 +46,7 @@
      {
       "id": "c0123456789",
       "type": "inspect",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1",
       "port": 80,
       "auth_sealed": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
@@ -63,9 +63,9 @@
      {
       "id": "c0123456789",
       "type": "wake",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1",
-      "mac": "14:2e:5e:86:d9:62"
+      "mac": "14:2e:5e:00:00:01"
      }
     ]
    }
@@ -133,7 +133,7 @@
      {
       "id": "c0123456789",
       "type": "ping",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1"
      }
     ]
@@ -148,7 +148,7 @@
      {
       "id": "c0123456789",
       "type": "format",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1"
      }
     ]
@@ -163,7 +163,7 @@
      {
       "id": "c0123456789",
       "type": "ping",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.01"
      }
     ]
@@ -178,7 +178,7 @@
      {
       "id": "c0123456789",
       "type": "http",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1",
       "port": 0
      }
@@ -194,7 +194,7 @@
      {
       "id": "c0123456789",
       "type": "inspect",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1",
       "auth": "admin:1234"
      }
@@ -210,7 +210,7 @@
      {
       "id": "c0123456789",
       "type": "inspect",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1",
       "auth_sealed": "AAAA"
      }
@@ -226,7 +226,7 @@
      {
       "id": "c0123456789",
       "type": "ping",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1"
      }
     ],
@@ -256,7 +256,7 @@
      {
       "id": "c0123456789",
       "type": "scan_now",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1"
      }
     ]
@@ -272,7 +272,7 @@
      {
       "id": "c0123456789",
       "type": "wake",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1"
      }
     ]
@@ -288,7 +288,7 @@
      {
       "id": "c0123456789",
       "type": "ping",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1",
       "port": 80
      }
@@ -305,7 +305,7 @@
      {
       "id": "c0123456789",
       "type": "ping",
-      "device_id": "14:2e:5e:86:d9:62",
+      "device_id": "14:2e:5e:00:00:01",
       "ip": "192.168.0.1",
       "auth_sealed": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
      }
