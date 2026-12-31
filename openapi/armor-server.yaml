@@ -5043,7 +5043,7 @@ components:
             type: object
             required: [code, detail]
             properties:
-              code: { type: string, enum: [node_low_memory, node_frequent_resets, node_link_flapping, node_weak_signal, node_sensor_bluetooth_open, node_radar_masked, node_wifi_jam] }
+              code: { type: string, enum: [node_low_memory, node_frequent_resets, node_link_flapping, node_weak_signal, node_sensor_bluetooth_open, node_radar_masked, node_sensor_lost, node_wifi_jam] }
               detail: { type: object, additionalProperties: { type: [string, number, boolean] } }
         restarts_24h: { type: integer, minimum: 0 }
         last_restart: { $ref: '#/components/schemas/NodeHealthRestart' }

@@ -2530,7 +2530,7 @@ export type NodeHealthEntry = {
   stale: boolean;
   status: "ok" | "warning" | "stale";
   warnings: {
-    code: "node_low_memory" | "node_frequent_resets" | "node_link_flapping" | "node_weak_signal" | "node_sensor_bluetooth_open" | "node_radar_masked" | "node_wifi_jam";
+    code: "node_low_memory" | "node_frequent_resets" | "node_link_flapping" | "node_weak_signal" | "node_sensor_bluetooth_open" | "node_radar_masked" | "node_sensor_lost" | "node_wifi_jam";
     detail: {
       [key: string]: string | number | boolean;
     };
