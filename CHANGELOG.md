@@ -4,12 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.3.2] - Lost radar sensor warning and more protected security changes
+
 ### Fixed
 
 - **A radar sensor that stops answering has its own warning:** the code `node_sensor_lost` joins the contracts, with its words and help in the eight languages.
 - Changing the address or the port of the MQTT broker (or adding a backup broker) now needs HTTPS and the password again, so that a stolen session cannot hand the node to another broker; setting the first broker of a new node does not (firmware base shared by the five nodes).
 - The shared route check of the nodes keeps checking that loading a settings file asks for the password.
-
 - Erasing the key of the orders, switching off the board checks of a firmware, offering the panel with less HTTPS and changing the networks that may use it now need HTTPS and the password again, like the other protections (firmware base shared by the five nodes).
 
 ### Changed
@@ -21,7 +22,6 @@ All notable changes to this project are documented here.
 ### Added
 
 - **The security settings of the HTTP contract have `devices.allow_loopback`** (off by default on the server: a camera or a device cannot be made or changed with an address of the server itself unless it is on).
-
 
 ## [0.8.3.1] - Firmware release limit tests, the author header on every code file and workflows that retry a failed clone
 
