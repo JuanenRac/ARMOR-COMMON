@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **A radar sensor that stops answering has its own warning:** the code `node_sensor_lost` joins the contracts, with its words and help in the eight languages.
 - Changing the address or the port of the MQTT broker (or adding a backup broker) now needs HTTPS and the password again, so that a stolen session cannot hand the node to another broker; setting the first broker of a new node does not (firmware base shared by the five nodes).
 - The shared route check of the nodes keeps checking that loading a settings file asks for the password.
 
