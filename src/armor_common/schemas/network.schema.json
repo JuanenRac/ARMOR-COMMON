@@ -31,6 +31,14 @@
       "type": "integer",
       "minimum": 0
     },
+    "dhcp_check": {
+      "type": "string",
+      "enum": [
+        "checked",
+        "not_checked"
+      ],
+      "description": "What became of the last look for a second DHCP server, while that opt-in check is on (absent when it is off or has not run yet). not_checked: the question could not be asked, so the absence of a rogue_dhcp finding says nothing."
+    },
     "interface": {
       "type": "object",
       "additionalProperties": false,

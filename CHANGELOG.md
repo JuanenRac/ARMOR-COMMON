@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 - **The HTTP contract says which screen program is asked for:** `GET /api/v1/panel/firmware` and `/image` take `type` (`solar-hmi`, the default, or `hmi` for the alarm touch panel).
 - The HTTP contract has the roles `viewer` and `panel`, the `ntfy` test notice, the alarm and solar designs of an installation file, the `hmi-node` and `alarm-node` broker accounts, the `fault_clear` screen operation, the missing request bodies and query parameters, and the answer that asks for the second sign-in factor.
+- The network message may say that the look for a second DHCP server could not be made (`dhcp_check`).
 - A node may announce a maintenance window of up to eight hours, as long as the order allows.
 - The readers of the battery settings and service topics and the slot sticker refuse a node id that is not one; the installed Python package carries all its tables; a vector file with no vectors fails the check; the README check no longer hangs when git does; the Windows launcher opened with no arguments finds its project.
 - The unused photo-in-notification settings (`push.photo`, `push.photo_ack`) are taken out of the HTTP contract.
