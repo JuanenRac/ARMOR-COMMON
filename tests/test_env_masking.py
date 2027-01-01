@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import sys
+import time
 import unittest
 from pathlib import Path
 
@@ -37,6 +38,26 @@ class EnvMaskingTests(unittest.TestCase):
         for secret in ("s1", "s2", "s3", "s4"):
             self.assertNotIn(secret, masked)
         self.assertEqual(env_masking.unmask_env(masked, text), {"content": text})
+
+    def test_the_patterns_of_an_env_file_take_no_longer_for_a_long_run(self):
+        # a run of spaces that ends where the pattern cannot: read once, not once for each of its characters (which took minutes)
+        start = time.monotonic()
+        self.assertIsNone(env_masking._LINE.match("A=" + "\t" * 60000 + "\n\n"))
+        for value in ("://!" * 20000, "://" + "a" * 100000, "x://" + "@" * 100000, "A=" + " " * 100000 + "x"):
+            env_masking.mask_env(value)
+            env_masking.unmask_env(value, value)
+        self.assertLess(time.monotonic() - start, 10)
+
+    def test_the_value_and_the_login_of_a_line_are_cut_where_they_were(self):
+        for line, groups in (("A=", ("A", "=", "", "")), ("A=\r", ("A", "=", "", "\r")), ("A = \t x y \r", ("A", " = \t ", "x y ", "\r")),
+                             ("A=\r\r", ("A", "=", "\r", "\r")), ("# export A=1", ("A", "=", "1", ""))):
+            self.assertEqual(env_masking._LINE.match(line).groups()[1:], groups, repr(line))
+        for bad in ("1A=2", "A B=2", "=2", "plain"):
+            self.assertIsNone(env_masking._LINE.match(bad), bad)
+        for value, shown in (("mqtt://u:p@h", "mqtt://u:***@h"), ("a://u:p@q@h b@c", "a://u:***@h b@c"), ("a://t@h,b://u:p@i", "a://***@h,b://u:***@i"),
+                             ("a://b://u:p@h", "a://b://u:***@h"), ("a:///u:p@h", "a:///u:***@h"), ("https://h/@me", "https://h/@me"), ("://@h", "://@h"),
+                             ("mqtt://h me@x", "mqtt://h me@x"), ("u:p@h", "u:p@h")):
+            self.assertEqual(env_masking.hide_login(value), shown, value)
 
     def test_the_rules_are_the_ones_the_code_uses(self):
         self.assertEqual(env_masking.rules()["login_hidden"], "***")
