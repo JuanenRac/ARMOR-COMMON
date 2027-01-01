@@ -7,6 +7,7 @@
 #pragma once
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <string>
 
 #include "base_board.hpp"
@@ -15,18 +16,24 @@
 
 namespace armor::relays {
 
+/// A caller that has no clock: the dead time of an interlock is not looked at.
+inline constexpr std::uint64_t kNoClock = ~0ULL;
+
 class Bank {
  public:
-  explicit Bank(const config::IoSettings& settings) : settings_(settings.relays) {}
+  explicit Bank(const config::IoSettings& settings) : settings_(settings.relays), dead_ms_(settings.interlock_dead_ms > 0 ? static_cast<std::uint64_t>(settings.interlock_dead_ms) : 0) {}
 
   bool enabled(std::size_t index) const { return index < settings_.size() && settings_[index].enabled; }
   bool is_on(std::size_t index) const { return enabled(index) && on_[index]; }
 
-  // The relay that stops relay `index` from closing right now (an interlock between the two, in either direction, and that one is closed), or -1.
-  int blocked_by(std::size_t index) const {
+  // The relay that stops relay `index` from closing right now (an interlock between the two, in either direction, and that one is closed or was opened less than the dead time ago: a
+  // contact takes a while to let go), or -1. Without a clock only a closed partner counts.
+  int blocked_by(std::size_t index, std::uint64_t now_ms = kNoClock) const {
     if (!enabled(index)) return -1;
     for (std::size_t other = 0; other < settings_.size(); ++other) {
-      if (other == index || !is_on(other)) continue;
+      if (other == index || !enabled(other)) continue;
+      const bool settling = now_ms != kNoClock && opened_[other] && now_ms - opened_at_[other] < dead_ms_;
+      if (!is_on(other) && !settling) continue;
       if ((!settings_[index].interlock.empty() && settings_[index].interlock == settings_[other].name) || (!settings_[other].interlock.empty() && settings_[other].interlock == settings_[index].name)) return static_cast<int>(other);
     }
     return -1;
@@ -34,9 +41,10 @@ class Bank {
 
   // Tells relay `index` to close (on) or open (off). False when there is no such relay or it is not enabled, or when closing it would close two relays that are interlocked (`force` is for the
   // alarm's siren, which is never held back; opening is always allowed).
-  bool set(std::size_t index, bool on, bool force = false) {
+  bool set(std::size_t index, bool on, bool force = false, std::uint64_t now_ms = kNoClock) {
     if (!enabled(index)) return false;
-    if (on && !force && blocked_by(index) >= 0) return false;
+    if (on && !force && !on_[index] && blocked_by(index, now_ms) >= 0) return false;
+    if (on_[index] && !on && now_ms != kNoClock) { opened_[index] = true; opened_at_[index] = now_ms; }
     on_[index] = on;
     return true;
   }
@@ -73,7 +81,10 @@ class Bank {
 
  private:
   std::array<config::RelaySetting, board::kRelayCount> settings_;
+  std::uint64_t dead_ms_;
   std::array<bool, board::kRelayCount> on_{};
+  std::array<bool, board::kRelayCount> opened_{};
+  std::array<std::uint64_t, board::kRelayCount> opened_at_{};
 };
 
 }  // namespace armor::relays

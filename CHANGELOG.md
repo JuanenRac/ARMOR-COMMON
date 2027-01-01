@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The shared relay code of the alarm and electrical nodes can ask for signed orders from the broker and waits a dead time before closing the other relay of an interlocked pair.
+
 ## [0.8.3.2] - Lost radar sensor warning and more protected security changes
 
 ### Fixed

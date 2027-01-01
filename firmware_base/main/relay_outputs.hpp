@@ -12,7 +12,7 @@ namespace armor::relay_outputs {
 // Drives every enabled relay's pin to its open level. Every relay starts open, always. When the settings let the broker move the relays (`remote.relays`) the relays also become
 // devices of the device layer (core/relay_remote.hpp): their state is published, a command from the broker is obeyed, and they fall back to open when the broker is lost for
 // `remote.link_timeout_s`. Call it before mqtt_link::start().
-void start(const config::IoSettings& settings, const std::string& node_id);
+void start(const config::IoSettings& settings, const std::string& node_id, const std::string& command_key);
 
 // Closes (on) or opens (off) relay `index` (0 to 7), from the panel. False when there is no such enabled relay, or when it is the siren's (only the alarm moves that one).
 bool set(std::size_t index, bool on);
