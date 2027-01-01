@@ -31,6 +31,8 @@ std::mutex g_lock;
 std::unique_ptr<relays::Bank> g_bank;
 config::IoSettings g_settings;
 std::string g_node_id;
+std::string g_command_key;   // for remote.require_sig; never logged
+command_sig::NonceCache g_nonces;
 relays::LinkWatch g_watch;
 bool g_fell_back = false;
 int g_siren_index = -1;   // the relay the alarm owns, or -1
@@ -55,8 +57,9 @@ void publish_all_locked() { for (std::size_t i = 0; i < board::kRelayCount; ++i)
 // Moves a relay. False when an interlock refused to close it (the other relay of the pair is closed): nothing moved, the pin is held where it was and the broker is told the state it still has.
 // `force` is for the alarm's siren, which no interlock holds back.
 bool drive(std::size_t index, bool on, const char* who, bool force = false) {
-  if (!g_bank->set(index, on, force)) {
-    const int other = on ? g_bank->blocked_by(index) : -1;
+  const std::uint64_t now = now_ms();
+  if (!g_bank->set(index, on, force, now)) {
+    const int other = on ? g_bank->blocked_by(index, now) : -1;
     if (other >= 0) ESP_LOGW(kTag, "relay %u (%s) was not closed by %s: it is interlocked with %s, which is closed", static_cast<unsigned>(index + 1), g_bank->name(index).c_str(), who, g_bank->name(static_cast<std::size_t>(other)).c_str());
     put(index);
     publish_one(index);
@@ -89,9 +92,10 @@ void watch_task(void*) {
 }
 }  // namespace
 
-void start(const config::IoSettings& settings, const std::string& node_id) {
+void start(const config::IoSettings& settings, const std::string& node_id, const std::string& command_key) {
   std::lock_guard<std::mutex> guard(g_lock);
   g_settings = settings;
+  g_command_key = command_key;
   g_node_id = node_id;
   g_bank = std::make_unique<relays::Bank>(settings);
   for (std::size_t i = 0; i < board::kRelayCount; ++i) {
@@ -135,7 +139,7 @@ bool set(std::size_t index, bool on) {
 
 bool interlocked(std::size_t index, bool on) {
   std::lock_guard<std::mutex> guard(g_lock);
-  return g_bank && on && g_bank->enabled(index) && g_bank->blocked_by(index) >= 0;
+  return g_bank && on && g_bank->enabled(index) && !g_bank->is_on(index) && g_bank->blocked_by(index, now_ms()) >= 0;
 }
 
 void reserve_for_siren(std::size_t index) {
@@ -158,7 +162,13 @@ Outcome command(const std::string& relay, const std::string& payload) {
   if (g_hold) { ESP_LOGW(kTag, "a command for \"%s\" was ignored: the node's work is off", relay.c_str()); return Outcome::kRemoteOff; }
   const int index = g_bank->find(relay);
   if (index < 0) { ESP_LOGW(kTag, "a command for \"%s\" was ignored: no such relay", relay.c_str()); return Outcome::kUnknownRelay; }
-  const relays::Action action = relays::parse_broker_command(payload);
+  relays::Action action;
+  if (g_settings.remote.require_sig) {
+    const std::int64_t wall = mqtt_link::clock_is_set() ? static_cast<std::int64_t>(mqtt_link::wall_clock_ms()) : 0;
+    action = relays::parse_signed_broker_command(relay, payload, g_command_key, g_nonces, wall);
+  } else {
+    action = relays::parse_broker_command(payload);
+  }
   if (action == relays::Action::kNone) { ESP_LOGW(kTag, "a command for \"%s\" was ignored: not ON or OFF (a TOGGLE from the broker is refused: a message can be delivered twice)", relay.c_str()); return Outcome::kNotUnderstood; }
   const std::size_t i = static_cast<std::size_t>(index);
   if (index == g_siren_index) { ESP_LOGW(kTag, "a command for \"%s\" was ignored: it is the siren's relay", relay.c_str()); return Outcome::kReserved; }

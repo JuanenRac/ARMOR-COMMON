@@ -14,6 +14,7 @@
 #include <string>
 #include <string_view>
 
+#include "command_sig.hpp"
 #include "config_common.hpp"
 #include "json.hpp"
 #include "node_id.hpp"
@@ -45,6 +46,17 @@ inline Action parse_command(std::string_view payload) {
 inline Action parse_broker_command(std::string_view payload) {
   const Action action = parse_command(payload);
   return action == Action::kToggle ? Action::kNone : action;
+}
+
+/// The command of the broker when the node asks for signed ones (`remote.require_sig`): the signed JSON of core/command_sig.hpp with the fields "relay" (the relay it is for, so that a
+/// recorded order cannot be played on another one) and "state" (ON or OFF). Anything else, and every command while the node has no valid key, is kNone.
+inline Action parse_signed_broker_command(std::string_view relay, std::string_view payload, std::string_view key_hex, command_sig::NonceCache& cache, std::int64_t wall_ms) {
+  std::string plain;
+  if (!command_sig::control_authorized(true, key_hex, payload, cache, wall_ms, plain)) return Action::kNone;
+  json::Value order;
+  if (!json::parse(plain, order) || !order.is_object()) return Action::kNone;
+  if (order.string_or("relay", "") != relay) return Action::kNone;
+  return parse_broker_command(order.string_or("state", ""));
 }
 
 // armor/device/<node>/<relay>/<suffix>, or "" when the node id or the relay's name is not valid.
