@@ -2445,7 +2445,7 @@
     "bridge": {
       "user": "bridge-{name}",
       "lines": [
-        "topic readwrite armor/device/#"
+        "topic readwrite armor/device/{name}/#"
       ]
     },
     "consumer": {
