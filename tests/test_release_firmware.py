@@ -56,6 +56,16 @@ class PublicKeyTests(unittest.TestCase):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_a_bad_second_board_leaves_nothing_signed_behind(self):
+        project = Project(self)
+        project.build("s3-eth")
+        project.build("s3-wifi", version="0.0.1")
+        out = project.root / "out"
+        with self.assertRaises(tool.ReleaseError):
+            tool.build_release(project.root, project.dist, out, stub_signer)
+        self.assertFalse(out.exists())
+        self.assertEqual([p for p in project.root.iterdir() if p.name.startswith(".release-")], [])
+
     def test_every_board_gets_its_hash_and_both_signatures(self):
         project = Project(self)
         project.build("s3-eth")

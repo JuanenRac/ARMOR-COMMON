@@ -15,6 +15,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- Preparing a firmware release writes the signed files only when every board passed, so a failure leaves no half-signed folder.
 - Shared firmware: a retained order found on the broker is ignored instead of being carried out again at every connection.
 - Shared firmware: a signed order that has been pushed out of the memory of nonces (now 64 orders) is no longer taken again while the node runs.
 - Shared firmware: a password that merely begins with `enc1:` is kept as the text it is.

@@ -32,6 +32,7 @@ import json
 import re
 import shlex
 import shutil
+import tempfile
 import struct
 import subprocess
 import sys
@@ -135,7 +136,17 @@ def check_build_had_no_secret(project: Path, mode: str, board: str, unchecked: b
 
 
 def build_release(project: Path, dist: Path, out: Path, signer: Callable[[list[str]], str], trusted_key: str | None = None, unchecked: bool = False) -> list[Path]:
-    """Write the release files of every board that has a public build of the project's current version. Returns the files written."""
+    """Write the release files of every board that has a public build of the project's current version. Returns the files written.
+
+    All or nothing: the files are made in a folder of their own beside ``out`` and moved there only when every board passed its checks and was signed."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out.parent, prefix=".release-") as staging:
+        made = _build_into(project, dist, Path(staging), signer, trusted_key, unchecked)
+        out.mkdir(parents=True, exist_ok=True)
+        return [Path(shutil.move(str(path), str(out / path.name))) for path in made]
+
+
+def _build_into(project: Path, dist: Path, out: Path, signer: Callable[[list[str]], str], trusted_key: str | None, unchecked: bool) -> list[Path]:
     manifest = json.loads((project / "armor.project.json").read_text(encoding="utf-8"))
     name, version = str(manifest["name"]), str(manifest["version"])
     kind = name.removeprefix("ARMOR-NODE-").removeprefix("ARMOR-").lower()
@@ -154,7 +165,6 @@ def build_release(project: Path, dist: Path, out: Path, signer: Callable[[list[s
     if not boards:
         raise ReleaseError(f"there is no public build of {name} {version} in {dist} (armor-{kind}-{version}-<board>-publica-app.bin)")
     written: list[Path] = []
-    out.mkdir(parents=True, exist_ok=True)
     for board in boards:
         image = dist / f"armor-{kind}-{version}-{board}-publica-app.bin"
         check_build_had_no_secret(project, "publica", board, unchecked)
