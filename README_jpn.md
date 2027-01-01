@@ -28,14 +28,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Language">
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
   <img src="https://img.shields.io/badge/Vectors-1718-00E5FF.svg" alt="Vectors">
-  <img src="https://img.shields.io/badge/Tests-837%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-840%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.8.3.2-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
 ---
 
-**正直さのチェック - 今日動いているもの:** スキーマ（テレメトリ、状態、コマンド、ノード情報、ソーラーのインバーターとバッテリー、電気、コマンドと結果を含む警報、ネットワーク）、Python の検証器、1718 個の適合ベクトル、生成された TypeScript と Kotlin の型、サーバーの OpenAPI ファイル（305 パス）、5 つのノードが共有するファームウェア基盤、共通のプロジェクトランチャーは実在し、テストされています（837 件）。Kotlin ファイルは生成されますが ARMOR-ANDROID-CONTROL では**まだ使われていません**（独自の解析を保持）。`set_thresholds` コマンドは `sensitivity` フィールド 1 つだけを持ちます。実際のレーダーパラメーターはファームウェアができるまで定義できないためです。
+**正直さのチェック - 今日動いているもの:** スキーマ（テレメトリ、状態、コマンド、ノード情報、ソーラーのインバーターとバッテリー、電気、コマンドと結果を含む警報、ネットワーク）、Python の検証器、1718 個の適合ベクトル、生成された TypeScript と Kotlin の型、サーバーの OpenAPI ファイル（305 パス）、5 つのノードが共有するファームウェア基盤、共通のプロジェクトランチャーは実在し、テストされています（840 件）。Kotlin ファイルは生成されますが ARMOR-ANDROID-CONTROL では**まだ使われていません**（独自の解析を保持）。`set_thresholds` コマンドは `sensitivity` フィールド 1 つだけを持ちます。実際のレーダーパラメーターはファームウェアができるまで定義できないためです。
 
 ---
 
@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | 成熟度 | 確立 |
 | 役割 | ファミリー共通の契約、検証器、ファームウェア基盤 |
 | 技術 | Python 3.11+、JSON Schema、OpenAPI、C++ のファームウェア基盤（ESP-IDF） |
-| テスト | 837 件（`python -m unittest discover -s tests`）、適合ベクター 1718 件 |
+| テスト | 840 件（`python -m unittest discover -s tests`）、適合ベクター 1718 件 |
 | 契約 | JSON Schema 47 個、HTTP パス 305 本（390 操作） |
 | 動作環境 | 任意のコンピューター（ライブラリとツール）。ファームウェア基盤は 5 つのノード内で動作 |
 | 実機での確認 | 5 種類のノードすべてが共通ファームウェアを基板で実行しています |
@@ -64,7 +64,7 @@ GPL-3.0-or-later - see LICENSE
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | ソフトウェア | 🟢 | スキーマ、Python の検証ツール、生成された TypeScript と Kotlin の型、サーバーの OpenAPI ファイル、5 つのノードが共有するファームウェアの基盤が揃っています。 |
-| テスト | 🟢 | 837 件のテストと 1718 件の適合ベクターが通ります。ファームウェアの JSON、Bluetooth、Improv のパーサーは libFuzzer でファジングも行っています。 |
+| テスト | 🟢 | 840 件のテストと 1718 件の適合ベクターが通ります。ファームウェアの JSON、Bluetooth、Improv のパーサーは libFuzzer でファジングも行っています。 |
 | プロトコルとデータ | 🟡 | レーダーノードのメッセージは実際の基板とサーバーで使用しており、太陽光ノードは基板で試しています。他のノードのものは代役で確認しています。 |
 | 連携 | 🟠 | ファームウェアの基盤が全ノードで同一であることを確認しています。Kotlin の型は生成済みですが、Android アプリは独自の解析を使っていて、まだ使っていません。 |
 | ハードウェア | 🟡 | 5 種類のノードすべてがこの共通ファームウェアを基板で実行しています。 |
@@ -217,7 +217,7 @@ flowchart LR
 
 ```powershell
 python -m pip install -e .                   # ライブラリをインストール
-python -m unittest discover -s tests         # 837 件のテスト、1718 ベクター
+python -m unittest discover -s tests         # 840 件のテスト、1718 ベクター
 python tools/generate_types.py --check       # 生成された型は最新
 python tools/generate_rest_types.py --check  # HTTP 契約の型は最新
 python tools/make_conformance.py             # ケース一覧の編集後にベクターを再生成（--check：最新か確認）
@@ -227,7 +227,7 @@ python tools/sync_firmware_base.py check     # 共有ファームウェアにず
 ## 🧪 テスト
 
 ```powershell
-python -m unittest discover -s tests  # 837 件
+python -m unittest discover -s tests  # 840 件
 python -I tools/armor_ci_validate.py
 ```
 
@@ -291,7 +291,7 @@ ARMOR-COMMON/
 ├── host_tests/                    C++ リーダーとオラクル
 ├── scripts/                       armor-project 起動
 ├── tools/                         ジェネレーター、ファームウェアの同期とリリース、ランチャー、CI 検査
-├── tests/                         837 件のテスト
+├── tests/                         840 件のテスト
 ├── docs/                          契約・FW・ファジング
 ├── images/                        バナー、アイコン、README の画像
 ├── .github/                       CI ワークフロー、ダッシュボード通知、Issue と Pull Request のテンプレート
