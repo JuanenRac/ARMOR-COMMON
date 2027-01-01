@@ -33,6 +33,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- Tests that could not fail now can: a battery value is refused by its own name, each language of an alarm code differs from English, and an MQTT address is checked part by part.
 - The shared relay code of the alarm and electrical nodes can ask for signed orders from the broker and waits a dead time before closing the other relay of an interlocked pair.
 - A new `bridge` identity of the broker reaches only the topics under its own name, not every device of the house; ARMOR-DEVOPS gives it a declared list of devices.
 - The figures of the READMEs are brought up to date with the code, in the eight languages.

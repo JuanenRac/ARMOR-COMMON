@@ -49,7 +49,8 @@ class CatalogTests(unittest.TestCase):
     def test_the_addresses_use_the_names_of_the_whole_system(self):
         for item in mqtt_topics.channels():
             self.assertTrue(item["address"].startswith("armor/"), item["id"])
-            self.assertTrue(NODE_ID.match("alarm-1"))
+            for part in item["address"].split("/"):
+                self.assertRegex(part, r"^([a-z0-9_-]+|\{[a-z_]+\}|[+#])$", item["id"])
 
 
 class AccessLinesAgreeTests(unittest.TestCase):
