@@ -12,8 +12,10 @@ It walks <root>/<repo>/.github/workflows/*.yml|yaml (or <root>/.github/workflows
   no-timeout          a job (not a call to a reusable workflow) without timeout-minutes
   no-permissions      a workflow without a top-level `permissions:`
   no-concurrency      a release or publish workflow with no `concurrency` (neither at the top nor in a job)
-  prt-checkout        pull_request_target that checks out the code of the pull request (head ref or repository)
-  secret-in-run       ${{ secrets.X }} interpolated inside a `run:` (pass it through env: instead)
+  prt-checkout        pull_request_target that checks out or fetches the code of the pull request (head ref or repository)
+  secret-in-run       a secret (secrets.X, secrets['X'] or the whole toJSON(secrets)) interpolated inside a `run:` (pass it through env: instead)
+  untrusted-in-run    text anybody can write (title, body, branch name, commit message...) interpolated inside a `run:` (pass it through env: instead)
+  write-all           `permissions: write-all`, at the top or in a job
 
 Usage:
   python workflow_hygiene.py --root DIR              # table per repository, then the count per ecosystem (default root: the current folder)
@@ -43,7 +45,7 @@ DEFAULT_ROOT = Path(".")
 SKIP_DIRS = {"third_party", "node_modules", ".git"}   # plus every folder whose name starts with "_" or "."; more with --skip
 OWN_OWNERS = ("juanenrac",)
 
-SEVERITY = {"prt-checkout": "high", "secret-in-run": "high", "unpinned-action": "medium", "no-permissions": "medium",
+SEVERITY = {"prt-checkout": "high", "secret-in-run": "high", "untrusted-in-run": "high", "write-all": "high", "unpinned-action": "medium", "no-permissions": "medium",
             "no-timeout": "low", "no-concurrency": "low"}
 WEIGHT = {"high": 3, "medium": 2, "low": 1}
 SEV_ORDER = {"low": 0, "medium": 1, "high": 2}
@@ -54,7 +56,11 @@ USES = re.compile(r"^(?P<indent>\s*)(?:-\s+)?uses:\s*(?P<val>[^\s#]+)")
 KEY = re.compile(r"^(?P<indent>\s*)(?P<dash>-\s+)?(?P<key>[\w.-]+):(?:\s+(?P<rest>.*))?$")
 BLOCK = re.compile(r"^[|>][+-]?\d*\s*(#.*)?$")
 JOB_NAME = re.compile(r'^(?P<indent>\s+)(?P<name>[\w.-]+|"[^"]+"|\'[^\']+\'):\s*(#.*)?$')
-SECRET = re.compile(r"\$\{\{\s*secrets\.", re.I)
+SECRET = re.compile(r"\$\{\{(?:(?!\}\}).)*?(?:\bsecrets\s*[.\[]|toJSON\(\s*secrets\b)", re.I)
+UNTRUSTED = re.compile(r"\$\{\{(?:(?!\}\}).)*?\bgithub\.(?:head_ref\b|event\.(?:pull_request|issue|comment|review|review_comment|discussion|head_commit|commits|pages)\b"
+                       r"(?:(?!\}\}).)*?\.(?:title|body|ref|label|message|name|email|page_name|default_branch)\b)", re.I)
+FLOW_USES = re.compile(r"[{,]\s*[\"']?uses[\"']?\s*:\s*(?P<val>[\"']?[^\s,}\"']+[\"']?)")
+PR_FETCH = re.compile(r"\b(?:git\s+(?:-C\s+\S+\s+)?(?:fetch|pull|checkout|switch|merge)\b[^\n]*(?:refs/pull/|\bpull/(?:\$\{\{[^}]*\}\}|[^\s/]+)/(?:head|merge)|pull_request\.head|head_ref)|gh\s+pr\s+checkout\b)", re.I)
 PR_HEAD = re.compile(r"(pull_request\.head|head_ref|refs/pull/|github\.event\.pull_request\.merge_commit_sha)", re.I)
 RELEASE_WORDS = re.compile(r"(release|publish|deploy)", re.I)
 RELEASE_CMDS = re.compile(r"(gh\s+release\s+(create|upload)|action-gh-release|npm\s+publish|twine\s+upload|cargo\s+publish|pypa/gh-action-pypi-publish)")
@@ -218,24 +224,30 @@ def check_workflow(path: Path, text: str, allow_owners=OWN_OWNERS) -> list[dict]
         out.append({"file": path.name, "rule": rule, "severity": SEVERITY[rule], "line": line, "message": msg})
 
     # unpinned-action
-    for i, code in wf.code_lines():
-        m = USES.match(code)
-        if not m:
-            continue
-        val = m.group("val").strip("\"'")
+    def check_uses(val, i):
         if val.startswith("./") or val.startswith("docker://") and "@sha256:" in val:
-            continue
+            return
         if val.startswith("docker://"):
             add("unpinned-action", i + 1, f"{val} (image without a digest)")
-            continue
+            return
         if "@" not in val:
             add("unpinned-action", i + 1, f"{val} (no version)")
-            continue
+            return
         ident, ref = val.rsplit("@", 1)
         owner = ident.split("/", 1)[0].lower()
         if owner in allow_owners or SHA40.match(ref):
-            continue
+            return
         add("unpinned-action", i + 1, f"{ident}@{ref}")
+
+    for i, code in wf.code_lines():
+        values = [m.group("val") for m in [USES.match(code)] if m] or [m.group("val") for m in FLOW_USES.finditer(code)]
+        for value in values:
+            check_uses(value.strip("\"'"), i)
+
+    for i, code in wf.code_lines():
+        km = KEY.match(code)
+        if km and km.group("key") == "permissions" and (km.group("rest") or "").strip().strip("\"'") == "write-all":
+            add("write-all", i + 1, "'permissions: write-all' gives the token every permission")
 
     # no-permissions
     if "permissions" not in wf.top_level_keys():
@@ -258,13 +270,19 @@ def check_workflow(path: Path, text: str, allow_owners=OWN_OWNERS) -> list[dict]
             if km and km.group("key") in ("ref", "repository") and km.group("rest") and PR_HEAD.search(km.group("rest")):
                 add("prt-checkout", i + 1, f"pull_request_target with '{km.group('key')}: {km.group('rest').strip()}' (code of the pull request with the permissions of the base repository)")
 
-    # secret-in-run
+    # secret-in-run, untrusted-in-run, and a pull request fetched by hand
+    target = "pull_request_target" in wf.triggers()
+    checks = [("secret-in-run", SECRET, "secret interpolated in 'run:' (pass it through env:)"),
+              ("untrusted-in-run", UNTRUSTED, "text anybody can write interpolated in 'run:' (pass it through env:)")]
+    if target:
+        checks.append(("prt-checkout", PR_FETCH, "pull_request_target that fetches the code of the pull request in 'run:'"))
     for line, body in wf.run_bodies:
         is_block = line in wf.body_lines   # the body starts on the next line (0-based = line)
-        for k, bl in enumerate(body.split("\n")):
-            if SECRET.search(bl) and not bl.lstrip().startswith("#"):
-                add("secret-in-run", line + (k + 1 if is_block else 0), "secret interpolated in 'run:' (pass it through env:)")
-                break
+        for rule, pattern, message in checks:
+            for k, bl in enumerate(body.split("\n")):
+                if pattern.search(bl) and not bl.lstrip().startswith("#"):
+                    add(rule, line + (k + 1 if is_block else 0), message)
+                    break
     return out
 
 
@@ -397,7 +415,7 @@ def summarize(repos: dict) -> dict:
 
 
 def render_table(repos: dict, summary: dict, detail: bool = False) -> str:
-    short = {"unpinned-action": "unpin", "no-timeout": "notmo", "no-permissions": "noperm", "no-concurrency": "nocon", "prt-checkout": "prt", "secret-in-run": "secret"}
+    short = {"untrusted-in-run": "untr", "write-all": "wrall", "unpinned-action": "unpin", "no-timeout": "notmo", "no-permissions": "noperm", "no-concurrency": "nocon", "prt-checkout": "prt", "secret-in-run": "secret"}
     head = ["repo", "eco", "wf"] + [short[r] for r in RULES] + ["score"]
     rows = []
     for name, r in sorted(repos.items(), key=lambda kv: (-score(kv[1]["findings"]), kv[0])):
@@ -478,6 +496,7 @@ def run_in_ci(root: Path) -> list[str]:
         return []
     sec = repo_section(root)
     if not (root / CONFIG_FILE).is_file() and not baseline_path(root, sec).is_file():
+        print(f"WORKFLOW_HYGIENE=NOT_REVIEWED neither {CONFIG_FILE} nor a baseline in {root.resolve().name}: its workflows were not checked")
         return []
     if sec.get("enabled") is False:
         return []

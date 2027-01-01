@@ -267,6 +267,75 @@ class InFlightTests(unittest.TestCase):
         self.assertIsNone(tool.recorded_version(fx.root, "ARMOR-NODE-RADAR"))
 
 
+class GivenCopiesTests(unittest.TestCase):
+    """What `check` and `import` may not let through: a copy touched or deleted while the node is behind, a file that stops being watched, a fix that a node keeping its own file never hears of."""
+
+    def shared(self) -> Fixture:
+        fx = Fixture(self)
+        for project in tool.PROJECTS:
+            fx.put(project, "main/entropy.cpp", source(project), crlf=True)
+            fx.put(project, "core/auth.hpp", source(project, "// auth\n"))
+        tool.do_import(fx.root)
+        tool.do_sync(fx.root)
+        return fx
+
+    def behind(self, fx: Fixture) -> None:
+        """The base moves on; the nodes still hold what they were given and say an older version."""
+        base = tool.BASE_DIR / "main" / "entropy.cpp"
+        base.write_text(base.read_text(encoding="utf-8") + "// a new line of the base\n", encoding="utf-8")
+        for project in tool.PROJECTS:
+            lock = fx.root / project / tool.LOCK_NAME
+            lock.write_text(lock.read_text(encoding="utf-8").replace(json.loads(lock.read_text(encoding="utf-8"))["base"], "0" * 16), encoding="utf-8")
+
+    def test_a_copy_edited_in_a_node_that_is_behind_is_broken(self):
+        fx = self.shared()
+        self.behind(fx)
+        self.assertEqual(tool.do_check(fx.root), 0)
+        path = fx.root / "ARMOR-NODE-SOLAR" / "core" / "auth.hpp"
+        path.write_bytes(path.read_bytes() + b"// edited by hand\n")
+        self.assertEqual(tool.do_check(fx.root), 1)
+
+    def test_a_copy_deleted_in_a_node_that_is_behind_is_broken(self):
+        fx = self.shared()
+        self.behind(fx)
+        (fx.root / "ARMOR-NODE-SOLAR" / "core" / "auth.hpp").unlink()
+        self.assertEqual(tool.do_check(fx.root), 1)
+
+    def test_an_import_keeps_every_entry_and_target(self):
+        fx = self.shared()
+        manifest = json.loads(tool.MANIFEST.read_text(encoding="utf-8"))
+        manifest["files"]["core/command_sig.hpp"] = {"targets": {p: tool.project_path(p, "core/command_sig.hpp") for p in tool.PROJECTS}}
+        (tool.BASE_DIR / "core" / "command_sig.hpp").write_text("// not in the list of candidates\n", encoding="utf-8")
+        tool.MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        tool.do_sync(fx.root)
+        path = fx.root / "ARMOR-NODE-ALARM" / "core" / "auth.hpp"
+        path.write_bytes(b"// this one went its own way\n")
+        before = tool.MANIFEST.read_text(encoding="utf-8")
+        self.assertEqual(tool.do_import(fx.root), 0)
+        self.assertEqual(json.loads(tool.MANIFEST.read_text(encoding="utf-8")), json.loads(before))
+
+    def test_an_import_without_one_of_the_projects_is_refused(self):
+        fx = self.shared()
+        before = tool.MANIFEST.read_text(encoding="utf-8")
+        (fx.root / "ARMOR-NODE-HMI").rename(fx.root / "away")
+        self.assertEqual(tool.do_import(fx.root), 1)
+        self.assertEqual(tool.MANIFEST.read_text(encoding="utf-8"), before)
+
+    def test_a_change_of_a_file_a_node_keeps_its_own_of_names_that_node(self):
+        fx = self.shared()
+        manifest = json.loads(tool.MANIFEST.read_text(encoding="utf-8"))
+        del manifest["files"]["main/entropy.cpp"]["targets"]["ARMOR-NODE-RADAR"]
+        tool.MANIFEST.write_text(json.dumps(manifest), encoding="utf-8")
+        tool.do_reviewed(fx.root)
+        self.assertEqual(tool.unreviewed(fx.root), [])
+        base = tool.BASE_DIR / "main" / "entropy.cpp"
+        base.write_text(base.read_text(encoding="utf-8") + "// a fix\n", encoding="utf-8")
+        self.assertEqual(len(tool.unreviewed(fx.root)), 1)
+        self.assertIn("ARMOR-NODE-RADAR", tool.unreviewed(fx.root)[0])
+        tool.do_reviewed(fx.root)
+        self.assertEqual(tool.unreviewed(fx.root), [])
+
+
 class RealProjectsTests(unittest.TestCase):
     def test_the_real_copies_match_the_base(self):
         real_base = TOOL.parent.parent / "firmware_base"

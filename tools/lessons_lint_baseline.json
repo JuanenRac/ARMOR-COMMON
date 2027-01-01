@@ -1,0 +1,14 @@
+{
+ "_comment": "Known findings of lessons_lint.py; only findings not listed here fail the check. Regenerate with lessons_lint.py --write-baseline.",
+ "findings": {
+  "subprocess-timeout|firmware_base/tests/check_mosquitto.py|": 2,
+  "subprocess-timeout|tests/test_firmware_fuzz.py|": 1,
+  "subprocess-timeout|tests/test_ports.py|": 2,
+  "subprocess-timeout|tests/test_pretty_run.py|": 2,
+  "subprocess-timeout|tools/_armor_readme_parity.py|": 1,
+  "subprocess-timeout|tools/armor_project_tool.py|": 11,
+  "subprocess-timeout|tools/make_structure.py|": 1,
+  "subprocess-timeout|tools/release_firmware.py|": 2,
+  "subprocess-timeout|tools/sync_manifests.py|": 1
+ }
+}

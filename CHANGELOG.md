@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Text with a commented or `export`ed setting, spaces around `=`, or several logins in one address now has its passwords hidden too, and they come back intact when the text is saved.
+- `sync_firmware_base.py import` no longer drops files or targets from the manifest; an edited or deleted copy in a node is a failure even when the base has moved on; a change in the base is pointed out for the copies a node keeps of its own.
+- Shared firmware: a settings answer too long for Bluetooth is answered with `too_long` instead of nothing; a restart ordered while waiting is looked at again before it happens; new HTTPS connections are closed when memory is low; the panel footer stays on narrow screens.
+- Shared firmware: the alarm, electrical, radar and HMI nodes confirm a new image only after the panel answers and the node has an address, by the same tested rule.
+- The Ed25519 generator writes the check of `S` that the firmware has, so regenerating no longer takes it out.
+- The workflow checks catch more ways of using an action or a secret, and say `NOT_REVIEWED` instead of passing when they have nothing to compare with; the long workflows have a time limit.
+- The HTTP contract states the roles and the security settings the server really has; the push settings it does not have yet are marked as reserved.
+
 ### Changed
 
 - The shared relay code of the alarm and electrical nodes can ask for signed orders from the broker and waits a dead time before closing the other relay of an interlocked pair.

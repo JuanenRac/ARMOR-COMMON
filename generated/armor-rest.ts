@@ -3754,7 +3754,7 @@ export type SecuritySettings = {
   "remote.gate_by_route"?: boolean;
   /** A firmware job from GitHub refuses to put on a node a version older than the one it runs, unless the job says it may (allow_downgrade, written in the audit trail). */
   "admin.firmware_refuse_downgrade"?: boolean;
-  /** The server may open connections for a camera at any address, as it always could (the audit trail notes a camera saved at an address outside the house). Off: only an address of the house (10/8, 172.16/12, 192.168/16, a unique local IPv6 address) is accepted for a camera and connected to, the host name checked on the address it resolves to. Turning it on lowers security and asks for a new proof of identity. */
+  /** On: the server may open connections for a camera at any address (the audit trail notes a camera saved at an address outside the house). Off, the default: only an address of the house (10/8, 172.16/12, 192.168/16, a unique local IPv6 address) is accepted for a camera and connected to, the host name checked on the address it resolves to. Turning it on lowers security and asks for a new proof of identity. */
   "cameras.allow_public_hosts"?: boolean;
   /** A disarm with the duress PIN leaves exactly the trace of a normal disarm in the history and the audit trail, and the session that disarmed sees a normal disarmed state and no alarm; the silent alarm still reaches the wall panels, the other sessions and the places the alarms go to, and what tells the two apart is kept in a record only an administrator with a recent proof of identity reads (GET /api/v1/alarm/duress-log). Off, the default: the duress disarm is recorded as it always was. Turning it off again lowers security and asks for a new proof of identity. */
   "alarm.duress_hide_trail"?: boolean;
@@ -3794,9 +3794,9 @@ export type SecuritySettings = {
   "ai.learn"?: boolean;
   /** How many days an entry of the timeline is kept before it is pruned. */
   "vision.timeline_days"?: number;
-  /** The notification of an alarm that a camera raised carries a small photo of the event. The photo goes through the push service of Google (FCM). It cannot be on while push.photo_ack is off, and the photo is never written to a log. Turning it on lowers the security. */
+  /** Reserved: the server does not have this option yet and refuses it. The notification of an alarm that a camera raised carries a small photo of the event. The photo goes through the push service of Google (FCM). It cannot be on while push.photo_ack is off, and the photo is never written to a log. Turning it on lowers the security. */
   "push.photo"?: boolean;
-  /** The notice that the photo of a notification passes through FCM / Google was read. */
+  /** Reserved: the server does not have this option yet and refuses it. The notice that the photo of a notification passes through FCM / Google was read. */
   "push.photo_ack"?: boolean;
   /** GET /metrics answers the numbers of the server in the Prometheus text form to the bearer token ARMOR_METRICS_TOKEN (off: 404) */
   "metrics.prometheus"?: boolean;
@@ -3825,7 +3825,7 @@ export type SecuritySettings = {
   /** The server refuses the text of an environment file from a maintenance agent that does not hide the secrets itself (off - an older agent is accepted and the server hides them; on - the answer is 409 agent_not_masking and no secret is relayed) */
   "admin.require_masked_agent"?: boolean;
   "panel.live_events"?: boolean;
-  /** The panels of the nodes are served from a second origin (another port, or another name) and not from the origin of the API, entered with a ticket of one use (POST /api/v1/admin/node-panels/{id}/ticket), so that a script of a node runs without the session of the administrator who opens it. Off, the default: the panels are served from the origin of the API as they always were. While it is on, /api/v1/nodes/{id}/panel/ answers 403 panel_origin_required and the API refuses any request whose Origin is the second origin (403 panel_origin_forbidden). */
+  /** The panels of the nodes are served from a second origin (another port, or another name) and not from the origin of the API, entered with a ticket of one use (POST /api/v1/admin/node-panels/{id}/ticket), so that a script of a node runs without the session of the administrator who opens it. On is the default; off, the panels are served from the origin of the API as they were before. While it is on, /api/v1/nodes/{id}/panel/ answers 403 panel_origin_required and the API refuses any request whose Origin is the second origin (403 panel_origin_forbidden). */
   "panel.separate_origin"?: boolean;
   /** The account of a wall panel may read the check before arming (GET /api/v1/preflight) to show what is wrong when the person presses Arm. Off: it answers 403 and the panel arms as before. */
   "panel.preflight"?: boolean;
@@ -3863,6 +3863,14 @@ export type SecuritySettings = {
   "nodes.ingest_strict"?: boolean;
   /** This server may order a gateway node to write to a Pylontech battery (clock, counters, limits, outputs, serial number, firmware). Off, the default: the battery-ops routes answer 403 battery_write_disabled. ARMOR_BATTERY_WRITE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
   "solar.battery_write"?: boolean;
+  /** Studio may change the settings a node judges its batteries by (never the battery). Turning it on lowers the security. */
+  "solar.port_settings"?: boolean;
+  /** The battery service mode, in which a group that does not report is not taken for broken. Turning it on lowers the security. */
+  "solar.service"?: boolean;
+  /** The server keeps a store of the firmware images the nodes may be offered. Turning it on lowers the security. */
+  "admin.firmware_store"?: boolean;
+  /** Only an administrator may forget nodes and rewrite the zone rules (off: an operator may too). Turning it off lowers the security. */
+  "nodes.admin_only_changes"?: boolean;
   /** An administrator may upload one signed file that updates the programs of this machine without GitHub; it is checked first, nothing is installed until asked, and a service that is not well afterwards takes everything back. Off, the default: the routes answer 403 update_bundle_disabled. ARMOR_UPDATE_BUNDLE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity. */
   "admin.update_bundle"?: boolean;
   /** An administrator may order this server to send a package of the firmware store to the solar screen over HTTPS pinned to the certificate trusted for its panel (POST /api/v1/admin/firmware/screen-push); the screen has to allow it too and the store has to be on. Off, the default: the route answers 403 firmware_screen_push_disabled. ARMOR_FIRMWARE_SCREEN_PUSH=1 is only where it starts. */

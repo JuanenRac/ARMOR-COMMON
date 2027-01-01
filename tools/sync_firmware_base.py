@@ -17,7 +17,12 @@ before: nothing is shared at build time.
     python tools/sync_firmware_base.py check     # exit 1 when a copy differs from the base (used by ARMOR-DOCS/tools/check_all.sh)
     python tools/sync_firmware_base.py sync      # write the base into every project that uses each file
     python tools/sync_firmware_base.py import    # (re)make the base from the projects' current files: what is identical in two or more of them becomes shared
+    python tools/sync_firmware_base.py reviewed  # note that the projects' own copies of shared files have been compared with the base as it is now
     python tools/sync_firmware_base.py status    # which file goes where
+
+`sync` writes `firmware_base.lock` in every node with the version of the base and the hash of each copy it wrote, so `check` tells a node that is only behind (its copies are the ones it was given: PENDING)
+from one whose copy was edited or deleted (FAIL). `import` starts from the manifest it has and never takes an entry or a target away; taking one out is an edit of the manifest by a person. A node that keeps
+its own version of a file the others share is named by `check` when that file of the base changes (`review:`), until `reviewed` is run.
 
 The project's name appears in a shared file in four forms, each with a placeholder: ARMOR-NODE-SOLAR (@PROJECT@), armor-solar (@project-@), armor_solar (@project_@) and solar
 (@kind@). A file that says something else in one project than in the others (a route of the panel, a topic of the broker) is not shared: it stays the project's own.
@@ -107,17 +112,21 @@ def load_manifest() -> dict:
 
 
 def do_import(root: Path) -> int:
-    """Makes the base: a candidate that is identical (once the name is turned into placeholders) in two or more projects is shared by exactly those."""
-    files: dict[str, dict[str, Any]] = {}
+    """Makes the base: a candidate that is identical (once the name is turned into placeholders) in two or more projects is shared by exactly those. What the manifest already shares stays shared: an import
+    can add a file or a target and take the projects' text, never drop one."""
+    known: dict[str, dict[str, Any]] = load_manifest()["files"]
+    gone = sorted({project for entry in known.values() for project in entry["targets"] if not (root / project).is_dir()})
+    if gone:
+        print(f"FIRMWARE_BASE=FAIL not imported: {', '.join(gone)} not found under {root}; every project the manifest writes to must be there")
+        return 1
+    files: dict[str, dict[str, Any]] = dict(known)
     for candidate in CANDIDATES:
-        entry = load_manifest()["files"].get(candidate)
+        entry = known.get(candidate)
         if entry is not None and entry.get("by_hand") and (BASE_DIR / candidate).is_file():
-            files[candidate] = entry   # shared on purpose, even while one project uses it: only a person changes it
-            continue
+            continue   # shared on purpose, even while one project uses it: only a person changes it
         existing = BASE_DIR / candidate
-        if existing.is_file() and "@kind@" in read_text(existing) and candidate in load_manifest()["files"]:
+        if entry is not None and existing.is_file() and "@kind@" in read_text(existing):
             # written by hand with the plain word where it is another node's and @kind@ where it is the project's own: import cannot make it again, so it keeps it
-            files[candidate] = load_manifest()["files"][candidate]
             print(f"kept, its @kind@ was written by hand: {candidate}")
             continue
         sources: dict[str, str] = {}
@@ -125,21 +134,29 @@ def do_import(root: Path) -> int:
             path = root / project / project_path(project, candidate)
             if path.is_file():
                 sources[project] = read_text(path)
+        wanted = [project for project in PROJECTS if entry is not None and project in entry["targets"]]
         best = None
         for short_name in (False, True):   # the text as it is first: on a tie it wins, because nothing in it is guessed
             groups: dict[str, list[str]] = {}
             for project, text in sources.items():
                 groups.setdefault(to_base(text, project, short_name), []).append(project)
+            if entry is not None:
+                groups = {content: projects for content, projects in groups.items() if set(wanted) <= set(projects)}   # the text of all the projects that share it, or none
             grouped = max(groups.items(), key=lambda item: (len(item[1]), "ARMOR-NODE-SOLAR" in item[1]), default=None)
             if grouped is not None and (best is None or len(grouped[1]) > len(best[1])):
                 best = grouped
-        if best is None or len(best[1]) < 2:
+        if best is None or (entry is None and len(best[1]) < 2):
+            if entry is not None:
+                print(f"kept, its copies differ from each other: {candidate}")
             continue
         content, projects = best
         target = BASE_DIR / candidate
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(content.encode("utf-8"))
-        files[candidate] = {"targets": {project: project_path(project, candidate) for project in PROJECTS if project in projects}}
+        if not target.is_file() or read_text(target).replace("\r\n", "\n") != content:
+            target.write_bytes(content.encode("utf-8"))
+        targets = dict(entry["targets"]) if entry is not None else {}
+        targets.update({project: project_path(project, candidate) for project in PROJECTS if project in projects and project not in targets})
+        files[candidate] = {**(entry or {}), "targets": targets}
     MANIFEST.write_text(json.dumps({"files": files}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     for stale in sorted(p for p in BASE_DIR.rglob("*") if p.is_file() and p != MANIFEST and "_unshared" not in p.relative_to(BASE_DIR).parts and str(p.relative_to(BASE_DIR)).replace("\\", "/") not in files):
         print(f"not shared any more, left in place: {stale.relative_to(BASE_DIR)}")
@@ -181,51 +198,105 @@ def base_version() -> str:
     return digest.hexdigest()[:16]
 
 
-def recorded_version(root: Path, project: str) -> str | None:
-    """The version of the base that a node says it was synchronised with, or None when it has no lock file."""
+def text_hash(text: str) -> str:
+    return hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()[:16]
+
+
+def read_lock(root: Path, project: str) -> dict[str, Any] | None:
+    """What a node says it was synchronised with, or None when it has no lock file."""
     path = root / project / LOCK_NAME
     if not path.is_file():
         return None
     try:
-        value = json.loads(read_text(path)).get("base")
-    except (ValueError, AttributeError):
+        lock = json.loads(read_text(path))
+    except ValueError:
         return None
-    return value if isinstance(value, str) else None
+    return lock if isinstance(lock, dict) and isinstance(lock.get("base"), str) else None
 
 
-def drift_items(root: Path) -> list[tuple[str, str]]:
-    """The copies that differ from the base, as (project, 'project: path ...')."""
-    out: list[tuple[str, str]] = []
+def recorded_version(root: Path, project: str) -> str | None:
+    """The version of the base that a node says it was synchronised with, or None when it has no lock file."""
+    lock = read_lock(root, project)
+    return None if lock is None else lock["base"]
+
+
+def drift_items(root: Path) -> list[tuple[str, str, str]]:
+    """The copies that differ from the base, as (project, path in the project, 'project: path ...')."""
+    out: list[tuple[str, str, str]] = []
     for candidate, entry in load_manifest()["files"].items():
         base = read_text(BASE_DIR / candidate).replace("\r\n", "\n")   # the base is LF whatever the editor did
         for project, relative in entry["targets"].items():
             path = root / project / relative
             if not path.is_file():
-                out.append((project, f"{project}: {relative} is missing"))
+                out.append((project, relative, f"{project}: {relative} is missing"))
             elif read_text(path).replace("\r\n", "\n") != from_base(base, project):
-                out.append((project, f"{project}: {relative} differs from the base"))
+                out.append((project, relative, f"{project}: {relative} differs from the base"))
     return out
 
 
 def drift(root: Path) -> list[str]:
     """The copies that differ from the base, as 'project: path'."""
-    return [text for _, text in drift_items(root)]
+    return [text for _, _, text in drift_items(root)]
 
 
 def classify_drift(root: Path) -> tuple[list[str], list[str]]:
-    """(broken, pending). A copy that differs in a node that says it was synchronised with THIS version of the base is broken (somebody edited the copy, or the sync was not run); a copy that
-    differs in a node that says it was synchronised with another version, or with none, is only pending: the base and the nodes are pushed one after the other and for a while the node
-    projects hold the old copies (or the nodes already hold the new ones and the base is not pushed yet). A node without a lock file is broken: it has never been registered."""
+    """(broken, pending). The base and the nodes are pushed one after the other, so for a while a node holds the copies of another version. That is pending only while each copy is the very one the lock of
+    the node says it was given: a copy that was edited or deleted since is broken, whatever version the lock names. So is any difference in a node that says it is on THIS version, or that has no lock file.
+    (A lock written before it held the hashes cannot tell an edit apart: a difference there is pending, a missing file is broken.)"""
     version = base_version()
     broken: list[str] = []
     pending: list[str] = []
-    for project, text in drift_items(root):
-        recorded = recorded_version(root, project)
-        if recorded is None or recorded == version:
-            broken.append(text if recorded is not None else text + f" and has no {LOCK_NAME}")
+    for project, relative, text in drift_items(root):
+        lock = read_lock(root, project)
+        if lock is None:
+            broken.append(text + f" and has no {LOCK_NAME}")
+            continue
+        if lock["base"] == version:
+            broken.append(text)
+            continue
+        path = root / project / relative
+        given = lock.get("files")
+        if isinstance(given, dict):
+            fine = relative not in given or (path.is_file() and text_hash(read_text(path)) == given[relative])
         else:
-            pending.append(f"{text} (the node was synchronised with base {recorded}, this is {version})")
+            fine = path.is_file()
+        if fine:
+            pending.append(f"{text} (the node was synchronised with base {lock['base']}, this is {version})")
+        else:
+            broken.append(text + f" and is not what the node was given (base {lock['base']})")
     return broken, pending
+
+
+def own_copies(root: Path) -> list[tuple[str, str, str]]:
+    """The files a project keeps its own version of although the base shares them with others, as (candidate, project, path in the project)."""
+    out: list[tuple[str, str, str]] = []
+    for candidate, entry in load_manifest()["files"].items():
+        for project in PROJECTS:
+            relative = project_path(project, candidate)
+            if project not in entry["targets"] and (root / project / relative).is_file():
+                out.append((candidate, project, relative))
+    return out
+
+
+def unreviewed(root: Path) -> list[str]:
+    """The own copies whose file of the base changed since somebody last compared them: a fix made in the base does not reach them by itself."""
+    manifest = load_manifest()["files"]
+    out: list[str] = []
+    for candidate, project, relative in own_copies(root):
+        if manifest[candidate].get("own", {}).get(project) != text_hash(read_text(BASE_DIR / candidate)):
+            out.append(f"{project} keeps its own {relative} and the base file changed since it was last compared")
+    return out
+
+
+def do_reviewed(root: Path) -> int:
+    manifest = load_manifest()
+    for entry in manifest["files"].values():
+        entry.pop("own", None)
+    for candidate, project, _ in own_copies(root):
+        manifest["files"][candidate].setdefault("own", {})[project] = text_hash(read_text(BASE_DIR / candidate))
+    MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(own_copies(root))} own copies noted as compared with the base")
+    return 0
 
 
 def settings_fields(root: Path) -> list[str]:
@@ -258,6 +329,8 @@ def do_check(root: Path) -> int:
         print(line)
     for line in pending:
         print("pending: " + line)
+    for line in unreviewed(root):
+        print("review: " + line)
     manifest = load_manifest()["files"]
     if pending and not problems:
         projects = sorted({line.split(":", 1)[0] for line in pending})
@@ -282,9 +355,12 @@ def do_sync(root: Path) -> int:
                 written += 1
                 print(f"written: {project}/{relative}")
     version = base_version()
-    for project in {project for entry in load_manifest()["files"].values() for project in entry["targets"]}:   # every node says which version of the base it holds now
+    manifest = load_manifest()["files"]
+    for project in sorted({project for entry in manifest.values() for project in entry["targets"]}):   # every node says which version of the base it holds now, and which copies it was given
         lock = root / project / LOCK_NAME
-        text = json.dumps({"base": version}, indent=2) + "\n"
+        given = {entry["targets"][project]: text_hash(from_base(read_text(BASE_DIR / candidate).replace("\r\n", "\n"), project))
+                 for candidate, entry in manifest.items() if project in entry["targets"]}
+        text = json.dumps({"base": version, "files": dict(sorted(given.items()))}, indent=2) + "\n"
         if not lock.is_file() or read_text(lock).replace("\r\n", "\n") != text:
             write_like(lock, text)
             print(f"written: {project}/{LOCK_NAME} (base {version})")
@@ -304,10 +380,10 @@ def do_status() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["check", "sync", "import", "status"])
+    parser.add_argument("command", choices=["check", "sync", "import", "reviewed", "status"])
     parser.add_argument("--root", type=Path, default=ROOT, help="the folder that holds the ARMOR repositories (default: the parent of ARMOR-COMMON)")
     args = parser.parse_args(argv)
-    return {"check": lambda: do_check(args.root), "sync": lambda: do_sync(args.root), "import": lambda: do_import(args.root), "status": do_status}[args.command]()
+    return {"check": lambda: do_check(args.root), "sync": lambda: do_sync(args.root), "import": lambda: do_import(args.root), "reviewed": lambda: do_reviewed(args.root), "status": do_status}[args.command]()
 
 
 if __name__ == "__main__":
