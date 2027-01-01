@@ -29,9 +29,10 @@ class AlarmCodes(unittest.TestCase):
 
     def test_a_language_is_not_the_english_one_left_in_place(self):
         for code, words in self.table["codes"].items():
-            others = [words[language] for language in LANGUAGES if language not in ("en", "pt")]
-            with self.subTest(code):
-                self.assertTrue(any(sentence != words["en"] for sentence in others))
+            for language in LANGUAGES:
+                if language != "en":
+                    with self.subTest(code=code, language=language):
+                        self.assertNotEqual(words[language], words["en"])
 
     def test_the_codes_the_alarm_centre_raises_are_in_the_table(self):
         # the ones a person is told about: the device kinds, the nodes, the network, the solar gateways and the electrical nodes

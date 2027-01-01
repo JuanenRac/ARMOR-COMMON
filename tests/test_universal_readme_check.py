@@ -179,7 +179,7 @@ class VerdictTests(unittest.TestCase):
                 self.assertEqual(len(tool.run_in_ci(root)), 1)
                 write_repo(root)
                 self.assertEqual(tool.run_in_ci(root), [])
-                self.assertEqual(tool.run_in_ci(Path(folder) / "missing"), [] if not tool.FAMILY_STRICT["ARMOR"] else tool.run_in_ci(Path(folder) / "missing"))
+                self.assertEqual(tool.run_in_ci(Path(folder) / "missing"), [])   # not a folder of a family: nothing to say
             self.assertIn("UNIVERSAL_README=FAIL 8", out.getvalue())
         finally:
             tool.FAMILY_STRICT.update(saved)

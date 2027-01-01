@@ -40,7 +40,9 @@ class DeclaredContracts(unittest.TestCase):
             self.assertRegex(declared, VERSION, name)
             self.assertEqual(declared, PINS[name], f"{name} declares {declared} but its pin is {PINS[name]}: move the pin or the declaration")
             found += 1
-        self.assertGreaterEqual(found, 0)
+        if not required and found == 0:
+            self.skipTest("no repository with a declaration is next to this one")
+        self.assertGreater(found, 0)
 
     def test_the_declaring_repositories_are_consumers_with_a_pin(self):
         for name in DECLARATIONS:

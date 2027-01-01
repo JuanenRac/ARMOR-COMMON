@@ -91,6 +91,13 @@ class BatteryValues(unittest.TestCase):
         "serial": ["", "short", "has space 12345", "x" * 40, None, 5, "ok\n12345678901", "../../etc/passwd"],
     }
 
+    @staticmethod
+    def _good(rule: dict) -> object:
+        kind = rule["type"]
+        if kind == "enum":
+            return rule["values"][0]
+        return {"boolean": False, "integer": rule.get("minimum", 0), "string": "abc", "serial": "ABC1234567890", "protections": {"bov": "en"}}.get(kind, {})
+
     def test_every_value_of_every_operation_is_refused_when_it_is_of_the_wrong_kind_or_out_of_range(self) -> None:
         catalog = c.battery_catalog()
         checked = 0
@@ -98,10 +105,11 @@ class BatteryValues(unittest.TestCase):
             good = {name: rule for name, rule in spec["params"].items()}
             for name, rule in good.items():
                 for bad in self.BAD_BY_KIND.get(rule["type"], []):
-                    params = {other: None for other in good}
-                    params = {name: bad}
+                    # every other value is a good one, so that it is this one that is refused
+                    params = {other: self._good(kind) for other, kind in good.items() if other != name}
+                    params[name] = bad
                     with self.subTest(op=spec["id"], param=name, value=repr(bad)):
-                        with self.assertRaises(ContractError):
+                        with self.assertRaisesRegex(ContractError, name):
                             c.validate_battery_params(spec["id"], params)
                         checked += 1
         self.assertGreater(checked, 20)
