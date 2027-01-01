@@ -1,0 +1,8 @@
+{
+  "workflow_hygiene": {
+    "enabled": true
+  },
+  "lessons_lint": {
+    "enabled": true
+  }
+}

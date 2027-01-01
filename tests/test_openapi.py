@@ -162,6 +162,47 @@ class OpenApiTests(unittest.TestCase):
         self.assertEqual(sorted(registered - documented), [], "routes the server registers that the contract does not describe (method and path)")
         self.assertEqual(sorted(documented - registered), [], "operations the contract describes that the server does not register")
 
+    def test_the_roles_are_the_ones_the_server_asks_for(self):
+        expected = {("get", "/api/v1/solar/service"): "operator", ("post", "/api/v1/solar/service"): "operator", ("get", "/api/v1/solar/batteries"): "operator",
+                    ("put", "/api/v1/network/devices/{id}"): "operator", ("post", "/api/v1/cameras/configure"): "admin", ("delete", "/api/v1/cameras/{id}"): "admin",
+                    ("delete", "/api/v1/media"): "admin"}
+        for (method, route), role in expected.items():
+            self.assertEqual(self.document["paths"][route][method]["security"], [{role: []}], f"{method.upper()} {route}")
+        unprotect = self.document["paths"]["/api/v1/media/{cameraId}/{kind}/{file}/protected"]["put"]
+        self.assertIn("403", unprotect["responses"])
+        self.assertIn("administrator", unprotect["summary"])
+
+    def test_the_security_options_of_the_server_are_in_the_contract_with_their_defaults(self):
+        properties = self.document["components"]["schemas"]["SecuritySettings"]["properties"]
+        expected = {"solar.port_settings": False, "solar.service": False, "admin.firmware_store": False, "nodes.admin_only_changes": False,
+                    "cameras.allow_public_hosts": False, "panel.separate_origin": True}
+        for key, default in expected.items():
+            self.assertIn(key, properties)
+            self.assertIs(properties[key]["default"], default, key)
+
+    @unittest.skipUnless((SERVER_SOURCE / "security_settings.ts").is_file(), "ARMOR-SERVER is not checked out next to this repository")
+    def test_the_options_and_roles_agree_with_the_server_next_door(self):
+        properties = self.document["components"]["schemas"]["SecuritySettings"]["properties"]
+        source = (SERVER_SOURCE / "security_settings.ts").read_text(encoding="utf-8")
+        block = source[source.index("SECURITY_DEFAULTS"):]
+        block = block[:block.index("});")]
+        server = dict(re.findall(r'^  "([\w.]+)": ([^,\n]+),', block, re.M))
+        reserved = {key for key, value in properties.items() if value.get("description", "").startswith("Reserved:")}
+        self.assertEqual(sorted(set(server) - set(properties)), [], "options of the server the contract does not have")
+        self.assertEqual(sorted(set(properties) - set(server) - reserved), [], "options of the contract the server does not have")
+        for key, literal in server.items():
+            if literal in ("true", "false"):
+                self.assertIs(properties[key]["default"], literal == "true", key)
+        table = (SERVER_SOURCE.parent / "docs" / "ROUTES.md").read_text(encoding="utf-8")
+        roles = {(method.lower(), re.sub(r":\w+", "{}", route)): access.split(",")[0] for method, route, access in re.findall(r"^\| (\w+) \| `([^`]+)` \| ([^|]+?) \|", table, re.M)}
+        wrong = []
+        for method, route, operation in self.operations():
+            role = roles.get((method, re.sub(r"\{\w+\}", "{}", route)))
+            asked = {name for requirement in operation["security"] for name in requirement}
+            if role == "administrator" and "operator" in asked or role == "operator" and asked == {"admin"}:
+                wrong.append(f"{method.upper()} {route}: the server asks {role}")
+        self.assertEqual(wrong, [])
+
     def test_the_panel_sync_of_the_arming_modes_is_described_and_off_by_default(self):
         """Choosing a mode also arms the alarm panels with a profile, behind a setting that is off, and a client can read what became of it (a panel that did not confirm is not shown as confirmed)."""
         schemas = self.document["components"]["schemas"]

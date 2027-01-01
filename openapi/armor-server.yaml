@@ -979,30 +979,30 @@ paths:
         '503': { description: 'mqtt_unavailable: the broker is not connected', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/solar/service:
     get:
-      summary: Whether the battery service mode is turned on, the open service sessions of the battery groups and the latest ones that ended, newest first (an administrator)
-      security: [{ admin: [] }]
+      summary: Whether the battery service mode is turned on, the open service sessions of the battery groups and the latest ones that ended, newest first (an operator)
+      security: [{ operator: [] }]
       responses:
         '200': { description: 'enabled, the open sessions and the latest ended ones', content: { application/json: { schema: { $ref: '#/components/schemas/SolarServiceList' } } } }
     post:
       summary: >-
         Open, move along, answer, extend, close or cancel the service session of a battery group of a solar node, the mode in which a battery module is taken away, replaced or added and the group
-        that does not report is not taken for broken (an administrator who proved themselves again a moment ago; off unless the security option solar.service is on). The server publishes a
+        that does not report is not taken for broken (an operator who proved themselves again a moment ago, while taking a battery out of the book or moving it is for an administrator; off unless the security option solar.service is on). The server publishes a
         `solar_service_command` of the shared contract; the node keeps the live state and answers with `solar_service_result` and `solar_service_state`; nothing is ever sent to the battery.
         The server never registers a battery by itself: the book of batteries changes only when the session is closed or the owner answers.
-      security: [{ admin: [] }]
+      security: [{ operator: [] }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceRequest' } } } }
       responses:
         '202': { description: 'Sent; the order, waiting for the answer of the node', content: { application/json: { schema: { $ref: '#/components/schemas/ServiceOrder' } } } }
         '400': { description: 'invalid_request: the node, group or fields do not fit the op', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
-        '403': { description: 'Not an administrator, the option is off (code service_disabled) or the proof of identity is old (code elevation_required)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '403': { description: 'Not allowed, the option is off (code service_disabled) or the proof of identity is old (code elevation_required)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '404': { description: 'unknown_device: no battery group of that name is reporting', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '409': { description: 'busy: the group already has an open session (the answer says by whom), link_open: the other half of a move is still open (a move_in is not closed before its move_out; a move_out is not cancelled while its move_in is open), link_mismatch: the two halves of a move do not name the same battery, or serial_conflict: the serial of the new battery is already in the book somewhere else or in another open session, so none is registered', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '429': { description: 'Too many orders', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '503': { description: 'mqtt_unavailable: the broker is not connected', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/solar/batteries:
     get:
-      summary: The book of the battery modules by serial number (an administrator), kept by the server, with the history of each one; a module taken out is retired, never deleted
-      security: [{ admin: [] }]
+      summary: The book of the battery modules by serial number (an operator), kept by the server, with the history of each one; a module taken out is retired, never deleted
+      security: [{ operator: [] }]
       responses:
         '200': { description: 'The modules, newest change first', content: { application/json: { schema: { $ref: '#/components/schemas/BatteryBook' } } } }
   /api/v1/solar/battery-ops:
@@ -1453,14 +1453,14 @@ paths:
         '404': { description: Unknown node, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
   /api/v1/network/devices/{id}:
     put:
-      summary: Name a device, note something about it, mark it as known (which ends the alarm of a new device) or give it a kind of your own (an administrator only; only the fields given change)
-      security: [{ admin: [] }]
+      summary: Name a device, note something about it, mark it as known (which ends the alarm of a new device) or give it a kind of your own (an operator; only the fields given change)
+      security: [{ operator: [] }]
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PutNetworkDevicesIdRequest' } } } }
       responses:
         '200': { description: '{ id, note }', content: { application/json: { schema: { $ref: '#/components/schemas/NetworkDeviceNote' } } } }
         '400': { description: Not a valid note or device id, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
-        '403': { description: Not an administrator, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '403': { description: Not allowed, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
     delete:
       summary: Forget what was kept about a device (an administrator only)
       security: [{ admin: [] }]
@@ -3042,13 +3042,15 @@ paths:
         '401': { description: Operator required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
   /api/v1/cameras/configure:
     post:
-      summary: Create or update a camera connection
-      security: [{ operator: [] }]
+      summary: Create or update a camera connection (an administrator)
+      security: [{ admin: [] }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CameraInput' } } } }
       responses:
         '200': { description: Stored camera, content: { application/json: { schema: { $ref: '#/components/schemas/Camera' } } } }
         '400': { description: Invalid configuration, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '401': { description: Operator required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+        '403': { description: Not an administrator, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+
   /api/v1/cameras/discover:
     post:
       summary: Probe one private /24 for camera services (one scan at a time)
@@ -3058,13 +3060,16 @@ paths:
         '429': { description: A discovery is already running, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/cameras/{id}:
     delete:
-      summary: Remove a camera connection (evidence is kept)
-      security: [{ operator: [] }]
+      summary: Remove a camera connection (evidence is kept) (an administrator)
+      security: [{ admin: [] }]
       parameters: [{ $ref: '#/components/parameters/CameraId' }]
       responses:
         '204': { description: Removed }
         '404': { description: Unknown camera, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
         '409': { description: A recording is active, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '401': { description: Administrator required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+        '403': { description: Not an administrator, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+
   /api/v1/cameras/{id}/ptz:
     post:
       description: A move is continuous on most cameras, so the server stops it by itself about 2.5 s after the last move; a client holding a button repeats the move every second and sends `stop` on release. The error says why a move failed (login refused, camera silent, no PTZ support).
@@ -3191,12 +3196,15 @@ paths:
       responses:
         '200': { description: Items and the cameras currently recording, content: { application/json: { schema: { $ref: '#/components/schemas/MediaList' } } } }
     delete:
-      summary: Delete every unprotected item of a kind
-      security: [{ operator: [] }]
+      summary: Delete every unprotected item of a kind (an administrator)
+      security: [{ admin: [] }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DeleteMediaRequest' } } } }
       responses:
         '200': { description: Number deleted, content: { application/json: { schema: { $ref: '#/components/schemas/Count' } } } }
         '400': { description: Unknown kind, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '401': { description: Administrator required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+        '403': { description: Not an administrator, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+
   /api/v1/media/{cameraId}/{kind}/{file}:
     parameters: [{ $ref: '#/components/parameters/MediaCamera' }, { $ref: '#/components/parameters/MediaKind' }, { $ref: '#/components/parameters/MediaFile' }]
     get:
@@ -3255,12 +3263,14 @@ paths:
   /api/v1/media/{cameraId}/{kind}/{file}/protected:
     parameters: [{ $ref: '#/components/parameters/MediaCamera' }, { $ref: '#/components/parameters/MediaKind' }, { $ref: '#/components/parameters/MediaFile' }]
     put:
-      summary: Protect or unprotect an item from automatic pruning
+      summary: 'Protect or unprotect an item from automatic pruning: an operator may protect; taking the protection off is for an administrator who proved themselves again a moment ago'
       security: [{ operator: [] }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PutMediaCameraIdKindFileProtectedRequest' } } } }
       responses:
         '204': { description: Updated }
         '400': { description: protected must be a boolean, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '401': { description: Operator required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
+        '403': { description: 'Taking the protection off without being an administrator, or with an old proof of identity (code elevation_required)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
         '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
   /api/v1/history:
     get:
@@ -4352,7 +4362,7 @@ components:
         remote.console_second_factor: { type: boolean, default: true, description: 'From outside the house, unlocking the root console asks for a code of the second factor besides the password, and an account without a second factor cannot unlock it from there. Off: the password alone, as before.' }
         remote.gate_by_route: { type: boolean, default: true, description: 'From outside the house, with the remote policy operate or view, every route that asks for an administrator is closed by the route itself and not by a list of paths: under operate only the few routes that operate the house stay open, and a secret is not read. Off: only the older list of paths closes administering from outside. ' }
         admin.firmware_refuse_downgrade: { type: boolean, default: true, description: 'A firmware job from GitHub refuses to put on a node a version older than the one it runs, unless the job says it may (allow_downgrade, written in the audit trail).' }
-        cameras.allow_public_hosts: { type: boolean, default: true, description: 'The server may open connections for a camera at any address, as it always could (the audit trail notes a camera saved at an address outside the house). Off: only an address of the house (10/8, 172.16/12, 192.168/16, a unique local IPv6 address) is accepted for a camera and connected to, the host name checked on the address it resolves to. Turning it on lowers security and asks for a new proof of identity.' }
+        cameras.allow_public_hosts: { type: boolean, default: false, description: 'On: the server may open connections for a camera at any address (the audit trail notes a camera saved at an address outside the house). Off, the default: only an address of the house (10/8, 172.16/12, 192.168/16, a unique local IPv6 address) is accepted for a camera and connected to, the host name checked on the address it resolves to. Turning it on lowers security and asks for a new proof of identity.' }
         alarm.duress_hide_trail: { type: boolean, default: false, description: 'A disarm with the duress PIN leaves exactly the trace of a normal disarm in the history and the audit trail, and the session that disarmed sees a normal disarmed state and no alarm; the silent alarm still reaches the wall panels, the other sessions and the places the alarms go to, and what tells the two apart is kept in a record only an administrator with a recent proof of identity reads (GET /api/v1/alarm/duress-log). Off, the default: the duress disarm is recorded as it always was. Turning it off again lowers security and asks for a new proof of identity.' }
         media.rtsp_proxy: { type: boolean, default: true }
         network.login_secure_only: { type: boolean, default: false }
@@ -4373,8 +4383,8 @@ components:
         ai.spatial: { type: boolean, default: false, description: 'The observation service judges where each radar track falls in a camera''s picture, from the places the site design gives the radars and cameras (off: a radar track anywhere in the area a camera covers counts for that camera). It is told in the context (options.spatial).' }
         ai.learn: { type: boolean, default: false, description: 'The observation service may study the pictures of the cameras while the system is disarmed and propose parts of the picture to ignore (a tree, a road). Nothing is applied until an administrator accepts a proposal. It is told in the context (options.learn).' }
         vision.timeline_days: { type: integer, minimum: 1, maximum: 3650, default: 30, description: 'How many days an entry of the timeline is kept before it is pruned.' }
-        push.photo: { type: boolean, default: false, description: 'The notification of an alarm that a camera raised carries a small photo of the event. The photo goes through the push service of Google (FCM). It cannot be on while push.photo_ack is off, and the photo is never written to a log. Turning it on lowers the security.' }
-        push.photo_ack: { type: boolean, default: false, description: 'The notice that the photo of a notification passes through FCM / Google was read.' }
+        push.photo: { type: boolean, default: false, description: 'Reserved: the server does not have this option yet and refuses it. The notification of an alarm that a camera raised carries a small photo of the event. The photo goes through the push service of Google (FCM). It cannot be on while push.photo_ack is off, and the photo is never written to a log. Turning it on lowers the security.' }
+        push.photo_ack: { type: boolean, default: false, description: 'Reserved: the server does not have this option yet and refuses it. The notice that the photo of a notification passes through FCM / Google was read.' }
         metrics.prometheus: { type: boolean, default: false, description: 'GET /metrics answers the numbers of the server in the Prometheus text form to the bearer token ARMOR_METRICS_TOKEN (off: 404)' }
         heartbeat.enabled: { type: boolean, default: false, description: 'The server asks the address ARMOR_HEARTBEAT_URL every ARMOR_HEARTBEAT_INTERVAL_S seconds, so a service outside the house can tell the owner when the pings stop' }
         ingest.recording: { type: boolean, default: false, description: 'The server writes a copy of what the nodes send (and why a message was refused) to a JSON-lines file in its data directory that ARMOR-SIMULATOR plays with --replay; fields named like a secret are left out and the file is limited and rotated (off, the default: nothing is written)' }
@@ -4391,7 +4401,7 @@ components:
         admin.field_http: { type: boolean, default: false, description: Studio may ask the admin agent to let the field network also reach the server's port over HTTP (off - the routes answer 403 - each change also needs a confirmation and the one-time code of the authenticator) }
         admin.require_masked_agent: { type: boolean, default: false, description: The server refuses the text of an environment file from a maintenance agent that does not hide the secrets itself (off - an older agent is accepted and the server hides them; on - the answer is 409 agent_not_masking and no secret is relayed) }
         panel.live_events: { type: boolean, default: true }
-        panel.separate_origin: { type: boolean, default: false, description: 'The panels of the nodes are served from a second origin (another port, or another name) and not from the origin of the API, entered with a ticket of one use (POST /api/v1/admin/node-panels/{id}/ticket), so that a script of a node runs without the session of the administrator who opens it. Off, the default: the panels are served from the origin of the API as they always were. While it is on, /api/v1/nodes/{id}/panel/ answers 403 panel_origin_required and the API refuses any request whose Origin is the second origin (403 panel_origin_forbidden).' }
+        panel.separate_origin: { type: boolean, default: true, description: 'The panels of the nodes are served from a second origin (another port, or another name) and not from the origin of the API, entered with a ticket of one use (POST /api/v1/admin/node-panels/{id}/ticket), so that a script of a node runs without the session of the administrator who opens it. On is the default; off, the panels are served from the origin of the API as they were before. While it is on, /api/v1/nodes/{id}/panel/ answers 403 panel_origin_required and the API refuses any request whose Origin is the second origin (403 panel_origin_forbidden).' }
         panel.preflight: { type: boolean, default: false, description: 'The account of a wall panel may read the check before arming (GET /api/v1/preflight) to show what is wrong when the person presses Arm. Off: it answers 403 and the panel arms as before.' }
         panel.camera_view: { type: boolean, default: false, description: 'The account of a wall panel may read a still picture of a camera (GET /api/v1/cameras/{id}/snapshot), at most one every two seconds for each camera. Off: it answers 403.' }
         panel.firmware: { type: boolean, default: false, description: 'The account of a wall panel may ask the firmware store for a newer version of the solar screen and download it, read only (GET /api/v1/panel/firmware and /image; the store has to be on too). Off: it answers 403. Turning it on lowers security and asks for a new proof of identity.' }
@@ -4410,6 +4420,10 @@ components:
         commands.sign_node_orders: { type: boolean, default: false, description: 'The orders to the node itself (node_control_command), the battery orders (solar_battery_command) and the policy of the alarm panels (alarm_policy) are published with a nonce and an HMAC-SHA256 signature made with the key of the node. Off: unsigned. The key is given with the token of the node while this option or commands.require_sig is on.' }
         nodes.ingest_strict: { type: boolean, default: false, description: 'The shared ingest token is no longer accepted by the routes the nodes speak to: each node has to hold its own token (derived from the shared one). Off, the default, so boards already in the field keep working; ingest_shared_token_nodes lists the nodes that still used the shared token. ARMOR_INGEST_STRICT=1 is where it starts. Turning it off again lowers security and asks for a new proof of identity.' }
         solar.battery_write: { type: boolean, default: false, description: 'This server may order a gateway node to write to a Pylontech battery (clock, counters, limits, outputs, serial number, firmware). Off, the default: the battery-ops routes answer 403 battery_write_disabled. ARMOR_BATTERY_WRITE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity.' }
+        solar.port_settings: { type: boolean, default: false, description: 'Studio may change the settings a node judges its batteries by (never the battery). Turning it on lowers the security.' }
+        solar.service: { type: boolean, default: false, description: 'The battery service mode, in which a group that does not report is not taken for broken. Turning it on lowers the security.' }
+        admin.firmware_store: { type: boolean, default: false, description: 'The server keeps a store of the firmware images the nodes may be offered. Turning it on lowers the security.' }
+        nodes.admin_only_changes: { type: boolean, default: false, description: 'Only an administrator may forget nodes and rewrite the zone rules (off: an operator may too). Turning it off lowers the security.' }
         admin.update_bundle: { type: boolean, default: false, description: 'An administrator may upload one signed file that updates the programs of this machine without GitHub; it is checked first, nothing is installed until asked, and a service that is not well afterwards takes everything back. Off, the default: the routes answer 403 update_bundle_disabled. ARMOR_UPDATE_BUNDLE=1 is where it starts. Turning it on lowers security and asks for a new proof of identity.' }
         admin.firmware_screen_push: { type: boolean, default: false, description: 'An administrator may order this server to send a package of the firmware store to the solar screen over HTTPS pinned to the certificate trusted for its panel (POST /api/v1/admin/firmware/screen-push); the screen has to allow it too and the store has to be on. Off, the default: the route answers 403 firmware_screen_push_disabled. ARMOR_FIRMWARE_SCREEN_PUSH=1 is only where it starts.' }
         admin.firmware_unsigned_bench: { type: boolean, default: false, description: 'BENCH MODE: a firmware file uploaded to the server may go to the nodes without the signature of a release (an image of a release, or an upload with its .sig2 file, is taken whatever this says). Off, the default: an upload without the signature is refused (upload_no_signature). ARMOR_FIRMWARE_UNSIGNED_UPLOADS=1 is where it starts. Turning it on lowers security and asks for a new proof of identity.' }

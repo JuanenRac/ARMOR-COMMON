@@ -6,6 +6,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/board_ethernet.cpp",
         "ARMOR-NODE-RADAR": "main/board_ethernet.cpp",
         "ARMOR-NODE-ALARM": "main/board_ethernet.cpp"
+      },
+      "own": {
+        "ARMOR-NODE-HMI": "544c0e2a07819b6b"
       }
     },
     "main/board_ethernet.hpp": {
@@ -14,6 +17,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/board_ethernet.hpp",
         "ARMOR-NODE-RADAR": "main/board_ethernet.hpp",
         "ARMOR-NODE-ALARM": "main/board_ethernet.hpp"
+      },
+      "own": {
+        "ARMOR-NODE-HMI": "9fadcc24ce12cbd5"
       }
     },
     "main/entropy.cpp": {
@@ -22,6 +28,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/entropy.cpp",
         "ARMOR-NODE-RADAR": "main/entropy.cpp",
         "ARMOR-NODE-ALARM": "main/entropy.cpp"
+      },
+      "own": {
+        "ARMOR-NODE-HMI": "364c9070adbd300e"
       }
     },
     "main/entropy.hpp": {
@@ -135,6 +144,9 @@
         "ARMOR-NODE-ELECTRICAL": "tests/test_release.cpp",
         "ARMOR-NODE-HMI": "tests/test_release.cpp",
         "ARMOR-NODE-ALARM": "tests/test_release.cpp"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "7cfeced078ced2e3"
       }
     },
     "main/mqtt_link.cpp": {
@@ -143,6 +155,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/mqtt_link.cpp",
         "ARMOR-NODE-HMI": "main/mqtt_link.cpp",
         "ARMOR-NODE-ALARM": "main/mqtt_link.cpp"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "a9a4c08091529f23"
       }
     },
     "main/mqtt_link.hpp": {
@@ -151,6 +166,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/mqtt_link.hpp",
         "ARMOR-NODE-HMI": "main/mqtt_link.hpp",
         "ARMOR-NODE-ALARM": "main/mqtt_link.hpp"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "ec5067bbbf453b60"
       }
     },
     "main/network.cpp": {
@@ -159,6 +177,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/network.cpp",
         "ARMOR-NODE-HMI": "main/network.cpp",
         "ARMOR-NODE-ALARM": "main/network.cpp"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "a66ffadc09613660"
       }
     },
     "main/network.hpp": {
@@ -167,6 +188,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/network.hpp",
         "ARMOR-NODE-HMI": "main/network.hpp",
         "ARMOR-NODE-ALARM": "main/network.hpp"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "5c97b43515e1c5f1"
       }
     },
     "main/node_store.cpp": {
@@ -175,6 +199,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/node_store.cpp",
         "ARMOR-NODE-HMI": "main/node_store.cpp",
         "ARMOR-NODE-ALARM": "main/node_store.cpp"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "f24ab2414c1c94f0"
       }
     },
     "main/node_store.hpp": {
@@ -183,6 +210,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/node_store.hpp",
         "ARMOR-NODE-HMI": "main/node_store.hpp",
         "ARMOR-NODE-ALARM": "main/node_store.hpp"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "45fd169eafdeef39"
       }
     },
     "main/tls_cert.cpp": {
@@ -191,6 +221,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/tls_cert.cpp",
         "ARMOR-NODE-RADAR": "main/tls_cert.cpp",
         "ARMOR-NODE-ALARM": "main/tls_cert.cpp"
+      },
+      "own": {
+        "ARMOR-NODE-HMI": "0518ff0a69b84507"
       }
     },
     "main/tls_cert.hpp": {
@@ -208,6 +241,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/web_server.hpp",
         "ARMOR-NODE-HMI": "main/web_server.hpp",
         "ARMOR-NODE-ALARM": "main/web_server.hpp"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "b8c392d336a19fbd"
       }
     },
     "main/ble_provision.cpp": {
@@ -216,6 +252,9 @@
         "ARMOR-NODE-ELECTRICAL": "main/ble_provision.cpp",
         "ARMOR-NODE-RADAR": "main/ble_provision.cpp",
         "ARMOR-NODE-ALARM": "main/ble_provision.cpp"
+      },
+      "own": {
+        "ARMOR-NODE-HMI": "b4f81dc702eb53ed"
       }
     },
     "main/ble_provision.hpp": {
@@ -224,12 +263,20 @@
         "ARMOR-NODE-ELECTRICAL": "main/ble_provision.hpp",
         "ARMOR-NODE-HMI": "main/ble_provision.hpp",
         "ARMOR-NODE-ALARM": "main/ble_provision.hpp"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "29708ec6e0641173"
       }
     },
     "main/Kconfig.projbuild": {
       "targets": {
         "ARMOR-NODE-SOLAR": "main/Kconfig.projbuild",
         "ARMOR-NODE-ALARM": "main/Kconfig.projbuild"
+      },
+      "own": {
+        "ARMOR-NODE-ELECTRICAL": "3bccbd11bdbaa88d",
+        "ARMOR-NODE-RADAR": "3bccbd11bdbaa88d",
+        "ARMOR-NODE-HMI": "3bccbd11bdbaa88d"
       }
     },
     "core/auth.hpp": {
@@ -273,6 +320,9 @@
         "ARMOR-NODE-ELECTRICAL": "core/web_policy.hpp",
         "ARMOR-NODE-HMI": "core/web_policy.hpp",
         "ARMOR-NODE-ALARM": "core/web_policy.hpp"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "3884fe24cd02367a"
       }
     },
     "core/json.hpp": {
@@ -306,6 +356,10 @@
       "targets": {
         "ARMOR-NODE-ELECTRICAL": "core/board_s3.hpp",
         "ARMOR-NODE-ALARM": "core/board_s3.hpp"
+      },
+      "own": {
+        "ARMOR-NODE-SOLAR": "45620d863a302850",
+        "ARMOR-NODE-HMI": "45620d863a302850"
       }
     },
     "core/backoff.hpp": {
@@ -433,6 +487,11 @@
       "targets": {
         "ARMOR-NODE-SOLAR": "tools/build_node.sh",
         "ARMOR-NODE-ALARM": "tools/build_node.sh"
+      },
+      "own": {
+        "ARMOR-NODE-ELECTRICAL": "046ae4f655db1602",
+        "ARMOR-NODE-RADAR": "046ae4f655db1602",
+        "ARMOR-NODE-HMI": "046ae4f655db1602"
       }
     },
     "partitions.csv": {
@@ -441,12 +500,20 @@
         "ARMOR-NODE-ELECTRICAL": "partitions.csv",
         "ARMOR-NODE-RADAR": "partitions.csv",
         "ARMOR-NODE-ALARM": "partitions.csv"
+      },
+      "own": {
+        "ARMOR-NODE-HMI": "ee6598daa1d8c7a6"
       }
     },
     "sdkconfig.defaults": {
       "targets": {
         "ARMOR-NODE-ELECTRICAL": "sdkconfig.defaults",
         "ARMOR-NODE-ALARM": "sdkconfig.defaults"
+      },
+      "own": {
+        "ARMOR-NODE-SOLAR": "cf023fbd7ae5cd68",
+        "ARMOR-NODE-RADAR": "cf023fbd7ae5cd68",
+        "ARMOR-NODE-HMI": "cf023fbd7ae5cd68"
       }
     },
     "sdkconfig.board.s3-wifi": {
@@ -454,6 +521,9 @@
         "ARMOR-NODE-SOLAR": "sdkconfig.board.s3-wifi",
         "ARMOR-NODE-ELECTRICAL": "sdkconfig.board.s3-wifi",
         "ARMOR-NODE-ALARM": "sdkconfig.board.s3-wifi"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "ff0e4e285c91048d"
       }
     },
     "sdkconfig.board.s3-eth": {
@@ -461,6 +531,9 @@
         "ARMOR-NODE-SOLAR": "sdkconfig.board.s3-eth",
         "ARMOR-NODE-ELECTRICAL": "sdkconfig.board.s3-eth",
         "ARMOR-NODE-ALARM": "sdkconfig.board.s3-eth"
+      },
+      "own": {
+        "ARMOR-NODE-RADAR": "f3a9a2256e57d3ae"
       }
     },
     "core/ed25519_verify.hpp": {
@@ -640,6 +713,9 @@
         "ARMOR-NODE-ELECTRICAL": "tests/check_routes.py",
         "ARMOR-NODE-RADAR": "tests/check_routes.py",
         "ARMOR-NODE-ALARM": "tests/check_routes.py"
+      },
+      "own": {
+        "ARMOR-NODE-HMI": "a3eb3ce84ee6a4fb"
       }
     },
     "tests/check_mosquitto.py": {
@@ -701,6 +777,9 @@
         "ARMOR-NODE-RADAR": "main/node_guard.cpp",
         "ARMOR-NODE-HMI": "main/node_guard.cpp",
         "ARMOR-NODE-ALARM": "main/node_guard.cpp"
+      },
+      "own": {
+        "ARMOR-NODE-SOLAR": "6b54836ce466ff9b"
       }
     },
     "tools/check_sdkconfig.py": {
@@ -1106,6 +1185,22 @@
         "ARMOR-NODE-RADAR": "main/store_client.cpp",
         "ARMOR-NODE-HMI": "main/store_client.cpp",
         "ARMOR-NODE-ALARM": "main/store_client.cpp"
+      }
+    },
+    "core/update_confirm.hpp": {
+      "targets": {
+        "ARMOR-NODE-ELECTRICAL": "core/update_confirm.hpp",
+        "ARMOR-NODE-RADAR": "main/core/update_confirm.hpp",
+        "ARMOR-NODE-HMI": "core/update_confirm.hpp",
+        "ARMOR-NODE-ALARM": "core/update_confirm.hpp"
+      }
+    },
+    "tests/test_update_confirm.cpp": {
+      "targets": {
+        "ARMOR-NODE-ELECTRICAL": "tests/test_update_confirm.cpp",
+        "ARMOR-NODE-RADAR": "tests/test_update_confirm.cpp",
+        "ARMOR-NODE-HMI": "tests/test_update_confirm.cpp",
+        "ARMOR-NODE-ALARM": "tests/test_update_confirm.cpp"
       }
     }
   }

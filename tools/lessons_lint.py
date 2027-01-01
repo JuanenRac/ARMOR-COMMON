@@ -506,6 +506,7 @@ def run_in_ci(root: Path) -> list[str]:
     root = Path(root)
     sec = load_section(root, CONFIG_FILE)
     if not (root / CONFIG_FILE).is_file() and not (root / (sec.get("baseline") or DEFAULT_BASELINE)).is_file():
+        print(f"LESSONS_LINT=NOT_REVIEWED neither {CONFIG_FILE} nor a baseline in {root.resolve().name}: nothing was checked")
         return []
     rules = tuple(sec["rules"]) if isinstance(sec.get("rules"), list) else RULES
     rules = tuple(r for r in rules if r in RULES)

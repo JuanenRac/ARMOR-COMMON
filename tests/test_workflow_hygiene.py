@@ -347,5 +347,47 @@ class CiStepTests(unittest.TestCase):
             self.assertEqual(wh.run_in_ci(Path(d)), [])
 
 
+class Dangerous(unittest.TestCase):
+    """Forms that used to go by unseen."""
+
+    def found(self, on, step):
+        text = f"name: x\non:\n  {on}:\npermissions:\n  contents: read\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      {step}\n"
+        return {f["rule"] for f in wh.check_workflow(Path("x.yml"), text)}
+
+    def test_every_dangerous_form_is_found(self):
+        cases = [
+            ("push", "- {uses: someone/action@v1}", "unpinned-action"),
+            ("push", "- run: echo ${{ secrets['A'] }}", "secret-in-run"),
+            ("push", "- run: echo '${{ toJSON(secrets) }}'", "secret-in-run"),
+            ("pull_request", "- run: echo \"${{ github.event.pull_request.title }}\"", "untrusted-in-run"),
+            ("pull_request", "- run: echo ${{ github.head_ref }}", "untrusted-in-run"),
+            ("pull_request_target", "- run: git fetch origin pull/${{ github.event.number }}/head", "prt-checkout"),
+            ("pull_request_target", "- run: gh pr checkout 5", "prt-checkout"),
+        ]
+        for on, step, rule in cases:
+            with self.subTest(step):
+                self.assertIn(rule, self.found(on, step))
+
+    def test_write_all_is_found(self):
+        text = "name: x\non:\n  push:\npermissions: write-all\njobs:\n  a:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - run: true\n"
+        self.assertIn("write-all", {f["rule"] for f in wh.check_workflow(Path("x.yml"), text)})
+
+    def test_harmless_forms_stay_quiet(self):
+        self.assertEqual(self.found("push", "- run: echo ${{ github.event.pull_request.number }} ${{ github.sha }}"), set())
+
+    def test_a_repository_that_did_not_opt_in_says_it_was_not_reviewed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / ".github" / "workflows").mkdir(parents=True)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(wh.run_in_ci(Path(folder)), [])
+            self.assertIn("NOT_REVIEWED", out.getvalue())
+
+    def test_this_repository_is_reviewed_and_clean(self):
+        repo = Path(__file__).resolve().parents[1]
+        self.assertTrue((repo / wh.CONFIG_FILE).is_file())
+        self.assertEqual(wh.run_in_ci(repo), [])
+
+
 if __name__ == "__main__":
     unittest.main()

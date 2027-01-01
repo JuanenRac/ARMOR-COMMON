@@ -28,14 +28,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Langage">
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
   <img src="https://img.shields.io/badge/Vectors-1718-00E5FF.svg" alt="Vectors">
-  <img src="https://img.shields.io/badge/Tests-819%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-837%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.8.3.2-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturité">
 </p>
 
 ---
 
-**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Les schémas (télémétrie, santé, commande, information du nœud, onduleur et batterie solaires, électrique, alarme avec sa commande et son résultat, et réseau), le validateur Python, les 1718 vecteurs de conformité, les types TypeScript et Kotlin générés, le fichier OpenAPI du serveur (305 chemins), la base firmware partagée par les cinq nœuds et le lanceur de projet partagé sont réels et testés (819 tests). Le fichier Kotlin est généré mais **pas encore consommé** par ARMOR-ANDROID-CONTROL (qui garde sa propre lecture), et la commande `set_thresholds` porte un seul champ `sensitivity` car les vrais paramètres du radar ne sont définis que lorsque le firmware existe.
+**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Les schémas (télémétrie, santé, commande, information du nœud, onduleur et batterie solaires, électrique, alarme avec sa commande et son résultat, et réseau), le validateur Python, les 1718 vecteurs de conformité, les types TypeScript et Kotlin générés, le fichier OpenAPI du serveur (305 chemins), la base firmware partagée par les cinq nœuds et le lanceur de projet partagé sont réels et testés (837 tests). Le fichier Kotlin est généré mais **pas encore consommé** par ARMOR-ANDROID-CONTROL (qui garde sa propre lecture), et la commande `set_thresholds` porte un seul champ `sensitivity` car les vrais paramètres du radar ne sont définis que lorsque le firmware existe.
 
 ---
 
@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Maturité | Établi |
 | Rôle | Contrats partagés, validateur et base de firmware de la famille |
 | Technologie | Python 3.11+, JSON Schema, OpenAPI ; base de firmware C++ (ESP-IDF) |
-| Tests | 819 (`python -m unittest discover -s tests`), 1718 vecteurs de conformité |
+| Tests | 837 (`python -m unittest discover -s tests`), 1718 vecteurs de conformité |
 | Contrat | 47 JSON Schema, 305 chemins HTTP (390 opérations) |
 | Fonctionne sur | Tout ordinateur (bibliothèque et outils) ; la base de firmware tourne dans les cinq nœuds |
 | Sur matériel réel | Les cinq nœuds ont exécuté le firmware commun sur une carte |
@@ -64,7 +64,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Logiciel | 🟢 | Les schémas, le validateur Python, les types TypeScript et Kotlin générés, le fichier OpenAPI du serveur et la base de firmware partagée par les cinq nœuds sont en place. |
-| Tests | 🟢 | 819 tests et 1718 vecteurs de conformité réussissent ; les analyseurs JSON, Bluetooth et Improv du firmware sont aussi soumis à du fuzzing avec libFuzzer. |
+| Tests | 🟢 | 837 tests et 1718 vecteurs de conformité réussissent ; les analyseurs JSON, Bluetooth et Improv du firmware sont aussi soumis à du fuzzing avec libFuzzer. |
 | Protocoles et données | 🟡 | Les messages du nœud radar sont utilisés avec une vraie carte et le serveur, et le nœud solaire a été essayé sur une carte ; ceux des autres nœuds sont vérifiés contre des substituts. |
 | Intégration | 🟠 | On vérifie que la base de firmware est identique dans chaque nœud ; les types Kotlin sont générés mais l'application Android ne les utilise pas encore, elle garde son propre analyseur. |
 | Matériel | 🟡 | Les cinq nœuds ont exécuté ce firmware commun sur une carte. |
@@ -217,7 +217,7 @@ La liaison TLS du nœud avec le broker est un réglage du nœud (pas du build) :
 
 ```powershell
 python -m pip install -e .                   # installe la bibliothèque
-python -m unittest discover -s tests         # 819 tests, 1718 vecteurs
+python -m unittest discover -s tests         # 837 tests, 1718 vecteurs
 python tools/generate_types.py --check       # les types générés sont à jour
 python tools/generate_rest_types.py --check  # les types du contrat HTTP sont à jour
 python tools/make_conformance.py             # régénère les vecteurs après modification de la liste de cas (--check : à jour)
@@ -227,7 +227,7 @@ python tools/sync_firmware_base.py check     # le firmware partagé n'a pas dér
 ## 🧪 Tests
 
 ```powershell
-python -m unittest discover -s tests  # 819 tests
+python -m unittest discover -s tests  # 837 tests
 python -I tools/armor_ci_validate.py
 ```
 
@@ -291,7 +291,7 @@ ARMOR-COMMON/
 ├── host_tests/                    lecteurs C++ face à l'oracle
 ├── scripts/                       lanceur armor-project
 ├── tools/                         générateurs, synchronisation et publication du firmware, lanceur, vérifications CI
-├── tests/                         819 tests
+├── tests/                         837 tests
 ├── docs/                          contrats, firmware, fuzzing
 ├── images/                        bannière, icône et images du README
 ├── .github/                       workflow CI, avis au tableau de bord, modèles d'issues et de pull requests

@@ -24,10 +24,10 @@ class NodePanelOriginContract(unittest.TestCase):
         cls.spec = yaml.safe_load(OPENAPI.read_text(encoding="utf-8"))
         cls.schemas = cls.spec["components"]["schemas"]
 
-    def test_the_option_starts_off_and_says_what_it_closes(self) -> None:
+    def test_the_option_starts_on_and_says_what_it_closes(self) -> None:
         option = self.schemas["SecuritySettings"]["properties"]["panel.separate_origin"]
         self.assertEqual(option["type"], "boolean")
-        self.assertIs(option["default"], False)
+        self.assertIs(option["default"], True)
         for word in ("ticket of one use", "panel_origin_required", "panel_origin_forbidden"):
             self.assertIn(word, option["description"])
 

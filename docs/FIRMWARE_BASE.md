@@ -14,7 +14,8 @@ folder). The tool only keeps the copies equal.
 python tools/sync_firmware_base.py status    # which file goes to which project, and which files are each project's own
 python tools/sync_firmware_base.py check     # exit 1 when a copy differs from the base (ARMOR-DOCS/tools/check_all.sh runs it)
 python tools/sync_firmware_base.py sync      # write the base into every project that uses each file
-python tools/sync_firmware_base.py import    # (re)make the base from the projects' files as they are now
+python tools/sync_firmware_base.py import    # add to the base what two or more projects have alike (nothing is ever taken out of it)
+python tools/sync_firmware_base.py reviewed  # note that the files a node keeps its own of have been looked at against the base
 ```
 
 ## How to change a shared file
@@ -25,13 +26,18 @@ python tools/sync_firmware_base.py import    # (re)make the base from the projec
 3. Build and test each project as usual.
 
 If a change was made in a project's copy by mistake, `check` says so and `sync` puts the base back. If it was meant (a fix found in one project), copy it into the base and
-`sync`, or run `import`, which takes what is identical in two or more projects as the base.
+`sync`, or run `import`, which takes what is identical in two or more projects as the base. `import` keeps every file and every target the manifest already has, and refuses to run
+when a project named in it is not on disk.
+
+A node may keep its own version of a shared file. `reviewed` records what the base looked like when that copy was last looked at; when the base changes afterwards, `check` prints a
+`review:` line naming the node and the file, so that a fix made in the base is not silently missing there.
 
 ## The version of the base, and a base that is pushed before its nodes
 
-`sync` also writes `firmware_base.lock` in the root of every node: the version of the base (a short hash of the manifest and of every file of the base) that its copies were synchronised with. The base and the five nodes are pushed one after the other, so for a while the repositories disagree; `check` tells that apart from a real failure:
+`sync` also writes `firmware_base.lock` in the root of every node: the version of the base (a short hash of the manifest and of every file of the base) that its copies were synchronised with, and a short hash of each copy. The base and the five nodes are pushed one after the other, so for a while the repositories disagree; `check` tells that apart from a real failure:
 
 - a copy that differs in a node whose lock holds **another** version than the base is **pending** (`FIRMWARE_BASE=PENDING`, exit 0): the node has not been synchronised yet, or already holds a newer base than the one that is pushed;
+- a copy that was edited or deleted after the last `sync` (it no longer matches the hash in the lock) is **broken**, whatever version the lock holds;
 - a copy that differs in a node whose lock holds **this** version is **broken** (`FIRMWARE_BASE=FAIL`): somebody edited the copy or ran no `sync`; a node without a lock file is also broken, because it has never been registered;
 - the settings that the shared code reads and a node does not declare are always a failure.
 
