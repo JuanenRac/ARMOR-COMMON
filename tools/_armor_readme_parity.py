@@ -118,11 +118,15 @@ def readme_tree_entries(path: Path) -> set[str] | None:
     return names
 
 
+# git that waits (a network drive, a lock) must not hang the validation.
+GIT_TIMEOUT_S = 30
+
+
 def tracked_first_level(root: Path) -> dict[str, bool] | None:
     """The first-level entries of the repository that Git versions (name -> is a folder), or None when Git cannot tell."""
     try:
-        result = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True)
-    except (OSError, subprocess.CalledProcessError):
+        result = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True, timeout=GIT_TIMEOUT_S)
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return None
     entries: dict[str, bool] = {}
     for item in result.stdout.decode("utf-8", "replace").split("\0"):

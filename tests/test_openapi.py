@@ -187,9 +187,8 @@ class OpenApiTests(unittest.TestCase):
         block = source[source.index("SECURITY_DEFAULTS"):]
         block = block[:block.index("});")]
         server = dict(re.findall(r'^  "([\w.]+)": ([^,\n]+),', block, re.M))
-        reserved = {key for key, value in properties.items() if value.get("description", "").startswith("Reserved:")}
         self.assertEqual(sorted(set(server) - set(properties)), [], "options of the server the contract does not have")
-        self.assertEqual(sorted(set(properties) - set(server) - reserved), [], "options of the contract the server does not have")
+        self.assertEqual(sorted(set(properties) - set(server)), [], "options of the contract the server does not have")
         for key, literal in server.items():
             if literal in ("true", "false"):
                 self.assertIs(properties[key]["default"], literal == "true", key)

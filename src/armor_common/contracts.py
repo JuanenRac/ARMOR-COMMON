@@ -379,8 +379,9 @@ def validate_solar_battery_command(topic: str, payload: Mapping[str, object]) ->
 def parse_port_settings_topic(topic: str, leaf: str) -> str:
     """The node of armor/solar/{node_id}/settings/{leaf}."""
     parts = topic.split("/") if isinstance(topic, str) else []
-    if len(parts) != 5 or parts[:2] != ["armor", "solar"] or parts[3] != "settings" or parts[4] != leaf or not parts[2] or not set(parts[2]) <= _DEVICE_CHARS:
+    if len(parts) != 5 or parts[:2] != ["armor", "solar"] or parts[3] != "settings" or parts[4] != leaf:
         raise ContractError(f"unsupported port settings topic: expected armor/solar/{{node_id}}/settings/{leaf}")
+    _check_node_id(parts[2])
     return parts[2]
 
 
@@ -413,8 +414,9 @@ def validate_solar_port_settings_result(topic: str, payload: Mapping[str, object
 def parse_service_topic(topic: str, leaf: str) -> str:
     """The node of armor/solar/{node_id}/service/{leaf}."""
     parts = topic.split("/") if isinstance(topic, str) else []
-    if len(parts) != 5 or parts[:2] != ["armor", "solar"] or parts[3] != "service" or parts[4] != leaf or not parts[2] or not set(parts[2]) <= _DEVICE_CHARS:
+    if len(parts) != 5 or parts[:2] != ["armor", "solar"] or parts[3] != "service" or parts[4] != leaf:
         raise ContractError(f"unsupported service topic: expected armor/solar/{{node_id}}/service/{leaf}")
+    _check_node_id(parts[2])
     return parts[2]
 
 
@@ -603,7 +605,8 @@ SLOT_CODE_PREFIX = "ARMOR-SLOT:"
 
 def slot_code(node_id: str, device: str, position: int) -> str:
     """The text of the QR on the slot of a battery module: the node, the battery port (`device`) and the address of the module on the bus of that port (`position`, 1 to 16)."""
-    if not node_id or not set(node_id) <= _NODE_ID_CHARS or not device or not set(device) <= _DEVICE_CHARS:
+    _check_node_id(node_id)
+    if not device or not set(device) <= _DEVICE_CHARS:
         raise ContractError("the node and the device are lowercase letters, digits, - and _")
     if isinstance(position, bool) or not isinstance(position, int) or not 1 <= position <= 16:
         raise ContractError("the position is a number from 1 to 16")

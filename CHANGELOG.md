@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **The HTTP contract says which screen program is asked for:** `GET /api/v1/panel/firmware` and `/image` take `type` (`solar-hmi`, the default, or `hmi` for the alarm touch panel).
+- The HTTP contract has the roles `viewer` and `panel`, the `ntfy` test notice, the alarm and solar designs of an installation file, the `hmi-node` and `alarm-node` broker accounts, the `fault_clear` screen operation, the missing request bodies and query parameters, and the answer that asks for the second sign-in factor.
+- The network message may say that the look for a second DHCP server could not be made (`dhcp_check`).
+- A node may announce a maintenance window of up to eight hours, as long as the order allows.
+- The readers of the battery settings and service topics and the slot sticker refuse a node id that is not one; the installed Python package carries all its tables; a vector file with no vectors fails the check; the README check no longer hangs when git does; the Windows launcher opened with no arguments finds its project.
+- The unused photo-in-notification settings (`push.photo`, `push.photo_ack`) are taken out of the HTTP contract.
+
 ### Fixed
 
 - Text with a commented or `export`ed setting, spaces around `=`, or several logins in one address now has its passwords hidden too, and they come back intact when the text is saved.
@@ -13,7 +22,7 @@ All notable changes to this project are documented here.
 - Shared firmware: the alarm, electrical, radar and HMI nodes confirm a new image only after the panel answers and the node has an address, by the same tested rule.
 - The Ed25519 generator writes the check of `S` that the firmware has, so regenerating no longer takes it out.
 - The workflow checks catch more ways of using an action or a secret, and say `NOT_REVIEWED` instead of passing when they have nothing to compare with; the long workflows have a time limit.
-- The HTTP contract states the roles and the security settings the server really has; the push settings it does not have yet are marked as reserved.
+- The HTTP contract states the roles and the security settings the server really has.
 
 ### Changed
 

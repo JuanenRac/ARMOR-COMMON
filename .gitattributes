@@ -7,3 +7,9 @@
 CHANGELOG.md merge=union
 CHANGELOG_*.md merge=union
 CHANGELOG.*.md merge=union
+
+# Files that are compared byte by byte with what the generators write keep LF in every checkout.
+*.tsv text eol=lf
+*.json text eol=lf
+*.hpp text eol=lf
+generated/** text eol=lf

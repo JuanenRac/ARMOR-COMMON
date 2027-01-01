@@ -23,6 +23,8 @@ NODE_PARSERS = {
     "parse_radar_event_topic": lambda topic: c.parse_radar_event_topic(topic),
     "parse_network_topic": lambda topic: c.parse_network_topic(topic),
     "parse_device_topic": lambda topic: c.parse_device_topic(topic),
+    "parse_port_settings_topic": lambda topic: c.parse_port_settings_topic(topic, "command"),
+    "parse_service_topic": lambda topic: c.parse_service_topic(topic, "command"),
 }
 
 NOT_TEXT = [None, 5, 1.5, True, b"armor/node/a/state", ["armor", "node"], {"a": 1}, ("armor",)]

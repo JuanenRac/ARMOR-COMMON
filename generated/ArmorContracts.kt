@@ -1425,6 +1425,7 @@ data class Network(
     val node_id: String,
     val contract: Long? = null,
     val timestamp_ms: Long,
+    val dhcp_check: String? = null,
     val `interface`: NetworkInterface,
     val internet: NetworkInternet,
     val devices: List<NetworkDevice>,
