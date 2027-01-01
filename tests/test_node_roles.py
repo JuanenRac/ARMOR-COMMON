@@ -34,6 +34,9 @@ class NodeRolesTests(unittest.TestCase):
                 if " write " in line or " readwrite " in line:
                     self.assertTrue("/x1" in line or line.endswith("armor/control/x1/maintenance"), f"{role}: {line}")
 
+    def test_a_new_bridge_does_not_reach_every_device_of_the_house(self):
+        self.assertEqual(node_roles.acl_lines("bridge", "x1"), ["topic readwrite armor/device/x1/#"])
+
     def test_a_bad_name_is_refused(self):
         with self.assertRaises(ValueError):
             node_roles.acl_lines("node", "../x")
