@@ -7,6 +7,7 @@ All notable changes to this project are documented here.
 ### Fixed
 
 - Text with a commented or `export`ed setting, spaces around `=`, or several logins in one address now has its passwords hidden too, and they come back intact when the text is saved.
+- Hiding those secrets reads a line once, however long its runs of spaces or addresses are; what is hidden is the same as before.
 - `sync_firmware_base.py import` no longer drops files or targets from the manifest; an edited or deleted copy in a node is a failure even when the base has moved on; a change in the base is pointed out for the copies a node keeps of its own.
 - Shared firmware: a settings answer too long for Bluetooth is answered with `too_long` instead of nothing; a restart ordered while waiting is looked at again before it happens; new HTTPS connections are closed when memory is low; the panel footer stays on narrow screens.
 - Shared firmware: the alarm, electrical, radar and HMI nodes confirm a new image only after the panel answers and the node has an address, by the same tested rule.
