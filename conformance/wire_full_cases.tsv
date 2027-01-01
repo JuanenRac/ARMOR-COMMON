@@ -229,12 +229,12 @@ node_health	1	{"kind":"node_health","node_id":"electrical-1","timestamp_ms":0,"f
 node_health	1	{"kind":"node_health","node_id":"electrical-1","timestamp_ms":0,"family":"alarm","firmware":"0.2.3","uptime_s":0,"reset_reason":"other_wdt","heap_free":0,"heap_min":0,"link":"wifi","link_up":false,"broker_reconnects":0}
 node_health	1	{"kind":"node_health","node_id":"zone-1","timestamp_ms":1,"family":"hmi","firmware":"0.2.3","uptime_s":1,"reset_reason":"deep_sleep","heap_free":1,"heap_min":1,"link":"ethernet","link_up":true,"broker_reconnects":1}
 node_maintenance	1	{"kind":"node_maintenance","node_id":"electrical-1","timestamp_ms":0,"active":true,"reason":"update","expected_s":1,"firmware":"0.2.3","requested_by":"grid"}
-node_maintenance	1	{"kind":"node_maintenance","node_id":"zone-1","timestamp_ms":1,"active":false,"reason":"upload","expected_s":3600,"firmware":"0.2.3","requested_by":"1"}
-node_maintenance	1	{"kind":"node_maintenance","node_id":"5","timestamp_ms":7,"active":true,"reason":"operator","expected_s":1800,"firmware":"0.2.3","requested_by":"-axpert"}
+node_maintenance	1	{"kind":"node_maintenance","node_id":"zone-1","timestamp_ms":1,"active":false,"reason":"upload","expected_s":28800,"firmware":"0.2.3","requested_by":"1"}
+node_maintenance	1	{"kind":"node_maintenance","node_id":"5","timestamp_ms":7,"active":true,"reason":"operator","expected_s":14400,"firmware":"0.2.3","requested_by":"-axpert"}
 node_maintenance	1	{"kind":"node_maintenance","node_id":"key","timestamp_ms":100,"active":false,"reason":"restart","expected_s":2,"firmware":"0.2.3","requested_by":"0.3.6"}
 node_maintenance	1	{"kind":"node_maintenance","node_id":"electrical-1","timestamp_ms":0,"active":true,"reason":"update","expected_s":1,"firmware":"0.2.3"}
 node_maintenance	1	{"kind":"node_maintenance","node_id":"electrical-1","timestamp_ms":0,"active":true,"reason":"update","firmware":"0.2.3","requested_by":"00"}
-node_maintenance	1	{"kind":"node_maintenance","node_id":"zone-1","timestamp_ms":1,"active":false,"reason":"upload","expected_s":3600,"firmware":"0.2.3"}
+node_maintenance	1	{"kind":"node_maintenance","node_id":"zone-1","timestamp_ms":1,"active":false,"reason":"upload","expected_s":28800,"firmware":"0.2.3"}
 node_maintenance	1	{"kind":"node_maintenance","node_id":"zone-1","timestamp_ms":1,"active":false,"reason":"upload","firmware":"0.2.3","requested_by":"0"}
 node_maintenance	1	{"kind":"node_maintenance","node_id":"electrical-1","timestamp_ms":0,"active":true,"reason":"update","firmware":"0.2.3"}
 node_maintenance	1	{"kind":"node_maintenance","node_id":"zone-1","timestamp_ms":1,"active":false,"reason":"upload","firmware":"0.2.3"}

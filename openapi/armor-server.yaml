@@ -117,6 +117,7 @@ paths:
     put:
       summary: Change those levels (a field that is left out goes back to its default; every one is range-checked)
       security: [{ operator: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PutSolarAlarmsRequest' } } } }
       responses:
         '200': { description: '{ settings, defaults }', content: { application/json: { schema: { $ref: '#/components/schemas/SolarAlarmSettings' } } } }
         '400': { description: 'A level out of its range, an unknown one, or a charge that ends below where it starts', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
@@ -413,6 +414,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/StudioLogin' } } } }
       responses:
         '201': { description: Session opened, content: { application/json: { schema: { $ref: '#/components/schemas/StudioSessionOpened' } } } }
+        '200': { description: 'The second factor is still needed: send the challenge and a code to /api/v1/studio/session/totp', content: { application/json: { schema: { $ref: '#/components/schemas/StudioSessionOpened' } } } }
+        '403': { description: 'totp_setup_required: the second factor is required from here and is not set up', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '401': { description: Wrong credentials, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
         '429': { description: Too many attempts, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
     delete:
@@ -740,6 +743,7 @@ paths:
     post:
       summary: Hand an ARMOR-NETWORK node a manual order (a sweep now, a ping, a traceroute, a wake-up, the ports or the web page of one device); the node gets it in the answer to its next message
       security: [{ operator: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PostNetworkCommandRequest' } } } }
       responses:
         '202': { description: 'The order, queued', content: { application/json: { schema: { $ref: '#/components/schemas/NetworkCommand' } } } }
         '400': { description: 'An order that does not exist, a device the node does not know, a device with no MAC to wake, a port that is not one', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
@@ -1003,6 +1007,8 @@ paths:
     get:
       summary: The book of the battery modules by serial number (an operator), kept by the server, with the history of each one; a module taken out is retired, never deleted
       security: [{ operator: [] }]
+      parameters:
+        - { name: serial, in: query, required: false, schema: { type: string }, description: 'Only the module with this serial number' }
       responses:
         '200': { description: 'The modules, newest change first', content: { application/json: { schema: { $ref: '#/components/schemas/BatteryBook' } } } }
   /api/v1/solar/battery-ops:
@@ -1438,6 +1444,8 @@ paths:
     get:
       summary: 'The local network as the nodes see it ({ nodes, totals, events, outages }): every node with its interface, the state of the internet and its devices (each with the name and notes an administrator gave it), the sums, the latest events and the outages'
       security: [{ operator: [] }]
+      parameters:
+        - { name: hidden, in: query, required: false, schema: { type: string, enum: ["1"] }, description: 'Also the devices an operator hid' }
       responses:
         '200': { description: The network, content: { application/json: { schema: { $ref: '#/components/schemas/NetworkOverview' } } } }
   /api/v1/network/history:
@@ -1649,10 +1657,11 @@ paths:
   /api/v1/panel/firmware:
     get:
       summary: >-
-        The newest version of the solar screen held by the firmware store for one board, for the account of its wall panel (or an administrator), while the options panel.firmware and the
+        The newest version of a screen program (the solar screen, or the alarm touch panel with type=hmi) held by the firmware store for one board, for the account of its wall panel (or an administrator), while the options panel.firmware and the
         store are both on. Read only; the screen checks the signature, the program, the board and the version again before it installs anything
       security: [{ operator: [] }]
       parameters:
+        - { name: type, in: query, required: false, description: 'Which screen program: solar-hmi (the default) or hmi (the alarm touch panel)', schema: { type: string, enum: [solar-hmi, hmi], default: solar-hmi } }
         - { name: board, in: query, required: true, schema: { type: string } }
         - { name: current, in: query, required: false, description: 'The version the screen runs', schema: { type: string } }
       responses:
@@ -1661,9 +1670,10 @@ paths:
         '422': { description: 'unknown_kind_or_board', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/panel/firmware/image:
     get:
-      summary: The image of one version of the solar screen held for a board, read and checked again, with X-Armor-Sha256, X-Armor-Signature and X-Armor-Version (same guard as GET /api/v1/panel/firmware)
+      summary: The image of one version of a screen program (type, as above) held for a board, read and checked again, with X-Armor-Sha256, X-Armor-Signature and X-Armor-Version (same guard as GET /api/v1/panel/firmware)
       security: [{ operator: [] }]
       parameters:
+        - { name: type, in: query, required: false, description: 'Which screen program: solar-hmi (the default) or hmi (the alarm touch panel)', schema: { type: string, enum: [solar-hmi, hmi], default: solar-hmi } }
         - { name: board, in: query, required: true, schema: { type: string } }
         - { name: version, in: query, required: true, schema: { type: string } }
       responses:
@@ -2329,6 +2339,8 @@ paths:
     get:
       summary: The programs of the machine with the version installed, the newest release on GitHub, a state for each, the operating system and the last operations (an administrator; written in the audit trail)
       security: [{ admin: [] }]
+      parameters:
+        - { name: force, in: query, required: false, schema: { type: string, enum: ["1"] }, description: 'Ask GitHub again instead of using the last answer' }
       responses:
         '200': { description: '{ components, system, running, history }', content: { application/json: { schema: { $ref: '#/components/schemas/AgentReply' } } } }
         '503': { description: The maintenance helper is not installed or not answering, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
@@ -2412,7 +2424,7 @@ paths:
     get:
       summary: How a maintenance job stands - its steps, percent and the log from a given line (an administrator; written in the audit trail)
       security: [{ admin: [] }]
-      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { name: since, in: query, required: false, schema: { type: integer, minimum: 0 }, description: 'The log from this line on' }]
       responses:
         '200': { description: The job, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }
         '404': { description: Unknown job, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
@@ -2456,7 +2468,7 @@ paths:
     get:
       summary: The output of a console command from a given offset, and whether it ended (an administrator; written in the audit trail)
       security: [{ admin: [] }]
-      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { name: since, in: query, required: false, schema: { type: integer, minimum: 0 }, description: 'The output from this offset on' }]
       responses:
         '200': { description: The job, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }
         '404': { description: Unknown job, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
@@ -3048,6 +3060,7 @@ paths:
       responses:
         '200': { description: Stored camera, content: { application/json: { schema: { $ref: '#/components/schemas/Camera' } } } }
         '400': { description: Invalid configuration, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '422': { description: A camera the server does not accept, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '401': { description: Operator required, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
         '403': { description: Not an administrator, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } }, text/plain: { schema: { $ref: '#/components/schemas/StatusText' } } } }
 
@@ -3278,6 +3291,7 @@ paths:
       summary: Event history, newest first (operator)
       description: Alert-level, node-status, camera, device, alarm and security-mode changes, and the connections of clients (Studio sessions, the Android app, the panels of nodes, the voice service) and the events of the system (nodes that appear or disappear, the broker, settings, services, updates, arming, backups). `before` is an event id; use `next_before` to page. The address and the user agent of a connection are in the answer for an administrator only; no password, token, cookie or PIN is ever recorded.
       parameters:
+        - { name: all, in: query, required: false, schema: { type: string, enum: ["1"] }, description: 'Every kind of event, also those left out by default' }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200 } }
         - { name: before, in: query, schema: { type: integer, minimum: 1 } }
         - { name: after, in: query, schema: { type: integer, minimum: 1 }, description: 'Events after this id, oldest first (for a client that polls: it misses nothing); the answer carries next_after' }
@@ -3769,14 +3783,14 @@ components:
       properties:
         username: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._@-]{2,39}$' }
         password: { type: string, minLength: 8, maxLength: 200, description: 12 characters or more when the server is reachable from the network }
-        role: { type: string, enum: [admin, operator], default: operator, description: An administrator also manages users }
+        role: { type: string, enum: [admin, operator, viewer, panel], default: operator, description: 'An administrator also manages users; viewer only reads; panel is the account of a wall screen' }
     UserChange:
       type: object
       additionalProperties: false
       properties:
         username: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._@-]{2,39}$' }
         password: { type: string, minLength: 8, maxLength: 200 }
-        role: { type: string, enum: [admin, operator] }
+        role: { type: string, enum: [admin, operator, viewer, panel] }
         panicPhraseAllowed: { type: boolean, description: 'An administrator lets this user have a silent panic phrase (or takes it away, which also deletes the phrase). Only the user sets the phrase; the administrator never sees it.' }
     AccountChange:
       type: object
@@ -4383,8 +4397,6 @@ components:
         ai.spatial: { type: boolean, default: false, description: 'The observation service judges where each radar track falls in a camera''s picture, from the places the site design gives the radars and cameras (off: a radar track anywhere in the area a camera covers counts for that camera). It is told in the context (options.spatial).' }
         ai.learn: { type: boolean, default: false, description: 'The observation service may study the pictures of the cameras while the system is disarmed and propose parts of the picture to ignore (a tree, a road). Nothing is applied until an administrator accepts a proposal. It is told in the context (options.learn).' }
         vision.timeline_days: { type: integer, minimum: 1, maximum: 3650, default: 30, description: 'How many days an entry of the timeline is kept before it is pruned.' }
-        push.photo: { type: boolean, default: false, description: 'Reserved: the server does not have this option yet and refuses it. The notification of an alarm that a camera raised carries a small photo of the event. The photo goes through the push service of Google (FCM). It cannot be on while push.photo_ack is off, and the photo is never written to a log. Turning it on lowers the security.' }
-        push.photo_ack: { type: boolean, default: false, description: 'Reserved: the server does not have this option yet and refuses it. The notice that the photo of a notification passes through FCM / Google was read.' }
         metrics.prometheus: { type: boolean, default: false, description: 'GET /metrics answers the numbers of the server in the Prometheus text form to the bearer token ARMOR_METRICS_TOKEN (off: 404)' }
         heartbeat.enabled: { type: boolean, default: false, description: 'The server asks the address ARMOR_HEARTBEAT_URL every ARMOR_HEARTBEAT_INTERVAL_S seconds, so a service outside the house can tell the owner when the pings stop' }
         ingest.recording: { type: boolean, default: false, description: 'The server writes a copy of what the nodes send (and why a message was refused) to a JSON-lines file in its data directory that ARMOR-SIMULATOR plays with --replay; fields named like a secret are left out and the file is limited and rotated (off, the default: nothing is written)' }
@@ -6478,7 +6490,7 @@ components:
     PanelBatteryOperation:
       type: object
       required: [id, node, port, op, stage]
-      properties: { id: { type: string }, node: { type: string }, port: { type: integer }, op: { type: string, enum: [clear_stats] }, stage: { type: string, enum: [arming, armed, starting, running, done, rejected, expired, lost, withdrawn] }, risk: { type: string, enum: [low, medium, high, irreversible] }, summary: { type: string }, battery: { type: object, additionalProperties: true }, refusal: { type: string }, outcome: { type: string }, code: { type: string }, armed_until: { type: string } }
+      properties: { id: { type: string }, node: { type: string }, port: { type: integer }, op: { type: string, enum: [clear_stats, fault_clear] }, stage: { type: string, enum: [arming, armed, starting, running, done, rejected, expired, lost, withdrawn] }, risk: { type: string, enum: [low, medium, high, irreversible] }, summary: { type: string }, battery: { type: object, additionalProperties: true }, refusal: { type: string }, outcome: { type: string }, code: { type: string }, armed_until: { type: string } }
     PanelSummary:
       type: object
       required: [mode, revision, time_ms, nodes, energy, alarms]
@@ -7626,13 +7638,26 @@ components:
     PostAdminMqttRelaysKindRequest: { type: object, required: [state, confirm, confirm_text], properties: { node: { type: string, description: The solar node (battery-write only) }, state: { type: string, enum: ['on', 'off'] }, confirm: { type: boolean, description: 'Must be true: the first confirmation' }, confirm_text: { type: string, description: 'The second confirmation: the node id for battery-write, alarm-state-relay for the other, typed again' } } }
     PostAdminFirewallFieldHttpRequest: { type: object, required: [state, confirm, confirm_text], properties: { state: { type: string, enum: ['on', 'off'] }, confirm: { type: boolean, description: Must be true }, confirm_text: { type: string, description: 'The word field-http typed again' } } }
     MaintenanceStagingChange: { type: object, required: [enabled], additionalProperties: false, properties: { enabled: { type: boolean } } }
-    PostAdminMqttAccountsRequest: { type: object, required: [role, name], properties: { role: { type: string, enum: [node, solar-node, electrical-node, network-node, consumer, device, bridge] }, name: { type: string } } }
+    PostAdminMqttAccountsRequest: { type: object, required: [role, name], properties: { role: { type: string, enum: [node, hmi-node, solar-node, electrical-node, network-node, alarm-node, consumer, device, bridge] }, name: { type: string } } }
     PostAdminNodesProvisionRequest: { type: object, required: [node_id, address, broker_host], properties: { node_id: { type: string }, address: { type: string }, panel_user: { type: string }, panel_password: { type: string }, broker_host: { type: string }, broker_port: { type: integer } } }
     PostAdminNodesSettingsRequest: { type: object, required: [node_id, address, panel_user, panel_password], properties: { node_id: { type: string }, address: { type: string }, panel_user: { type: string }, panel_password: { type: string }, login_limit_per_minute: { type: integer, minimum: 0, maximum: 120, description: 'Wrong passwords per minute the node lets through before it locks sign-in (0 for no limit); left out, the node is only read' } } }
-    PostAdminInstallationRequest: { type: object, required: [bundle], properties: { bundle: { type: object }, dry_run: { type: boolean, description: 'true: answer what the import would do and change nothing' }, parts: { type: array, items: { type: string, enum: [cameras, site, electrical, network, rules, automations, devices, solar_devices, energy_alarms, users] } } } }
+    PutSolarAlarmsRequest:
+      type: object
+      additionalProperties: { type: number }
+      description: The levels to change, by name (those of EnergyAlarmSettings); one left out goes back to its default
+    PostNetworkCommandRequest:
+      type: object
+      required: [type]
+      properties:
+        type: { type: string, enum: [scan_now, ping, traceroute, wake, ports, http, inspect] }
+        node_id: { type: string, description: The network node; the first one when left out }
+        device_id: { type: string }
+        port: { type: integer, minimum: 1, maximum: 65535 }
+        login: { type: boolean, description: 'inspect: use the login kept for that device' }
+    PostAdminInstallationRequest: { type: object, required: [bundle], properties: { bundle: { type: object }, dry_run: { type: boolean, description: 'true: answer what the import would do and change nothing' }, parts: { type: array, items: { type: string, enum: [cameras, site, electrical, network, alarm_design, solar_design, rules, automations, devices, solar_devices, energy_alarms, users] } } } }
     PostAdminFirmwareProbeRequest: { type: object, required: [addresses], properties: { addresses: { type: array, items: { type: string } } } }
     PostAdminFirmwareJobsRequest: { type: object, required: [kind, source, targets, panel_user, panel_password], properties: { kind: { type: string, enum: [radar, solar, electrical, alarm, hmi] }, source: { type: string, enum: [github, upload, store] }, upload_id: { type: string }, store_id: { type: string, description: 'With source store: the id of a version held in the store of firmware packages (type:board:version), an older one too to go back; an older one than the node runs also needs allow_downgrade' }, allow_downgrade: { type: boolean }, targets: { type: array, items: { type: object, required: [address], properties: { address: { type: string }, node_id: { type: string } } } }, panel_user: { type: string }, panel_password: { type: string } } }
-    PostAdminNotificationsTestRequest: { type: object, properties: { channel: { type: string, enum: [webhook, mqtt, telegram, homeassistant] } } }
+    PostAdminNotificationsTestRequest: { type: object, properties: { channel: { type: string, enum: [webhook, mqtt, telegram, homeassistant, ntfy] } } }
     PostAdminUpdatesRequest: { type: object, properties: { components: { type: array, items: { type: string } }, force: { type: boolean } } }
     AutoUpdatesSettings: { type: object, required: [enabled, reboot, window_start, window_end], properties: { enabled: { type: boolean }, reboot: { type: string, enum: [never, disarmed] }, window_start: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }, window_end: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' } } }
     AutoUpdatesChange: { type: object, additionalProperties: false, properties: { enabled: { type: boolean }, reboot: { type: string, enum: [never, disarmed] }, window_start: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }, window_end: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' } } }

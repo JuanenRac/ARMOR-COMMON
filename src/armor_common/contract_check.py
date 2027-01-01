@@ -35,6 +35,8 @@ def check_vector_file(path: Path) -> tuple[int, list[str]]:
         vectors = document["vectors"]
     except (OSError, ValueError, KeyError, TypeError) as error:
         return 0, [f"{path}: not a vector file ({error})"]
+    if not isinstance(vectors, list) or not vectors:
+        return 0, [f"{path}: no vectors to check"]
     problems: list[str] = []
     for index, vector in enumerate(vectors):
         name = vector.get("name", f"#{index}") if isinstance(vector, dict) else f"#{index}"

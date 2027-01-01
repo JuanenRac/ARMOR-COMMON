@@ -2412,8 +2412,8 @@ export type NewUser = {
   username: string;
   /** 12 characters or more when the server is reachable from the network */
   password: string;
-  /** An administrator also manages users */
-  role?: "admin" | "operator";
+  /** An administrator also manages users; viewer only reads; panel is the account of a wall screen */
+  role?: "admin" | "operator" | "viewer" | "panel";
 };
 
 export type NodeControlAllRequest = {
@@ -2755,7 +2755,7 @@ export type PanelBatteryOperation = {
   id: string;
   node: string;
   port: number;
-  op: "clear_stats";
+  op: "clear_stats" | "fault_clear";
   stage: "arming" | "armed" | "starting" | "running" | "done" | "rejected" | "expired" | "lost" | "withdrawn";
   risk?: "low" | "medium" | "high" | "irreversible";
   summary?: string;
@@ -3073,7 +3073,7 @@ export type PostAdminInstallationRequest = {
   };
   /** true: answer what the import would do and change nothing */
   dry_run?: boolean;
-  parts?: ("cameras" | "site" | "electrical" | "network" | "rules" | "automations" | "devices" | "solar_devices" | "energy_alarms" | "users")[];
+  parts?: ("cameras" | "site" | "electrical" | "network" | "alarm_design" | "solar_design" | "rules" | "automations" | "devices" | "solar_devices" | "energy_alarms" | "users")[];
 };
 
 export type PostAdminLanCaRequest = {
@@ -3102,7 +3102,7 @@ export type PostAdminMachineUpdatePreviewRequest = {
 };
 
 export type PostAdminMqttAccountsRequest = {
-  role: "node" | "solar-node" | "electrical-node" | "network-node" | "consumer" | "device" | "bridge";
+  role: "node" | "hmi-node" | "solar-node" | "electrical-node" | "network-node" | "alarm-node" | "consumer" | "device" | "bridge";
   name: string;
 };
 
@@ -3139,7 +3139,7 @@ export type PostAdminNodesSettingsRequest = {
 };
 
 export type PostAdminNotificationsTestRequest = {
-  channel?: "webhook" | "mqtt" | "telegram" | "homeassistant";
+  channel?: "webhook" | "mqtt" | "telegram" | "homeassistant" | "ntfy";
 };
 
 export type PostAdminRemoteDdnsSetupRequest = {
@@ -3312,6 +3312,16 @@ export type PostModeRequest = {
   pin?: string;
   /** Arm a mode that defends nothing (no zones or sensors assigned) anyway; without it the change is refused with 409 no_zones_assigned */
   confirm_unassigned?: boolean;
+};
+
+export type PostNetworkCommandRequest = {
+  type: "scan_now" | "ping" | "traceroute" | "wake" | "ports" | "http" | "inspect";
+  /** The network node; the first one when left out */
+  node_id?: string;
+  device_id?: string;
+  port?: number;
+  /** inspect: use the login kept for that device */
+  login?: boolean;
 };
 
 export type PostPushRegisterRequest = {
@@ -3562,6 +3572,11 @@ export type PutSiteRequest = {
   };
 };
 
+/** The levels to change, by name (those of EnergyAlarmSettings); one left out goes back to its default */
+export type PutSolarAlarmsRequest = {
+  [key: string]: number;
+};
+
 export type PutSolarDesignRequest = {
   revision: number;
   solar_design: {
@@ -3794,10 +3809,6 @@ export type SecuritySettings = {
   "ai.learn"?: boolean;
   /** How many days an entry of the timeline is kept before it is pruned. */
   "vision.timeline_days"?: number;
-  /** Reserved: the server does not have this option yet and refuses it. The notification of an alarm that a camera raised carries a small photo of the event. The photo goes through the push service of Google (FCM). It cannot be on while push.photo_ack is off, and the photo is never written to a log. Turning it on lowers the security. */
-  "push.photo"?: boolean;
-  /** Reserved: the server does not have this option yet and refuses it. The notice that the photo of a notification passes through FCM / Google was read. */
-  "push.photo_ack"?: boolean;
   /** GET /metrics answers the numbers of the server in the Prometheus text form to the bearer token ARMOR_METRICS_TOKEN (off: 404) */
   "metrics.prometheus"?: boolean;
   /** The server asks the address ARMOR_HEARTBEAT_URL every ARMOR_HEARTBEAT_INTERVAL_S seconds, so a service outside the house can tell the owner when the pings stop */
@@ -4666,7 +4677,7 @@ export type UpdateBundleState = {
 export type UserChange = {
   username?: string;
   password?: string;
-  role?: "admin" | "operator";
+  role?: "admin" | "operator" | "viewer" | "panel";
   /** An administrator lets this user have a silent panic phrase (or takes it away, which also deletes the phrase). Only the user sets the phrase; the administrator never sees it. */
   panicPhraseAllowed?: boolean;
 };

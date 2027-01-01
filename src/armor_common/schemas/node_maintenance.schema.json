@@ -12,7 +12,7 @@
     "timestamp_ms": {"type": "integer", "minimum": 0},
     "active": {"type": "boolean", "description": "true: the node is about to be quiet; false: it is back (or the window ended)."},
     "reason": {"type": "string", "enum": ["restart", "pause", "standby", "update", "upload", "operator"]},
-    "expected_s": {"type": "integer", "minimum": 1, "maximum": 3600, "description": "How long the node expects to be quiet. Only with active true."},
+    "expected_s": {"type": "integer", "minimum": 1, "maximum": 28800, "description": "How long the node expects to be quiet. Only with active true."},
     "firmware": {"type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+([.][0-9]+)?$"},
     "requested_by": {"type": "string", "pattern": "^[A-Za-z0-9._@ -]{1,64}$"}
   }

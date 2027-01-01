@@ -1,6 +1,6 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
-"""The review timeline of the vision service and the photo in the notification, as the server contract describes them (additive, both off by default)."""
+"""The review timeline of the vision service, as the server contract describes it (additive, off by default)."""
 from __future__ import annotations
 
 import unittest
@@ -37,11 +37,10 @@ class VisionTimelineContract(unittest.TestCase):
     def test_the_new_options_start_off_and_the_retention_is_thirty_days(self) -> None:
         props = self.settings()
         self.assertIs(props["vision.timeline"]["default"], False)
-        self.assertIs(props["push.photo"]["default"], False)
-        self.assertIs(props["push.photo_ack"]["default"], False)
+        self.assertNotIn("push.photo", props)
+        self.assertNotIn("push.photo_ack", props)
         self.assertEqual(props["vision.timeline_days"]["default"], 30)
         self.assertEqual((props["vision.timeline_days"]["minimum"], props["vision.timeline_days"]["maximum"]), (1, 3650))
-        self.assertIn("Google", props["push.photo"]["description"])
 
     def test_who_may_read_and_who_may_delete(self) -> None:
         paths = self.spec["paths"]

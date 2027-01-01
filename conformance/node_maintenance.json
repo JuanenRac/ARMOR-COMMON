@@ -221,7 +221,7 @@
    }
   },
   {
-   "name": "an expected time over an hour",
+   "name": "an expected time over eight hours",
    "valid": false,
    "payload": {
     "kind": "node_maintenance",
@@ -229,7 +229,21 @@
     "timestamp_ms": 9500,
     "active": true,
     "reason": "restart",
-    "expected_s": 3601,
+    "expected_s": 28801,
+    "firmware": "0.7.7",
+    "requested_by": "ana"
+   }
+  },
+  {
+   "name": "a window of eight hours",
+   "valid": true,
+   "payload": {
+    "kind": "node_maintenance",
+    "node_id": "radar-1",
+    "timestamp_ms": 9500,
+    "active": true,
+    "reason": "operator",
+    "expected_s": 28800,
     "firmware": "0.7.7",
     "requested_by": "ana"
    }
