@@ -1,6 +1,6 @@
 # Readers and writers of the messages
 
-The JSON Schemas in `src/armor_common/schemas/` are the single source of truth for every message. Four generated files read and write the messages from them, and none is edited by hand.
+The JSON Schemas in `src/armor_common/schemas/` are the single source of truth for every message. The generated files below read and write the messages from them, and none is edited by hand.
 
 | File | Made by | What it holds |
 |---|---|---|
