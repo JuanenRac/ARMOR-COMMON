@@ -436,6 +436,19 @@ export type ArmorEvent = {
   [key: string]: unknown;
 };
 
+export type AuditChainCheck = {
+  /** ARMOR_AUDIT_CHAIN is not 0 */
+  enabled: boolean;
+  ok: boolean;
+  checked: number;
+  /** Lines that cannot be read (a power cut in the middle of them) */
+  torn: number;
+  broken?: {
+    file: string;
+    line: number;
+  };
+};
+
 export type AuditEntries = {
   entries: {
     at: string;
@@ -561,6 +574,44 @@ export type BackupInfo = {
   at: string;
 };
 
+export type BackupRestoreAccepted = {
+  pending: boolean;
+  file: string;
+  files: number;
+  restart_required: boolean;
+};
+
+export type BackupRestoreCancelled = {
+  pending: boolean;
+  cancelled: boolean;
+};
+
+export type BackupRestoreRequest = {
+  /** The name of the backup, as the list gives it */
+  name: string;
+  /** Only when the backup was made with another passphrase than the one set now; never kept */
+  passphrase?: string;
+  confirm: "RESTORE";
+};
+
+export type BackupRestoreState = {
+  /** ARMOR_BACKUP_RESTORE=1 */
+  enabled: boolean;
+  pending: {
+    file: string;
+    at: string;
+    by: string;
+  } | null;
+  last: {
+    ok: boolean;
+    at: string;
+    file: string;
+    files?: number;
+    copied_to?: string;
+    error?: string;
+  } | null;
+};
+
 export type BackupResult = {
   ok: boolean;
   at: string;
@@ -603,6 +654,7 @@ export type BackupState = {
   last: BackupResult | null;
   last_verify: BackupResult | null;
   backups: BackupInfo[];
+  restore?: BackupRestoreState;
 };
 
 export type BackupVerifyRequest = {
@@ -1938,6 +1990,10 @@ export type FirmwareUpload = {
 export type HealthzStatus = {
   ok: true;
   service: "armor-server";
+  /** Only for a signed-in caller */
+  data_writable?: boolean;
+  /** Only for a signed-in caller, with a broker configured */
+  broker_connected?: boolean;
 };
 
 /** The JSON form of the heat map (the schema heatmap of ARMOR-COMMON): a count per cell of a grid over the scene, positions only; contains_images is always false */

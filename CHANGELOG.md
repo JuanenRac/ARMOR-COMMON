@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- The HTTP contract describes the check of the audit trail (`GET /api/v1/audit/verify`), the request to restore a backup (`/api/v1/admin/backup/restore`) and the degraded answer of `/healthz`.
 - **The HTTP contract says which screen program is asked for:** `GET /api/v1/panel/firmware` and `/image` take `type` (`solar-hmi`, the default, or `hmi` for the alarm touch panel).
 - The HTTP contract has the roles `viewer` and `panel`, the `ntfy` test notice, the alarm and solar designs of an installation file, the `hmi-node` and `alarm-node` broker accounts, the `fault_clear` screen operation, the missing request bodies and query parameters, and the answer that asks for the second sign-in factor.
 - The network message may say that the look for a second DHCP server could not be made (`dhcp_check`).

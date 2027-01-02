@@ -14,9 +14,10 @@ paths:
   /healthz:
     get:
       security: []
-      summary: Liveness, no credentials
+      summary: Liveness, no credentials; a signed-in caller is also told whether the data folder takes a write and whether the broker is connected
       responses:
         '200': { description: Service ready, content: { application/json: { schema: { $ref: '#/components/schemas/HealthzStatus' } } } }
+        '503': { description: 'The data folder does not take a write; the body also says ok false and status degraded', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/status:
     get:
       security: [{ operator: [] }]
@@ -1833,6 +1834,13 @@ paths:
       responses:
         '200': { description: '{ entries }', content: { application/json: { schema: { $ref: '#/components/schemas/AuditEntries' } } } }
         '403': { description: Not an administrator, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/audit/verify:
+    get:
+      summary: Whether a line of the audit trail was changed or taken out since it was written (an administrator); it says where, never what
+      security: [{ admin: [] }]
+      responses:
+        '200': { description: '{ enabled, ok, checked, torn, broken? }', content: { application/json: { schema: { $ref: '#/components/schemas/AuditChainCheck' } } } }
+        '403': { description: Not an administrator, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/admin/status:
     get:
       summary: Whether the admin agent (the privileged helper of ARMOR-DEVOPS) is installed and answering (an administrator)
@@ -1955,6 +1963,21 @@ paths:
         '403': { description: 'The option admin.backup is off (backup_disabled)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '404': { description: 'There is no such backup (no_backup)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
         '422': { description: 'Not the name of a backup, the key is not the one that made it or it was changed (wrong_key), or it is damaged (corrupt)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+  /api/v1/admin/backup/restore:
+    post:
+      summary: 'Ask for a backup to be restored when the server starts again (an administrator, a new proof of identity from outside the house, confirm RESTORE); off unless ARMOR_BACKUP_RESTORE=1 and the option admin.backup is on'
+      security: [{ admin: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/BackupRestoreRequest' } } } }
+      responses:
+        '202': { description: 'The request is kept; it is carried out at the next start', content: { application/json: { schema: { $ref: '#/components/schemas/BackupRestoreAccepted' } } } }
+        '403': { description: 'Restoring from here is not turned on (backup_restore_disabled)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '404': { description: 'There is no such backup (no_backup)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+        '422': { description: 'confirm is missing (confirmation_required), a value is not text, the key did not make that backup (wrong_key) or it is damaged (corrupt)', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
+    delete:
+      summary: Take the request back before the server starts again (an administrator)
+      security: [{ admin: [] }]
+      responses:
+        '200': { description: '{ pending, cancelled }', content: { application/json: { schema: { $ref: '#/components/schemas/BackupRestoreCancelled' } } } }
   /api/v1/admin/lan-ca:
     get:
       summary: The state of the local authority of the LAN and of its certificate (days left, fingerprints, and which are within renew_days of their end); only while the setting network.lan_ca is on (an administrator)
@@ -4049,6 +4072,44 @@ components:
         last: { oneOf: [{ $ref: '#/components/schemas/BackupResult' }, { type: 'null' }] }
         last_verify: { oneOf: [{ $ref: '#/components/schemas/BackupResult' }, { type: 'null' }] }
         backups: { type: array, items: { $ref: '#/components/schemas/BackupInfo' } }
+        restore: { $ref: '#/components/schemas/BackupRestoreState' }
+    BackupRestoreState:
+      type: object
+      required: [enabled, pending, last]
+      properties:
+        enabled: { type: boolean, description: 'ARMOR_BACKUP_RESTORE=1' }
+        pending: { oneOf: [{ type: object, required: [file, at, by], properties: { file: { type: string }, at: { type: string, format: date-time }, by: { type: string } } }, { type: 'null' }] }
+        last: { oneOf: [{ type: object, required: [ok, at, file], properties: { ok: { type: boolean }, at: { type: string, format: date-time }, file: { type: string }, files: { type: integer }, copied_to: { type: string }, error: { type: string } } }, { type: 'null' }] }
+    BackupRestoreRequest:
+      type: object
+      required: [name, confirm]
+      properties:
+        name: { type: string, description: 'The name of the backup, as the list gives it' }
+        passphrase: { type: string, description: 'Only when the backup was made with another passphrase than the one set now; never kept' }
+        confirm: { type: string, enum: [RESTORE] }
+    BackupRestoreAccepted:
+      type: object
+      required: [pending, file, files, restart_required]
+      properties:
+        pending: { type: boolean }
+        file: { type: string }
+        files: { type: integer }
+        restart_required: { type: boolean }
+    BackupRestoreCancelled:
+      type: object
+      required: [pending, cancelled]
+      properties:
+        pending: { type: boolean }
+        cancelled: { type: boolean }
+    AuditChainCheck:
+      type: object
+      required: [enabled, ok, checked, torn]
+      properties:
+        enabled: { type: boolean, description: 'ARMOR_AUDIT_CHAIN is not 0' }
+        ok: { type: boolean }
+        checked: { type: integer }
+        torn: { type: integer, description: 'Lines that cannot be read (a power cut in the middle of them)' }
+        broken: { type: object, required: [file, line], properties: { file: { type: string }, line: { type: integer } } }
     ApiError:
       type: object
       examples: [{"error": "operator authorization is required"}]
@@ -4184,6 +4245,8 @@ components:
       properties:
         ok: { type: boolean, enum: [true] }
         service: { type: string, enum: [armor-server] }
+        data_writable: { type: boolean, description: 'Only for a signed-in caller' }
+        broker_connected: { type: boolean, description: 'Only for a signed-in caller, with a broker configured' }
     ServerInfo:
       type: object
       examples: [{"service": "armor-server", "version": "0.6.4", "uptime_s": 3600}]
