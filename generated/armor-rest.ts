@@ -1988,10 +1988,8 @@ export type FirmwareUpload = {
 };
 
 export type HealthzStatus = {
-  ok: boolean;
+  ok: true;
   service: "armor-server";
-  /** Only when ok is false */
-  status?: "degraded";
   /** Only for a signed-in caller */
   data_writable?: boolean;
   /** Only for a signed-in caller, with a broker configured */

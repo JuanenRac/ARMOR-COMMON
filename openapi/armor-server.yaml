@@ -17,7 +17,7 @@ paths:
       summary: Liveness, no credentials; a signed-in caller is also told whether the data folder takes a write and whether the broker is connected
       responses:
         '200': { description: Service ready, content: { application/json: { schema: { $ref: '#/components/schemas/HealthzStatus' } } } }
-        '503': { description: 'The data folder does not take a write (status degraded)', content: { application/json: { schema: { $ref: '#/components/schemas/HealthzStatus' } } } }
+        '503': { description: 'The data folder does not take a write; the body also says ok false and status degraded', content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }
   /api/v1/status:
     get:
       security: [{ operator: [] }]
@@ -4243,9 +4243,8 @@ components:
       examples: [{"ok": true, "service": "armor-server"}]
       required: [ok, service]
       properties:
-        ok: { type: boolean }
+        ok: { type: boolean, enum: [true] }
         service: { type: string, enum: [armor-server] }
-        status: { type: string, enum: [degraded], description: 'Only when ok is false' }
         data_writable: { type: boolean, description: 'Only for a signed-in caller' }
         broker_connected: { type: boolean, description: 'Only for a signed-in caller, with a broker configured' }
     ServerInfo:
