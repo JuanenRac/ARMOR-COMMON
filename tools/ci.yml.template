@@ -102,11 +102,15 @@ jobs:
           fi
 
       - name: Fetch the node repositories, to compare the firmware they share
-        if: ${{ github.event.repository.name == 'ARMOR-COMMON' }}
+        if: ${{ github.event.repository.name == 'ARMOR-COMMON' || github.event.repository.name == 'ARMOR-NODE-SOLAR-HMI' }}
         run: |
+          # the solar screen holds copies of the readers of the solar node: it needs that one only
+          repositories="ARMOR-NODE-ALARM ARMOR-NODE-ELECTRICAL ARMOR-NODE-HMI ARMOR-NODE-RADAR ARMOR-NODE-SOLAR"
+          if [ "${GITHUB_REPOSITORY##*/}" = "ARMOR-NODE-SOLAR-HMI" ]; then repositories="ARMOR-NODE-SOLAR"; fi
           # a clone that fails on the network is tried again, three times in all
           retry() { attempt=1; until "$@"; do if [ "$attempt" -ge 3 ]; then return 1; fi; attempt=$((attempt + 1)); echo "::warning::$1 $2 failed, attempt $attempt of 3 in $((attempt * 10)) s"; sleep $((attempt * 10)); done; }
           for repository in ARMOR-NODE-ALARM ARMOR-NODE-ELECTRICAL ARMOR-NODE-HMI ARMOR-NODE-RADAR ARMOR-NODE-SOLAR; do
+            case " $repositories " in *" $repository "*) ;; *) continue ;; esac
             retry git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/${repository}.git" "../${repository}"
           done
 
