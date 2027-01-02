@@ -109,7 +109,8 @@ jobs:
           if [ "${GITHUB_REPOSITORY##*/}" = "ARMOR-NODE-SOLAR-HMI" ]; then repositories="ARMOR-NODE-SOLAR"; fi
           # a clone that fails on the network is tried again, three times in all
           retry() { attempt=1; until "$@"; do if [ "$attempt" -ge 3 ]; then return 1; fi; attempt=$((attempt + 1)); echo "::warning::$1 $2 failed, attempt $attempt of 3 in $((attempt * 10)) s"; sleep $((attempt * 10)); done; }
-          for repository in $repositories; do
+          for repository in ARMOR-NODE-ALARM ARMOR-NODE-ELECTRICAL ARMOR-NODE-HMI ARMOR-NODE-RADAR ARMOR-NODE-SOLAR; do
+            case " $repositories " in *" $repository "*) ;; *) continue ;; esac
             retry git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/${repository}.git" "../${repository}"
           done
 
