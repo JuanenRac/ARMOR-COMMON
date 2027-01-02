@@ -34,7 +34,7 @@ The mutants that survived the first run were the texts of the refusals (the read
 
 ## Simulation benches (software against a simulated installation)
 
-Every part of the system that depends on equipment has a bench that plays that equipment from software, with faults injected, and a workflow that runs it without any hardware. A green bench says the software copes with the simulated equipment; it says nothing about the real one, so the manifests say `evidence: simulator` for these repositories and never `bench` or `field` until the code has run on a board.
+Every part of the system that depends on equipment has a bench that plays that equipment from software, with faults injected, and a workflow that runs it without any hardware. A green bench says the software copes with the simulated equipment; it says nothing about the real one, so a repository whose only evidence is such a bench says `evidence: simulator` in its manifest; `bench` or `field` is written only for code that has run on a board.
 
 | Repository | Simulated equipment | Where it runs |
 | --- | --- | --- |

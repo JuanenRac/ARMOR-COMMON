@@ -107,6 +107,23 @@ def write_like(path: Path, text: str) -> None:
     path.write_bytes((text.replace("\n", "\r\n") if crlf else text).encode("utf-8"))
 
 
+def write_all(changes: list[tuple[Path, str, str]]) -> None:
+    """Every file is first written whole beside its place, and only then moved there: a full disk or a file that cannot be written leaves every node as it was."""
+    staged: list[tuple[Path, Path]] = []
+    try:
+        for path, text, _ in changes:
+            temporary = path.with_name(path.name + ".sync-tmp")
+            crlf = path.exists() and b"\r\n" in path.read_bytes()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            staged.append((temporary, path))
+            temporary.write_bytes((text.replace("\n", "\r\n") if crlf else text).encode("utf-8"))
+        for temporary, path in staged:
+            temporary.replace(path)
+    finally:
+        for temporary, _ in staged:
+            temporary.unlink(missing_ok=True)
+
+
 def load_manifest() -> dict:
     return json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {"files": {}}
 
@@ -343,17 +360,47 @@ def do_check(root: Path) -> int:
     return 0
 
 
-def do_sync(root: Path) -> int:
-    written = 0
+def sync_refusals(root: Path, force: bool) -> list[str]:
+    """Why nothing may be written: a project that is not there, or (without `force`) a copy that somebody edited since the node was given it."""
+    manifest = load_manifest()["files"]
+    projects = sorted({project for entry in manifest.values() for project in entry["targets"]})
+    missing = [f"{project}: the project is not under {root}" for project in projects if not (root / project).is_dir()]
+    if missing or force:
+        return missing
+    edited = []
+    for candidate, entry in manifest.items():
+        base = read_text(BASE_DIR / candidate).replace("\r\n", "\n")
+        for project, relative in entry["targets"].items():
+            lock = read_lock(root, project)
+            given = (lock or {}).get("files")
+            path = root / project / relative
+            if not isinstance(given, dict) or relative not in given or not path.is_file():
+                continue
+            current = read_text(path).replace("\r\n", "\n")
+            if current != from_base(base, project) and text_hash(current) != given[relative]:
+                edited.append(f"{project}: {relative} was edited since the last sync (take the change into the base, or run `sync --force` to write over it)")
+    return edited
+
+
+def do_sync(root: Path, force: bool = False) -> int:
+    refusals = sync_refusals(root, force)
+    if refusals:
+        for line in refusals:
+            print(line)
+        print("FIRMWARE_BASE=FAIL nothing was written")
+        return 1
+    changes: list[tuple[Path, str, str]] = []
     for candidate, entry in load_manifest()["files"].items():
         base = read_text(BASE_DIR / candidate).replace("\r\n", "\n")   # the base is LF whatever the editor did
         for project, relative in entry["targets"].items():
             path = root / project / relative
             wanted = from_base(base, project)
             if not path.is_file() or read_text(path).replace("\r\n", "\n") != wanted:
-                write_like(path, wanted)
-                written += 1
-                print(f"written: {project}/{relative}")
+                changes.append((path, wanted, f"{project}/{relative}"))
+    write_all(changes)
+    for _, _, label in changes:
+        print(f"written: {label}")
+    written = len(changes)
     version = base_version()
     manifest = load_manifest()["files"]
     for project in sorted({project for entry in manifest.values() for project in entry["targets"]}):   # every node says which version of the base it holds now, and which copies it was given
@@ -382,8 +429,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["check", "sync", "import", "reviewed", "status"])
     parser.add_argument("--root", type=Path, default=ROOT, help="the folder that holds the ARMOR repositories (default: the parent of ARMOR-COMMON)")
+    parser.add_argument("--force", action="store_true", help="sync: write over a copy that was edited in a node since the last sync")
     args = parser.parse_args(argv)
-    return {"check": lambda: do_check(args.root), "sync": lambda: do_sync(args.root), "import": lambda: do_import(args.root), "reviewed": lambda: do_reviewed(args.root), "status": do_status}[args.command]()
+    return {"check": lambda: do_check(args.root), "sync": lambda: do_sync(args.root, args.force), "import": lambda: do_import(args.root), "reviewed": lambda: do_reviewed(args.root), "status": do_status}[args.command]()
 
 
 if __name__ == "__main__":

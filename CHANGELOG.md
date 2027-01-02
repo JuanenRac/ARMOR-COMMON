@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Shared firmware: a diagnostic package that could not carry every setting says how many were left out (`omitted_entries`).
+- `sync_firmware_base.py sync` writes all the copies or none, and refuses to write over a copy that was edited in a node since the last one (`--force` to do it anyway).
 - The HTTP contract describes the check of the audit trail (`GET /api/v1/audit/verify`), the request to restore a backup (`/api/v1/admin/backup/restore`) and the degraded answer of `/healthz`.
 - **The HTTP contract says which screen program is asked for:** `GET /api/v1/panel/firmware` and `/image` take `type` (`solar-hmi`, the default, or `hmi` for the alarm touch panel).
 - The HTTP contract has the roles `viewer` and `panel`, the `ntfy` test notice, the alarm and solar designs of an installation file, the `hmi-node` and `alarm-node` broker accounts, the `fault_clear` screen operation, the missing request bodies and query parameters, and the answer that asks for the second sign-in factor.
@@ -16,6 +18,10 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- Shared firmware: a password or user name that is an ordinary word no longer rewrites the names of the fields in the diagnostic package.
+- Shared firmware: a battery model whose chip changes with the board revision names no chip while the serial number that holds the revision is unread.
+- The checks of the node projects no longer pass without looking: a task whose name is put together at start-up, a large buffer named by a constant or written as `std::array`, the release file of four of the nodes, the build folder of a local image, and a broker check with no message.
+- Documentation: the size of the core dump partition, which nodes share the broker link, the generated readers, what a simulation bench lets a manifest say, and the name of the firmware store setting.
 - Preparing a firmware release writes the signed files only when every board passed, so a failure leaves no half-signed folder.
 - Shared firmware: a retained order found on the broker is ignored instead of being carried out again at every connection.
 - Shared firmware: a signed order that has been pushed out of the memory of nonces is no longer taken again while the node runs.
