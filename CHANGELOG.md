@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- The shared CI fetches the solar node for the solar screen too, so that the readers they share are compared in its run.
 - Shared firmware: a diagnostic package that could not carry every setting says how many were left out (`omitted_entries`).
 - `sync_firmware_base.py sync` writes all the copies or none, and refuses to write over a copy that was edited in a node since the last one (`--force` to do it anyway).
 - The HTTP contract describes the check of the audit trail (`GET /api/v1/audit/verify`), the request to restore a backup (`/api/v1/admin/backup/restore`) and the degraded answer of `/healthz`.
