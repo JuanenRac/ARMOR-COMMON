@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-### Added
+## [0.8.3.3] - Shared firmware, checks and HTTP contract
 
 - The shared CI fetches the solar node for the solar screen too, so that the readers they share are compared in its run.
 - Shared firmware: a diagnostic package that could not carry every setting says how many were left out (`omitted_entries`).
@@ -16,9 +16,6 @@ All notable changes to this project are documented here.
 - A node may announce a maintenance window of up to eight hours, as long as the order allows.
 - The readers of the battery settings and service topics and the slot sticker refuse a node id that is not one; the installed Python package carries all its tables; a vector file with no vectors fails the check; the README check no longer hangs when git does; the Windows launcher opened with no arguments finds its project.
 - The unused photo-in-notification settings (`push.photo`, `push.photo_ack`) are taken out of the HTTP contract.
-
-### Fixed
-
 - Shared firmware: a password or user name that is an ordinary word no longer rewrites the names of the fields in the diagnostic package.
 - Shared firmware: a battery model whose chip changes with the board revision names no chip while the serial number that holds the revision is unread.
 - The checks of the node projects no longer pass without looking: a task whose name is put together at start-up, a large buffer named by a constant or written as `std::array`, the release file of four of the nodes, the build folder of a local image, and a broker check with no message.
@@ -38,9 +35,6 @@ All notable changes to this project are documented here.
 - The Ed25519 generator writes the check of `S` that the firmware has, so regenerating no longer takes it out.
 - The workflow checks catch more ways of using an action or a secret, and say `NOT_REVIEWED` instead of passing when they have nothing to compare with; the long workflows have a time limit.
 - The HTTP contract states the roles and the security settings the server really has.
-
-### Changed
-
 - Tests that could not fail now can: a battery value is refused by its own name, each language of an alarm code differs from English, and an MQTT address is checked part by part.
 - The shared relay code of the alarm and electrical nodes can ask for signed orders from the broker and waits a dead time before closing the other relay of an interlocked pair.
 - A new `bridge` identity of the broker reaches only the topics under its own name, not every device of the house; ARMOR-DEVOPS gives it a declared list of devices.
