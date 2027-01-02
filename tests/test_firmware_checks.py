@@ -75,6 +75,11 @@ class SdkconfigAndBrokerTests(unittest.TestCase):
             self.assertEqual(mosquitto.run([]), 1)
         self.assertIn("MOSQUITTO=FAILED", errors.getvalue())
 
+    def test_the_wall_panel_has_no_samples_and_still_meets_the_broker(self) -> None:
+        with mock.patch.object(mosquitto, "project_name", return_value="ARMOR-NODE-HMI"), mock.patch.object(mosquitto, "start_broker", side_effect=RuntimeError("reached")):
+            with self.assertRaisesRegex(RuntimeError, "reached"):
+                mosquitto.run([])
+
 
 class SyncTests(Folder):
     def test_a_write_that_fails_leaves_every_file_as_it_was(self) -> None:
